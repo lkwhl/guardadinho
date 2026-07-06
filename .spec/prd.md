@@ -257,6 +257,56 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
 - **Motivo:** preferência explícita do usuário.
 - **Consequências:** ver detalhamento em `.agents/skills/arquitetura/`.
 
+### ADR-005 — Login/logout via Route Handler, não chamada direta client-side
+- **Contexto:** a doc oficial do Supabase costuma recomendar chamar
+  `signInWithPassword` direto de um client no browser. Mantido consistente
+  com a ADR-004 (toda mutation passa por Route Handler).
+- **Decisão:** `POST /api/auth/login` e `POST /api/auth/logout` usam o
+  client server do Supabase (`@supabase/ssr`), chamado de dentro do Route
+  Handler.
+- **Motivo:** um único padrão de acesso a dado no projeto inteiro, em vez
+  de duas formas diferentes de falar com o Supabase.
+- **Consequências:** um pouco mais de boilerplate no Route Handler para
+  repassar os cookies `Set-Cookie`. _(origem: spec 001-auth-login)_
+
+### ADR-006 — Proteção de rotas via `src/proxy.ts`
+- **Contexto:** era preciso decidir entre checagem manual de sessão em
+  cada página ou um ponto central de decisão. No Next.js 16,
+  `middleware.ts`/`middleware` foi renomeado e é deprecated em favor de
+  `proxy.ts`/`proxy` — descoberto ao consultar `node_modules/next/dist/docs/`
+  durante a implementação.
+- **Decisão:** `src/proxy.ts` intercepta toda requisição, renova a sessão
+  perto de expirar e redireciona conforme o estado de autenticação.
+- **Motivo:** padrão oficial do Supabase para Next.js App Router (adaptado
+  ao nome de arquivo desta versão); evita duplicar checagem de sessão em
+  cada página nova.
+- **Consequências:** toda rota nova precisa estar coberta pelo matcher de
+  `src/proxy.ts` — documentado em `.agents/skills/tecnologias/nextjs/`.
+  _(origem: spec 001-auth-login)_
+
+### ADR-007 — Paleta monocromática (zinc), modo claro apenas
+- **Contexto:** o produto não tinha paleta de cor definida; pedido do
+  usuário foi "modo claro, contraste leve, sem neon".
+- **Decisão:** shadcn/ui inicializado com a cor base `zinc`, sem accent
+  color separada — botões e foco usam tons de `zinc` escuro, erros usam
+  `red-700` só no texto. Sem suporte a dark mode nesta fase (removido do
+  scaffold padrão do Next.js).
+- **Motivo:** pedido explícito do usuário; evita manter dois temas sem
+  necessidade declarada.
+- **Consequências:** dark mode futuro exige nova spec/ADR — sem retrofit
+  automático. _(origem: spec 001-auth-login)_
+
+### ADR-008 — Retry automático limitado a falhas de rede no login
+- **Contexto:** usuário pediu retry automático (até 5x) em caso de erro ao
+  logar.
+- **Decisão:** o retry se aplica só a falhas de rede/conexão (sem status
+  HTTP ou 5xx) — nunca a uma resposta de credencial inválida (401).
+- **Motivo:** repetir uma tentativa com a senha errada não muda o
+  resultado e só atrasa o feedback ao usuário.
+- **Consequências:** a mutation de login precisa distinguir o tipo de erro
+  (rede vs. HTTP 401) para decidir se tenta de novo. _(origem: spec
+  001-auth-login)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —
