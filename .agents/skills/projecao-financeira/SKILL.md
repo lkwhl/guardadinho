@@ -1,0 +1,81 @@
+---
+name: projecao-financeira
+description: >-
+  Regras de negócio da projeção financeira do Guardadinho — materialização
+  de recurring_rules e income_sources em transactions futuras, estimativa
+  de contas variáveis pela média histórica, e cálculo de valor_liquido por
+  vigência tributária. Use ao implementar ou alterar o endpoint de
+  projeção, o cálculo de saldo projetado, ou qualquer lógica que decida
+  "quanto vai sobrar" ou "quanto varia" mês a mês. É a lógica mais
+  arriscada de dar errado silenciosamente no projeto — sem testes
+  automatizados, revise com atenção redobrada.
+---
+
+# Projeção financeira
+
+## Visão geral
+
+Esta é a funcionalidade central do produto (ver `.spec/prd.md` → Objetivo):
+dado um mês inicial e N meses futuros, o sistema materializa em
+`transactions` (`pago = false`, `origem = 'gerado'`) as entradas esperadas
+de despesa e receita, e a partir daí calcula saldo projetado e variação de
+gastos.
+
+## Regras (faça)
+
+- Implemente a materialização como uma função pura de negócio em
+  `lib/actions/materializar-projecao.ts`, chamada por
+  `app/api/projecao/route.ts` (POST) — nunca por trigger ou view
+  materializada no Postgres (ADR-001 em `.spec/prd.md`).
+- Para cada `recurring_rule` ativa (`ativo = true`) dentro do intervalo
+  `data_inicio`/`data_fim`, gere uma `transaction` por mês do intervalo
+  solicitado:
+  - `tipo_valor = 'fixo'` → usa `valor_fixo` diretamente.
+  - `tipo_valor = 'variavel'` → calcula a média das últimas N transações
+    reais (`pago = true`) com o mesmo `recurring_rule_id`, e usa essa
+    média como `valor` projetado (RF03).
+
+  ```ts
+  async function valorProjetado(regra: RecurringRule): Promise<number> {
+    if (regra.tipo_valor === "fixo") return regra.valor_fixo!;
+    const ultimas = await buscarUltimasTransacoesReais(regra.id, 3); // N configurável
+    if (ultimas.length === 0) {
+      throw new SemHistoricoError(regra.nome); // não invente um valor — sinalize
+    }
+    return media(ultimas.map((t) => t.valor));
+  }
+  ```
+
+- Para cada `income_source` ativa, gere uma `transaction` de receita por
+  mês, calculando `valor_liquido` a partir da `pj_tax_config` **vigente
+  naquele `mes_referencia`** (RF04) — não use sempre a vigência atual, use
+  a vigente no mês projetado.
+- **Antes de inserir**, verifique se já existe uma `transaction`
+  `origem = 'gerado'` para aquele `mes_referencia` + `recurring_rule_id` (ou
+  `income_source_id`) — se existir, não duplique (RF02). Trate reprocessar
+  o mesmo mês como uma operação idempotente (upsert ou skip).
+- Calcule o saldo projetado por mês como
+  `soma(valor_liquido ou valor de receita) - soma(valor de despesa)`, e a
+  variação percentual por categoria comparando com a média móvel dos 3–6
+  meses anteriores de transações reais (RF06).
+
+## Anti-padrões (não faça)
+
+- Não "invente" um valor para uma conta variável sem histórico algum — é
+  melhor falhar de forma explícita (erro tratável) do que mostrar um saldo
+  projetado enganoso.
+- Não recalcule `valor_liquido` de uma `transaction` já existente quando a
+  `pj_tax_config` mudar — cada transação carrega o valor calculado com a
+  vigência da época (RF05); só transações **novas** usam a vigência atual.
+- Não misture a materialização de projeção com a listagem/exibição do
+  dashboard — materializar é uma ação explícita (o usuário pede a
+  projeção), exibir é uma leitura simples das `transactions` já existentes.
+- Não implemente isso como view materializada, trigger de banco ou cron
+  job — decisão explícita é query on-demand via Route Handler (ADR-001).
+
+## Referências
+
+- PRD: `.spec/prd.md` → RF02, RF03, RF04, RF05, RF06, ADR-001, Questões em
+  aberto (risco de duplicidade)
+- Skills relacionadas: `.agents/skills/database/`,
+  `.agents/skills/arquitetura/`

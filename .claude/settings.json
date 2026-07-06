@@ -1,0 +1,8 @@
+{
+  "$schema": "https://claude.ai/schema/settings.json",
+  "hooks": {},
+  "permissions": {
+    "allow": [],
+    "deny": []
+  }
+}
