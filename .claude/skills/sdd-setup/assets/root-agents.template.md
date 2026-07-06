@@ -1,0 +1,22 @@
+# AGENTS.md
+
+> Ponteiro raiz para agentes genéricos (Cursor, Codex, Copilot, Windsurf, Gemini…).
+> Lido automaticamente em toda interação. Não duplique conteúdo aqui — redirecione.
+> Para Claude Code, o entry point equivalente é CLAUDE.md (também na raiz).
+
+## Constituição
+
+Siga **integralmente** as regras em [.agents/rules/AGENTS.md](.agents/rules/AGENTS.md)
+em qualquer tarefa neste repositório.
+
+## Contexto de produto
+
+Antes de decisões de escopo, consulte o PRD em [.spec/prd.md](.spec/prd.md) e as
+specs de feature em `.spec/specs/`.
+
+## Skills
+
+Carregue automaticamente as skills de `.agents/skills/` cuja `description`
+corresponda à tarefa (domínios e tecnologias do projeto).
+
+> `.claude/skills/` aponta para o mesmo diretório via symlink — a fonte é única.

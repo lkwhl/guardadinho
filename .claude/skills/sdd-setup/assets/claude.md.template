@@ -1,0 +1,49 @@
+# CLAUDE.md
+
+> Lido automaticamente no início de toda sessão Claude Code.
+> Mantenha abaixo de 200 linhas; conteúdo extenso vai em `.agents/skills/` ou
+> `.claude/rules/`. Vive na raiz do projeto; versionar no Git.
+
+## Constituição
+
+Siga **integralmente** as regras em [.agents/rules/AGENTS.md](.agents/rules/AGENTS.md)
+em qualquer tarefa neste repositório.
+
+## Contexto de produto
+
+- PRD: [.spec/prd.md](.spec/prd.md)
+- Specs de feature: `.spec/specs/` (consulte antes de qualquer decisão de escopo)
+
+## Skills do projeto
+
+Skills vivem em `.agents/skills/` (expostas ao Claude Code via `.claude/skills/`).
+São carregadas dinamicamente pela description — use `/[nome]` para invocar explicitamente.
+
+| Skill | Quando carregar |
+|-------|-----------------|
+| `arquitetura` | Estrutura de pastas, módulos, camadas, padrões arquiteturais |
+| `convencoes` | Nomenclatura, formatação, imports, idioms do projeto |
+| `seguranca` | Auth, validação de input, dados sensíveis, LGPD |
+| `database` | Queries, migrations, ORM, schema |
+| `tecnologias/<stack>` | Idioms e anti-padrões da stack confirmada |
+
+## Comandos úteis
+
+> Preencha com os comandos reais do projeto (build, dev, test, lint).
+> Inclua apenas o que o Claude não consegue inferir do código.
+
+```bash
+# Instalar dependências
+<comando>
+
+# Lint / typecheck
+<comando>
+
+# Testes
+<comando>
+```
+
+## Convenções não óbvias
+
+> Liste aqui apenas o que diverge do padrão da stack ou do que Claude já sabe.
+> Remova esta seção se não houver nada não óbvio a declarar.
