@@ -307,6 +307,391 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   (rede vs. HTTP 401) para decidir se tenta de novo. _(origem: spec
   001-auth-login)_
 
+### ADR-009 — Toggle "ativo" em vez de exclusão para regras e fontes de renda
+- **Contexto:** `recurring_rules` e `income_sources` alimentam a projeção
+  financeira, que filtra por `ativo = true`. Era preciso decidir entre
+  oferecer exclusão definitiva (como em categorias) ou apenas desativação.
+- **Decisão:** o único controle de "remover" um registro é o campo `ativo`,
+  exposto como switch direto na linha da tabela. Sem botão de exclusão
+  definitiva.
+- **Motivo:** evita perder histórico de vínculo quando `transactions`
+  futuras referenciarem essas regras/fontes por FK, e cobre o caso de uso
+  real (pausar uma conta sazonal) sem exigir recriar o cadastro depois.
+- **Consequências:** exclusão definitiva, se necessária no futuro, exige
+  nova spec/ADR revisitando esta decisão. _(origem: spec
+  003-regras-fontes-tributos)_
+
+### ADR-010 — Nova vigência tributária: o Route Handler decide a data, não o client
+- **Contexto:** o formulário de configuração tributária precisa registrar
+  uma nova vigência sem violar RF05 (nunca sobrescrever/recalcular vigência
+  já fechada). Era preciso decidir se o client escolhe `vigencia_inicio` ou
+  se o backend decide.
+- **Decisão:** o client só envia os percentuais; o Route Handler consulta
+  se existe vigência vigente e decide a data (fecha a atual e abre amanhã)
+  ou, se for a primeira vigência, aceita a `vigencia_inicio` escolhida pelo
+  usuário nesse caso específico.
+- **Motivo:** evita que o client precise conhecer o estado do banco para
+  montar a requisição corretamente, e fecha a porta para criar uma
+  vigência retroativa ou sobreposta por engano no fluxo comum de
+  atualização.
+- **Consequências:** o Route Handler de `pj_tax_config` tem uma
+  responsabilidade a mais que os demais (decidir data), diferente do
+  padrão CRUD simples usado em categorias/regras/fontes de renda. _(origem:
+  spec 003-regras-fontes-tributos)_
+
+### ADR-011 — Máscara de moeda implementada como componente próprio, sem lib externa
+- **Contexto:** nenhum campo monetário existia no projeto até a spec 003.
+  Era preciso decidir entre instalar uma lib de máscara (ex:
+  `react-number-format`) ou implementar manualmente.
+- **Decisão:** `components/ui/currency-input.tsx` usa `Intl.NumberFormat`,
+  sem dependência nova, compartilhado entre `valor_fixo` (regras) e
+  `valor_bruto` (fontes de renda) e reutilizável pela futura spec de
+  transações (campo `valor`).
+- **Motivo:** só se justifica instalar uma lib externa se o componente for
+  reutilizado em múltiplos lugares; um componente interno único já entrega
+  esse reuso sem adicionar dependência.
+- **Consequências:** requisitos de máscara mais complexos (multi-moeda,
+  hoje fora de escopo) podem exigir revisitar esta decisão. _(origem: spec
+  003-regras-fontes-tributos)_
+
+### ADR-012 — Fontes de renda variáveis seguem o mesmo padrão fixo/variável de `recurring_rules`
+- **Contexto:** o usuário é PJ com receita de nota fiscal que varia mês a
+  mês (ex.: R$ 5.000 num mês, R$ 10.000 no seguinte) — um `valor_bruto`
+  único e fixo por fonte de renda representa bem pró-labore, mas não nota
+  fiscal variável. O produto já resolve o mesmo problema para despesas
+  variáveis via `recurring_rules.tipo_valor = variavel` (RF03, estimativa
+  pela média das últimas transações reais).
+- **Decisão:** `income_sources` ganha uma coluna `tipo_valor`
+  (`fixo` | `variavel`), espelhando `recurring_rules`; `valor_bruto` passa
+  a ser nullable, obrigatório só quando `tipo_valor = fixo`. Quando
+  `variavel`, a projeção futura estima o valor pela média das últimas
+  transações reais recebidas daquela fonte — mesma lógica já usada para
+  despesa variável.
+- **Motivo:** reaproveita um padrão já validado no produto em vez de criar
+  um segundo mecanismo de estimativa; mantém o cadastro simples e adia o
+  cálculo de estimativa para a spec de projeção, que é onde ele já precisa
+  existir de qualquer forma.
+- **Consequências:** exigiu alterar manualmente a tabela `income_sources`
+  já criada no Supabase (`ALTER TABLE`, fora do fluxo de migration
+  automatizada desta fase). Adia até a spec de projeção qualquer garantia
+  de que a estimativa por média funciona bem para receita. _(origem: spec
+  003-regras-fontes-tributos)_
+
+### ADR-013 — Pró-labore é um valor fixo em R$, não um percentual da nota fiscal
+- **Contexto:** o modelo original tratava pró-labore como uma
+  `income_source` independente, tributada isoladamente. Na prática, o
+  usuário retira pró-labore da própria nota fiscal — era preciso decidir
+  se esse valor acompanha a nota fiscal (percentual) ou é fixo.
+- **Decisão:** `pj_tax_config` ganha `valor_prolabore`, um valor fixo em
+  reais, independente do valor da nota fiscal em cada mês.
+- **Motivo:** reflete a prática comum de manter pró-labore baixo e
+  estável (otimização de INSS) e tirar o excedente como distribuição de
+  lucros isenta, que é o que varia com a receita.
+- **Consequências:** em meses de nota fiscal baixa, `valor_prolabore` pode
+  superar o valor bruto da NF, gerando distribuição de lucros negativa —
+  tratamento fica para a spec de projeção financeira. _(origem: spec
+  004-prolabore-distribuicao-lucros)_
+
+### ADR-014 — `valor_prolabore` versionado na mesma vigência de `pj_tax_config`
+- **Contexto:** era preciso decidir entre um mecanismo de vigência próprio
+  para o pró-labore ou reaproveitar o já existente para os percentuais
+  tributários.
+- **Decisão:** `valor_prolabore` é mais uma coluna da mesma linha/vigência
+  de `pj_tax_config` — muda pelo mesmo fluxo de fechar a vigência atual e
+  abrir uma nova (RF08/RF09, spec 003).
+- **Motivo:** evita duas fontes de verdade sobre "quando cada configuração
+  tributária valia" e reaproveita a garantia de que mudar a configuração
+  não recalcula meses passados (RF05).
+- **Consequências:** o usuário não pode mudar só o pró-labore sem também
+  reafirmar os percentuais vigentes (e vice-versa) — qualquer mudança em
+  um dos três valores fecha e reabre a vigência inteira. _(origem: spec
+  004-prolabore-distribuicao-lucros)_
+
+### ADR-015 — Remoção do tipo `prolabore` de `income_sources`, sem migração de dados
+- **Contexto:** com pró-labore derivado da nota fiscal + configuração
+  tributária, manter `income_sources.tipo = 'prolabore'` criaria duas
+  formas conflitantes de representar a mesma coisa.
+- **Decisão:** removido `prolabore` do enum de `tipo` em `income_sources`,
+  restando `nota_fiscal` e `outro`. Sem rotina de migração de dados — não
+  havia registros desse tipo no banco.
+- **Motivo:** falta um caso de uso real para pró-labore como fonte de
+  renda independente depois desta mudança; manter as duas opções
+  confundiria qual delas o cálculo de projeção deveria usar.
+- **Consequências:** exigiu `ALTER TABLE` manual no Supabase para
+  atualizar a constraint de `tipo` e adicionar `pj_tax_config.valor_prolabore`
+  (sem migration automatizada nesta fase). _(origem: spec
+  004-prolabore-distribuicao-lucros)_
+
+### ADR-016 — Editar/excluir `pj_tax_config` restrito à vigência atual, sem `[id]` na rota
+- **Contexto:** o usuário pediu para corrigir um erro de digitação na
+  vigência tributária mais recente sem precisar criar uma vigência nova
+  por cima (o que deixaria um registro incorreto no histórico por um
+  dia). Era preciso decidir o alcance de "editar"/"excluir": só a
+  vigência atual, ou qualquer vigência do histórico.
+- **Decisão:** `PATCH`/`DELETE /api/configuracao-tributaria` operam
+  sempre sobre a vigência atual (`vigencia_fim IS NULL`) — nunca sobre uma
+  vigência já fechada. `PATCH` corrige os valores sem tocar
+  `vigencia_inicio`; `DELETE` remove a vigência atual e reabre a anterior
+  (ou volta ao estado "nenhuma vigência" se não houver anterior).
+- **Motivo:** vigências fechadas continuam imutáveis (RF05: mudar a
+  configuração não pode recalcular meses passados); só a vigência ainda
+  aberta pode ser corrigida com segurança, já que nenhuma `transaction`
+  depende dela ainda (a materialização de projeção é spec futura).
+- **Consequências:** se a projeção passar a materializar `transactions` a
+  partir da vigência atual antes dela ser fechada, esta decisão precisa
+  ser revisitada. _(origem: spec 003-regras-fontes-tributos)_
+
+### ADR-017 — Cenário como parâmetro efêmero da requisição de projeção, não uma entidade persistida
+- **Contexto:** o usuário quer simular "e se eu ganhasse X" sem necessariamente
+  ter uma fonte de renda cadastrada, sem precisar de uma camada de
+  "cenários salvos/nomeados".
+- **Decisão:** cenário é só um campo opcional do body de `POST /api/projecao`
+  (`valor_bruto` + `categoria_id`); quando presente, ignora `income_sources`
+  ativas para aquela execução e gera `transactions` normalmente
+  (`origem = 'gerado'`, `income_source_id` nulo).
+- **Motivo:** evita construir um sistema de gerenciamento de cenários
+  (nomear, salvar, comparar) quando o pedido real é testar um valor
+  hipotético rapidamente.
+- **Consequências:** não é possível comparar múltiplos cenários salvos
+  lado a lado nesta versão; para simular outro valor, o usuário exclui as
+  transações geradas do cenário anterior (ainda não pagas) e roda de novo.
+  _(origem: spec 005-transacoes-projecao-dashboard)_
+
+### ADR-018 — Receita líquida como transação única, sem colunas novas para o detalhamento
+- **Contexto:** pró-labore líquido e distribuição de lucros (spec 004)
+  juntos formam o valor líquido recebido, mas são conceitualmente dois
+  números.
+- **Decisão:** uma única `transaction` por mês por fonte (ou cenário),
+  `valor` = bruto, `valor_liquido` = soma dos dois. O detalhamento (INSS,
+  Simples, split pró-labore/distribuição) é recalculado a partir de
+  `valor` + `pj_tax_config` vigente no `mes_referencia`, nunca persistido.
+- **Motivo:** evita duplicar dado 100% derivável, e mantém o schema de
+  `transactions` estável, sem colunas específicas de um cálculo que pode
+  evoluir.
+- **Consequências:** se a vigência atual (ainda aberta) usada para gerar
+  uma transação for editada depois (ADR-016), o detalhamento recalculado
+  na exibição pode divergir do `valor_liquido` congelado na transação —
+  risco já sinalizado na ADR-016 e aceito nesta spec. _(origem: spec
+  005-transacoes-projecao-dashboard)_
+
+### ADR-019 — `recurring_rule`/`income_source` variável sem histórico é pulada com aviso, não bloqueia a execução inteira
+- **Contexto:** era preciso decidir se a ausência de histórico real de uma
+  regra ou fonte variável interrompe toda a materialização ou só aquele
+  item.
+- **Decisão:** a materialização continua para as demais regras/fontes; o
+  item sem histórico é omitido daquele mês e reportado como aviso na
+  resposta do endpoint (`avisos: string[]`).
+- **Motivo:** falha parcial é preferível a bloquear todo o processo por
+  causa de um único item novo sem histórico.
+- **Consequências:** o usuário precisa confirmar manualmente ao menos uma
+  transação real de cada regra/fonte variável antes que ela apareça nas
+  projeções futuras. _(origem: spec 005-transacoes-projecao-dashboard)_
+
+### ADR-020 — "Marcar como paga" edita só o valor, nunca a data
+- **Contexto:** era preciso decidir o que fica editável ao confirmar uma
+  transação gerada.
+- **Decisão:** só o campo `valor` é editável; `data` e `mes_referencia`
+  permanecem os originalmente gerados.
+- **Motivo:** mantém a integridade do agrupamento mensal (`mes_referencia`)
+  usado por toda a lógica de projeção/variação, evitando o risco de
+  derivar o mês a partir de uma data editável.
+- **Consequências:** se o pagamento realmente ocorreu em outro mês, o
+  usuário não tem como refletir isso nesta versão. _(origem: spec
+  005-transacoes-projecao-dashboard)_
+
+### ADR-021 — `income_sources` ganha `categoria_id` obrigatória, mesmo padrão de `recurring_rules`
+- **Contexto:** `transactions.categoria_id` é obrigatória, mas
+  `income_sources` não tinha vínculo com categoria.
+- **Decisão:** adicionar `categoria_id` (FK not null) a `income_sources`;
+  para o cenário (sem `income_source` cadastrado), o próprio formulário de
+  gerar projeção pede a categoria de receita.
+- **Motivo:** reaproveita o padrão já usado em `recurring_rules` em vez de
+  criar uma exceção.
+- **Consequências:** exigiu `ALTER TABLE` manual e preencher `categoria_id`
+  das `income_sources` já cadastradas antes de tornar a coluna `NOT NULL`.
+  _(origem: spec 005-transacoes-projecao-dashboard)_
+
+### ADR-022 — Gráficos do dashboard como componentes próprios, sem Tremor
+- **Contexto:** o PRD (Stack técnica) previa Tremor para os gráficos do
+  dashboard. Ao iniciar a implementação, `@tremor/react@3.18.7` (única
+  versão publicada) exige `react@^18.0.0` como peer dependency — o projeto
+  usa `react@19.2.4` — e a instalação falha (`ERESOLVE`).
+- **Decisão:** implementar o gráfico de saldo projetado e o de variação
+  por categoria como componentes próprios (SVG/CSS), sem lib externa de
+  gráficos — mesmo padrão já usado no projeto para `Dialog`, `Select`,
+  `Switch`, `Table` e `CurrencyInput`.
+- **Motivo:** instalar uma lib nunca testada contra React 19 seria um
+  risco de quebra silenciosa num dashboard financeiro; um componente
+  próprio evita a dependência e mantém consistência com o restante do
+  projeto.
+- **Consequências:** a Stack técnica do PRD ("Gráficos: Tremor") e a skill
+  `.agents/skills/tecnologias/tremor/` ficam desatualizadas até serem
+  revisadas (recomenda-se `sdd-enhance`). Gráficos mais elaborados no
+  futuro exigiriam mais código próprio ou revisitar esta decisão quando
+  houver uma versão de Tremor compatível com React 19. _(origem: spec
+  005-transacoes-projecao-dashboard)_
+
+### ADR-023 — Chamada única ao Claude, sem tools/agentes
+- **Contexto:** era preciso decidir o "tier" de uso da API do Claude para
+  a análise de gastos/previsão do dashboard — chamada única, workflow com
+  tools, ou um agente (Managed Agents).
+- **Decisão:** uma única chamada a `POST /v1/messages` por clique, sem
+  ferramentas, sem histórico de conversa multi-turno.
+- **Motivo:** a tarefa é bem especificada (analisar um resumo já
+  calculado e produzir um texto) — não exige exploração aberta,
+  ferramentas próprias, nem um ambiente de execução.
+- **Consequências:** um chat livre sobre os próprios dados no futuro
+  exigiria revisitar esta decisão numa spec nova. _(origem: spec
+  006-dashboard-analise-ia)_
+
+### ADR-024 — `claude-opus-4-8` com thinking adaptativo, sem streaming
+- **Contexto:** era preciso escolher o modelo e decidir se a resposta é
+  transmitida via streaming.
+- **Decisão:** `claude-opus-4-8` com `thinking: {type: "adaptive"}`; sem
+  streaming, já que a resposta é um texto curto.
+- **Motivo:** decisão do usuário (custo vs. qualidade, mesmo ciente do
+  custo maior do Opus); thinking adaptativo é o padrão recomendado para
+  qualquer tarefa que envolva raciocínio sobre números.
+- **Consequências:** custo por clique mais alto do que um modelo menor
+  teria; aceitável dado o uso sob demanda e esporádico. _(origem: spec
+  006-dashboard-analise-ia)_
+
+### ADR-025 — Análise de IA efêmera, sem persistência
+- **Contexto:** era preciso decidir se cada análise gerada vira um
+  registro consultável depois ou não.
+- **Decisão:** a análise não é salva — existe só na tela até o usuário
+  navegar para outro lugar ou pedir uma nova.
+- **Motivo:** decisão do usuário — evita criar uma tabela nova e uma
+  camada de CRUD para um recurso sem caso de uso claro de "consultar
+  depois" ainda.
+- **Consequências:** comparar análises de datas diferentes no futuro
+  exigiria revisitar esta decisão. _(origem: spec 006-dashboard-analise-ia)_
+
+### ADR-026 — Primeira integração paga do projeto (Anthropic API)
+- **Contexto:** todo o projeto até aqui roda em plano free tier
+  (Supabase, Vercel) — a análise com IA introduz o primeiro custo pago
+  por uso.
+- **Decisão:** aceitar a chamada à Anthropic API como exceção explícita à
+  Restrição de free tier do PRD, sem limite de uso ou estimativa de custo
+  prévio nesta fase — o uso sob demanda (botão, não automático) já limita
+  a frequência ao que o usuário decidir clicar.
+- **Motivo:** decisão do usuário, ciente do custo por chamada.
+- **Consequências:** sem mecanismo de controle de gasto; se o uso
+  crescer, revisitar com um limite ou estimativa de custo. _(origem: spec
+  006-dashboard-analise-ia)_
+
+### ADR-027 — Nova coluna `valor_projetado`, sem tabela de histórico separada
+- **Contexto:** era preciso guardar o valor estimado original de uma
+  transação gerada por regra/fonte variável antes que a confirmação de
+  pagamento o sobrescrevesse (ADR-004 da spec 005), para viabilizar a
+  métrica de divergência entre estimativa e valor real pedida pelo
+  usuário.
+- **Decisão:** `transactions` ganha `valor_projetado` (nullable), preenchida
+  só na geração de transações de regra/fonte de tipo variável, nunca
+  sobrescrita por nenhuma operação posterior.
+- **Motivo:** mantém relação 1:1 com a transação já existente, sem exigir
+  uma tabela de auditoria genérica só para guardar um valor.
+- **Consequências:** transações materializadas antes desta spec não têm
+  `valor_projetado` (ficam `null` para sempre) — a métrica de divergência
+  só passa a ter dado a partir de transações geradas depois desta
+  implementação. _(origem: spec 007-dashboard-maduro-projecao)_
+
+### ADR-028 — `valor_projetado` fica `null` para regras/fontes de tipo fixo
+- **Contexto:** era preciso decidir se `valor_projetado` é preenchido
+  também para transações de regra/fonte fixa, onde não há estimativa (o
+  valor é sempre exato).
+- **Decisão:** só transações originadas de `tipo_valor = variavel` recebem
+  `valor_projetado`; para `tipo_valor = fixo`, o campo permanece `null`.
+- **Motivo:** preencher `valor_projetado = valor_fixo` seria redundante —
+  a divergência de um valor fixo é sempre zero por definição.
+- **Consequências:** a lista de divergência nunca inclui regras/fontes
+  fixas — comportamento esperado, não uma lacuna. _(origem: spec
+  007-dashboard-maduro-projecao)_
+
+### ADR-029 — Indicadores mensais novos calculados em memória sobre os dados já lidos
+- **Contexto:** `buscarResumoMensal` já lê todas as `transactions` do
+  horizonte numa única consulta; cada métrica nova (carga tributária,
+  composição de despesas, taxa de poupança, concentração de renda,
+  confirmação da projeção) poderia virar uma query própria ao Supabase.
+- **Decisão:** essas métricas por mês são derivadas do mesmo array de
+  linhas já buscado, sem SELECTs adicionais — só `divergencias` e
+  `acumulado_ano` (que exigem dados fora do horizonte de meses) usam
+  consultas próprias.
+- **Motivo:** volume baixo de dados (RNF01) — multiplicar round-trips ao
+  banco por métrica é complexidade e custo desnecessários quando o dado já
+  está em memória na mesma função.
+- **Consequências:** `buscarResumoMensal` cresce em responsabilidade;
+  aceitável no volume atual. _(origem: spec 007-dashboard-maduro-projecao)_
+
+### ADR-030 — Composição de despesas usa `recurring_rules.tipo_valor` via FK existente
+- **Contexto:** era preciso saber se uma despesa é fixa ou variável para
+  separar os totais de composição de despesas do dashboard.
+- **Decisão:** classificação via `transactions.recurring_rule_id` →
+  `recurring_rules.tipo_valor`, dado já existente; nenhuma coluna nova.
+- **Motivo:** toda despesa do sistema é originada de uma `recurring_rule`
+  (sem lançamento avulso) — duplicar esse dado em `transactions` seria
+  redundante.
+- **Consequências:** se o produto passar a permitir despesa avulsa sem
+  `recurring_rule_id` (hoje fora de escopo), essa transação ficaria sem
+  classificação fixo/variável. _(origem: spec 007-dashboard-maduro-projecao)_
+
+### ADR-031 — Concentração de renda calculada sobre valor bruto, não valor líquido
+- **Contexto:** o saldo/receita do dashboard (spec 005) usa valor líquido;
+  era preciso decidir a base de cálculo da concentração de renda.
+- **Decisão:** a concentração de renda usa o valor bruto de cada transação
+  de receita, não o valor líquido.
+- **Motivo:** concentração de renda mede risco de negócio (depender de um
+  único cliente/fonte), que existe independentemente de quanto imposto
+  incide sobre aquele valor.
+- **Consequências:** esse percentual e a taxa de poupança usam bases
+  diferentes (bruta vs. líquida) — documentado no contrato da API para não
+  confundir na leitura do dashboard. _(origem: spec
+  007-dashboard-maduro-projecao)_
+
+### ADR-032 — Recharts como biblioteca de gráficos, revertendo ADR-006 (spec 005) / ADR-004 (spec 006) / ADR-022
+- **Contexto:** as ADRs anteriores rejeitaram lib de gráficos porque
+  `@tremor/react` exigia React 18 e o projeto usa React 19, causando falha
+  de instalação (`ERESOLVE`). O usuário pediu para reabrir essa decisão.
+- **Decisão:** adotado `recharts@^3.9.2`, confirmada compatível com
+  `react@19.2.4` via `peerDependencies` sem `--legacy-peer-deps` (checado
+  no registro do npm em 2026-07-06 e validado por instalação real sem
+  erro). Todos os gráficos do dashboard (linha, barra, barra empilhada) e
+  as duas listas de categoria/regra foram migrados de SVG próprio para
+  Recharts.
+- **Motivo:** o fato que motivou as ADRs anteriores (nenhuma lib compatível
+  com React 19) não é mais verdadeiro para Recharts — mantê-las seria
+  ignorar uma mudança real de contexto técnico.
+- **Consequências:** `@tremor/react` continua incompatível e não deve ser
+  reconsiderada sem checar `peerDependencies` novamente; a Stack técnica
+  deste PRD ("Gráficos: Tremor") e a skill
+  `.agents/skills/tecnologias/tremor/` ficam desatualizadas — recomenda-se
+  `sdd-enhance` para reconciliar ambas com Recharts. _(origem: spec
+  008-recharts-dashboard)_
+
+### ADR-033 — Listas de categoria/regra viram gráficos de barra
+- **Contexto:** `VariacaoCategoriaList` e `DivergenciaProjecaoList` eram
+  listas HTML porque não havia biblioteca de gráficos disponível quando
+  foram criadas (specs 005 e 007).
+- **Decisão:** ambas passam a ser gráficos de barra (Recharts), mantendo a
+  mesma regra de cor (alerta quando o valor é positivo/acima da média).
+- **Motivo:** decisão do usuário — mais consistente visualmente com os
+  demais gráficos do dashboard.
+- **Consequências:** o valor exato em R$/percentual, antes visível direto
+  no texto da lista, agora só aparece no tooltip ao passar o mouse.
+  _(origem: spec 008-recharts-dashboard)_
+
+### ADR-034 — Cards de valor único não ganham gráfico
+- **Contexto:** era preciso decidir se `SaldoDestaqueCard` e
+  `AcumuladoAnoCard` também ganhariam uma representação gráfica (ex.:
+  sparkline).
+- **Decisão:** ambos continuam como estão — só o número em destaque, sem
+  gráfico.
+- **Motivo:** decisão do usuário — um card de valor único não tem série de
+  dados que justifique virar gráfico.
+- **Consequências:** se o usuário quiser tendência visual nesses cards no
+  futuro (ex.: sparkline), isso exige uma spec nova revisitando esta
+  decisão. _(origem: spec 008-recharts-dashboard)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

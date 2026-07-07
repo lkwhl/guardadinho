@@ -1,0 +1,42 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { deleteJson, getJson, patchJson } from "@/lib/http-error";
+import type { TransacaoComDetalhamento } from "@/lib/queries/transacoes";
+
+export const transacoesKeys = {
+  all: ["transacoes"] as const,
+  porMes: (mes: string) => ["transacoes", mes] as const,
+};
+
+export function useTransacoesPorMes(mes: string) {
+  return useQuery({
+    queryKey: transacoesKeys.porMes(mes),
+    queryFn: () => getJson<TransacaoComDetalhamento[]>(`/api/transacoes?mes=${mes}`),
+  });
+}
+
+function invalidarTudo(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: transacoesKeys.all });
+  queryClient.invalidateQueries({ queryKey: ["projecao"] });
+}
+
+export function useMarcarComoPaga() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, valor }: { id: string; valor?: number }) =>
+      patchJson<TransacaoComDetalhamento>(`/api/transacoes/${id}`, { valor }),
+    onSuccess: () => invalidarTudo(queryClient),
+  });
+}
+
+export function useExcluirTransacao() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteJson<{ ok: true }>(`/api/transacoes/${id}`),
+    onSuccess: () => invalidarTudo(queryClient),
+  });
+}

@@ -1,0 +1,69 @@
+"use client";
+
+import { useState } from "react";
+import { Plus } from "lucide-react";
+
+import { FonteRendaFormDialog } from "@/components/fontes-renda/fonte-renda-form-dialog";
+import { FontesRendaTable } from "@/components/fontes-renda/fontes-renda-table";
+import { Button } from "@/components/ui/button";
+import { useFontesRenda } from "@/hooks/use-fontes-renda";
+import type { IncomeSource } from "@/lib/schemas/fonte-renda.schema";
+
+export default function FontesRendaPage() {
+  const { data: fontesRenda, isLoading, isError } = useFontesRenda();
+
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [fonteEmEdicao, setFonteEmEdicao] = useState<IncomeSource | null>(null);
+
+  function abrirNova() {
+    setFonteEmEdicao(null);
+    setDialogOpen(true);
+  }
+
+  function abrirEdicao(fonteRenda: IncomeSource) {
+    setFonteEmEdicao(fonteRenda);
+    setDialogOpen(true);
+  }
+
+  return (
+    <div className="flex flex-1 flex-col gap-6 p-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-semibold text-foreground">
+          Fontes de renda
+        </h1>
+        <Button type="button" onClick={abrirNova}>
+          <Plus className="size-4" />
+          Nova fonte de renda
+        </Button>
+      </div>
+
+      {isLoading && (
+        <p className="text-sm text-muted-foreground">
+          Carregando fontes de renda...
+        </p>
+      )}
+
+      {isError && (
+        <p className="text-sm text-destructive">
+          Não foi possível carregar as fontes de renda. Tente novamente.
+        </p>
+      )}
+
+      {fontesRenda && fontesRenda.length === 0 && (
+        <p className="text-sm text-muted-foreground">
+          Nenhuma fonte de renda cadastrada ainda.
+        </p>
+      )}
+
+      {fontesRenda && fontesRenda.length > 0 && (
+        <FontesRendaTable fontesRenda={fontesRenda} onEditar={abrirEdicao} />
+      )}
+
+      <FonteRendaFormDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        fonteRenda={fonteEmEdicao}
+      />
+    </div>
+  );
+}

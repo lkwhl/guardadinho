@@ -1,0 +1,320 @@
+import { listarCategorias } from "@/lib/queries/categorias";
+import { listarFontesRenda } from "@/lib/queries/fontes-renda";
+import { listarRegras } from "@/lib/queries/regras";
+import { createClient } from "@/lib/supabase/server";
+import { gerarMesesReferencia, mesAtualSaoPaulo, mesesAnteriores } from "@/lib/utils";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+const N_MESES_MEDIA_MOVEL = 3;
+
+export interface DespesaCategoria {
+  categoria_id: string;
+  categoria_nome: string;
+  valor: number;
+  percentual: number;
+}
+
+export interface SaldoMensal {
+  mes_referencia: string;
+  receita: number;
+  despesa: number;
+  saldo: number;
+  carga_tributaria_percentual: number | null;
+  despesas_fixas: number;
+  despesas_variaveis: number;
+  despesas_por_categoria: DespesaCategoria[];
+  taxa_poupanca_percentual: number | null;
+  concentracao_renda_percentual: number | null;
+  percentual_confirmado: number | null;
+}
+
+export interface VariacaoCategoria {
+  categoria_id: string;
+  categoria_nome: string;
+  valor_atual: number;
+  media_movel: number | null;
+  variacao_percentual: number | null;
+}
+
+export interface DivergenciaOrigem {
+  origem_id: string;
+  origem_tipo: "recurring_rule" | "income_source";
+  nome: string;
+  divergencia_percentual_media: number;
+}
+
+export interface AcumuladoAno {
+  ano: string;
+  receita: number;
+  despesa: number;
+  saldo: number;
+}
+
+export interface ResumoMensal {
+  saldo_por_mes: SaldoMensal[];
+  variacao_por_categoria: VariacaoCategoria[];
+  divergencias: DivergenciaOrigem[];
+  acumulado_ano: AcumuladoAno;
+}
+
+interface LinhaTransacao {
+  mes_referencia: string;
+  categoria_id: string;
+  recurring_rule_id: string | null;
+  income_source_id: string | null;
+  valor: number;
+  valor_liquido: number | null;
+  tipo: "receita" | "despesa";
+  pago: boolean;
+}
+
+/**
+ * Saldo projetado por mês (receita líquida − despesas) e variação de
+ * gastos por categoria no mês inicial vs a média móvel dos 3 meses reais
+ * anteriores a ele (RF16/RF17, spec 005), mais os indicadores de leitura
+ * complementares da spec 007 (carga tributária, composição de despesas,
+ * taxa de poupança, concentração de renda, confiabilidade da projeção,
+ * divergência estimativa vs. real e acumulado do ano) — todos derivados
+ * das mesmas `transactions` já materializadas, sem recalcular a lógica de
+ * projeção (skill `projecao-financeira`: materializar e exibir são
+ * responsabilidades separadas).
+ */
+export async function buscarResumoMensal(
+  mesInicial: string,
+  meses: number
+): Promise<ResumoMensal> {
+  const supabase = await createClient();
+  const mesesHorizonte = gerarMesesReferencia(mesInicial, meses);
+  const mesesHistorico = mesesAnteriores(mesInicial, N_MESES_MEDIA_MOVEL);
+
+  const { data: linhasHorizonte, error: erroHorizonte } = await supabase
+    .from("transactions")
+    .select(
+      "mes_referencia, categoria_id, recurring_rule_id, income_source_id, valor, valor_liquido, tipo, pago"
+    )
+    .in("mes_referencia", mesesHorizonte);
+
+  if (erroHorizonte) throw erroHorizonte;
+
+  const { data: linhasHistorico, error: erroHistorico } = await supabase
+    .from("transactions")
+    .select(
+      "mes_referencia, categoria_id, recurring_rule_id, income_source_id, valor, valor_liquido, tipo, pago"
+    )
+    .in("mes_referencia", mesesHistorico)
+    .eq("pago", true)
+    .eq("tipo", "despesa");
+
+  if (erroHistorico) throw erroHistorico;
+
+  const [categorias, regras] = await Promise.all([listarCategorias(), listarRegras()]);
+  const nomePorCategoria = new Map(categorias.map((c) => [c.id, c.nome]));
+  const tipoValorPorRegra = new Map(regras.map((r) => [r.id, r.tipo_valor]));
+
+  const saldo_por_mes: SaldoMensal[] = mesesHorizonte.map((mes) => {
+    const linhasDoMes = (linhasHorizonte ?? []).filter(
+      (linha: LinhaTransacao) => linha.mes_referencia === mes
+    );
+    const linhasReceita = linhasDoMes.filter((l) => l.tipo === "receita");
+    const linhasDespesa = linhasDoMes.filter((l) => l.tipo === "despesa");
+
+    const receitaBruta = linhasReceita.reduce((soma, l) => soma + l.valor, 0);
+    const receitaLiquida = linhasReceita.reduce(
+      (soma, l) => soma + (l.valor_liquido ?? l.valor),
+      0
+    );
+    const despesaTotal = linhasDespesa.reduce((soma, l) => soma + l.valor, 0);
+    const saldo = receitaLiquida - despesaTotal;
+
+    const despesas_fixas = linhasDespesa
+      .filter(
+        (l) => l.recurring_rule_id !== null && tipoValorPorRegra.get(l.recurring_rule_id) === "fixo"
+      )
+      .reduce((soma, l) => soma + l.valor, 0);
+    const despesas_variaveis = despesaTotal - despesas_fixas;
+
+    const despesasPorCategoriaMap = new Map<string, number>();
+    for (const linha of linhasDespesa) {
+      despesasPorCategoriaMap.set(
+        linha.categoria_id,
+        (despesasPorCategoriaMap.get(linha.categoria_id) ?? 0) + linha.valor
+      );
+    }
+    const despesas_por_categoria: DespesaCategoria[] = Array.from(
+      despesasPorCategoriaMap.entries()
+    ).map(([categoriaId, valor]) => ({
+      categoria_id: categoriaId,
+      categoria_nome: nomePorCategoria.get(categoriaId) ?? "—",
+      valor,
+      percentual: despesaTotal > 0 ? valor / despesaTotal : 0,
+    }));
+
+    const receitaPorFonteMap = new Map<string, number>();
+    for (const linha of linhasReceita) {
+      const chave = linha.income_source_id ?? "__cenario__";
+      receitaPorFonteMap.set(chave, (receitaPorFonteMap.get(chave) ?? 0) + linha.valor);
+    }
+    const maiorFonte = Math.max(0, ...receitaPorFonteMap.values());
+
+    const totalTransacoesMes = linhasDoMes.length;
+    const confirmadasMes = linhasDoMes.filter((l) => l.pago).length;
+
+    return {
+      mes_referencia: mes,
+      receita: receitaLiquida,
+      despesa: despesaTotal,
+      saldo,
+      carga_tributaria_percentual:
+        receitaBruta > 0 ? (receitaBruta - receitaLiquida) / receitaBruta : null,
+      despesas_fixas,
+      despesas_variaveis,
+      despesas_por_categoria,
+      taxa_poupanca_percentual: receitaLiquida !== 0 ? saldo / receitaLiquida : null,
+      concentracao_renda_percentual: receitaBruta > 0 ? maiorFonte / receitaBruta : null,
+      percentual_confirmado: totalTransacoesMes > 0 ? confirmadasMes / totalTransacoesMes : null,
+    };
+  });
+
+  const despesasMesInicial = (linhasHorizonte ?? []).filter(
+    (linha: LinhaTransacao) => linha.mes_referencia === mesInicial && linha.tipo === "despesa"
+  );
+
+  const categoriasComGasto = new Set(despesasMesInicial.map((l) => l.categoria_id));
+
+  const variacao_por_categoria: VariacaoCategoria[] = Array.from(categoriasComGasto).map(
+    (categoriaId) => {
+      const valorAtual = despesasMesInicial
+        .filter((l) => l.categoria_id === categoriaId)
+        .reduce((soma, l) => soma + l.valor, 0);
+
+      const valoresHistoricos = (linhasHistorico ?? []).filter(
+        (l: LinhaTransacao) => l.categoria_id === categoriaId
+      );
+      const mediaMovel =
+        valoresHistoricos.length > 0
+          ? valoresHistoricos.reduce((soma, l) => soma + l.valor, 0) /
+            N_MESES_MEDIA_MOVEL
+          : null;
+
+      return {
+        categoria_id: categoriaId,
+        categoria_nome: nomePorCategoria.get(categoriaId) ?? "—",
+        valor_atual: valorAtual,
+        media_movel: mediaMovel,
+        variacao_percentual:
+          mediaMovel !== null && mediaMovel > 0
+            ? (valorAtual - mediaMovel) / mediaMovel
+            : null,
+      };
+    }
+  );
+
+  const [divergencias, acumulado_ano] = await Promise.all([
+    buscarDivergenciasPorOrigem(supabase),
+    buscarAcumuladoAno(supabase),
+  ]);
+
+  return { saldo_por_mes, variacao_por_categoria, divergencias, acumulado_ano };
+}
+
+interface LinhaDivergencia {
+  recurring_rule_id: string | null;
+  income_source_id: string | null;
+  valor: number;
+  valor_projetado: number | null;
+}
+
+/**
+ * Divergência percentual média entre o valor confirmado (`pago = true`) e
+ * o `valor_projetado` original, por regra/fonte de tipo variável (RF10,
+ * spec 007). Regras/fontes sem nenhuma transação confirmada com
+ * `valor_projetado` registrado ficam de fora (RF11) — inclui transações
+ * materializadas antes da coluna existir (`valor_projetado = null`).
+ */
+async function buscarDivergenciasPorOrigem(
+  supabase: SupabaseClient
+): Promise<DivergenciaOrigem[]> {
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("recurring_rule_id, income_source_id, valor, valor_projetado")
+    .eq("pago", true)
+    .not("valor_projetado", "is", null);
+
+  if (error) throw error;
+
+  const linhas = (data ?? []) as LinhaDivergencia[];
+  if (linhas.length === 0) return [];
+
+  const [regras, fontes] = await Promise.all([listarRegras(), listarFontesRenda()]);
+  const nomePorRegra = new Map(regras.map((r) => [r.id, r.nome]));
+  const nomePorFonte = new Map(fontes.map((f) => [f.id, f.nome]));
+
+  const acumuladoPorOrigem = new Map<
+    string,
+    { origem_id: string; origem_tipo: "recurring_rule" | "income_source"; nome: string; divergencias: number[] }
+  >();
+
+  for (const linha of linhas) {
+    if (!linha.valor_projetado) continue;
+
+    const origemTipo: "recurring_rule" | "income_source" | null = linha.recurring_rule_id
+      ? "recurring_rule"
+      : linha.income_source_id
+        ? "income_source"
+        : null;
+    if (!origemTipo) continue;
+
+    const origemId = (linha.recurring_rule_id ?? linha.income_source_id)!;
+    const nome =
+      origemTipo === "recurring_rule" ? nomePorRegra.get(origemId) : nomePorFonte.get(origemId);
+    if (!nome) continue;
+
+    const chave = `${origemTipo}:${origemId}`;
+    const divergenciaPercentual = (linha.valor - linha.valor_projetado) / linha.valor_projetado;
+    const existente = acumuladoPorOrigem.get(chave) ?? {
+      origem_id: origemId,
+      origem_tipo: origemTipo,
+      nome,
+      divergencias: [] as number[],
+    };
+    existente.divergencias.push(divergenciaPercentual);
+    acumuladoPorOrigem.set(chave, existente);
+  }
+
+  return Array.from(acumuladoPorOrigem.values()).map((item) => ({
+    origem_id: item.origem_id,
+    origem_tipo: item.origem_tipo,
+    nome: item.nome,
+    divergencia_percentual_media:
+      item.divergencias.reduce((soma, v) => soma + v, 0) / item.divergencias.length,
+  }));
+}
+
+/**
+ * Acumulado do ano corrente (RF12, spec 007): receita líquida, despesa e
+ * saldo somados desde janeiro, considerando só transações reais
+ * confirmadas (`pago = true`) — retrospecto, não se mistura com o
+ * horizonte de projeção futura exibido no resto do dashboard.
+ */
+async function buscarAcumuladoAno(supabase: SupabaseClient): Promise<AcumuladoAno> {
+  const ano = mesAtualSaoPaulo().slice(0, 4);
+
+  const { data, error } = await supabase
+    .from("transactions")
+    .select("valor, valor_liquido, tipo")
+    .eq("pago", true)
+    .gte("mes_referencia", `${ano}-01`)
+    .lte("mes_referencia", `${ano}-12`);
+
+  if (error) throw error;
+
+  const linhas = (data ?? []) as { valor: number; valor_liquido: number | null; tipo: "receita" | "despesa" }[];
+  const receita = linhas
+    .filter((l) => l.tipo === "receita")
+    .reduce((soma, l) => soma + (l.valor_liquido ?? l.valor), 0);
+  const despesa = linhas
+    .filter((l) => l.tipo === "despesa")
+    .reduce((soma, l) => soma + l.valor, 0);
+
+  return { ano, receita, despesa, saldo: receita - despesa };
+}

@@ -1,6 +1,48 @@
+import { addMonths, format, subMonths } from "date-fns";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+/**
+ * Formata uma data "YYYY-MM-DD" (Postgres `date`) como "DD/MM/YYYY" via
+ * manipulação de string — evita passar por `Date`/timezone, já que o valor
+ * é uma data pura, não um instante (RNF03: America/Sao_Paulo).
+ */
+export function formatarDataIso(dataIso: string) {
+  const [ano, mes, dia] = dataIso.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+/** "Mês atual" ("YYYY-MM") no timezone fixo do produto (RNF03). */
+export function mesAtualSaoPaulo(): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+
+  const ano = partes.find((p) => p.type === "year")!.value;
+  const mes = partes.find((p) => p.type === "month")!.value;
+  return `${ano}-${mes}`;
+}
+
+/** Gera `quantidade` meses de referência ("YYYY-MM") a partir de `mesInicial`, inclusive. */
+export function gerarMesesReferencia(mesInicial: string, quantidade: number): string[] {
+  const [ano, mes] = mesInicial.split("-").map(Number);
+  const base = new Date(ano, mes - 1, 1);
+  return Array.from({ length: quantidade }, (_, i) =>
+    format(addMonths(base, i), "yyyy-MM")
+  );
+}
+
+/** Gera `quantidade` meses de referência ("YYYY-MM") anteriores a `mesReferencia`. */
+export function mesesAnteriores(mesReferencia: string, quantidade: number): string[] {
+  const [ano, mes] = mesReferencia.split("-").map(Number);
+  const base = new Date(ano, mes - 1, 1);
+  return Array.from({ length: quantidade }, (_, i) =>
+    format(subMonths(base, i + 1), "yyyy-MM")
+  );
 }

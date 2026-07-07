@@ -1,7 +1,7 @@
 /**
  * Erro tipado de uma chamada a um Route Handler. `status` ausente indica
  * falha de rede/conexão (a requisição nem chegou a completar) — distinção
- * usada pela política de retry do login (RF07/RNF05).
+ * usada pela política de retry do login (RF07/RNF05 da spec 001).
  */
 export class HttpError extends Error {
   status?: number;
@@ -13,17 +13,13 @@ export class HttpError extends Error {
   }
 }
 
-export async function postJson<TResponse>(
+async function requestJson<TResponse>(
   url: string,
-  body?: unknown
+  init?: RequestInit
 ): Promise<TResponse> {
   let response: Response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: body ? { "Content-Type": "application/json" } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    response = await fetch(url, init);
   } catch {
     throw new HttpError("Falha de conexão");
   }
@@ -35,4 +31,34 @@ export async function postJson<TResponse>(
   }
 
   return data as TResponse;
+}
+
+export function getJson<TResponse>(url: string): Promise<TResponse> {
+  return requestJson<TResponse>(url);
+}
+
+export function postJson<TResponse>(
+  url: string,
+  body?: unknown
+): Promise<TResponse> {
+  return requestJson<TResponse>(url, {
+    method: "POST",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
+export function patchJson<TResponse>(
+  url: string,
+  body: unknown
+): Promise<TResponse> {
+  return requestJson<TResponse>(url, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+export function deleteJson<TResponse>(url: string): Promise<TResponse> {
+  return requestJson<TResponse>(url, { method: "DELETE" });
 }
