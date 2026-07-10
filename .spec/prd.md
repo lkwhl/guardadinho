@@ -692,6 +692,169 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   futuro (ex.: sparkline), isso exige uma spec nova revisitando esta
   decisão. _(origem: spec 008-recharts-dashboard)_
 
+### ADR-035 — Dívida sem cálculo de juros
+- **Contexto:** dívidas reais (empréstimos, financiamentos) costumam ter juros, e o
+  usuário pediu inicialmente "total de juros restante" como indicador no dashboard.
+- **Decisão:** a dívida é modelada só com valor de parcela fixo e quantidade total de
+  parcelas, sem campo de juros nem cálculo de "custo real"/juros restante nesta
+  versão.
+- **Motivo:** decisão explícita do usuário na rodada de clarificação — evita
+  complexidade de amortização sem um caso de uso imediato bem definido.
+- **Consequências:** o indicador "juros restante" mencionado na ideia original do
+  usuário não é implementado; se necessário no futuro, exige nova spec/ADR
+  revisitando esta decisão. _(origem: spec 009-dividas-compras)_
+
+### ADR-036 — Dívida materializa `transactions` via `divida_id`, mesmo padrão de `recurring_rules`
+- **Contexto:** era preciso decidir se as parcelas futuras de uma dívida viram
+  `transactions` (como `recurring_rules` já faz) ou se ficam numa consulta separada,
+  sem tocar na tabela `transactions`.
+- **Decisão:** dívida é uma origem de materialização igual a `recurring_rules`; cada
+  parcela futura é uma `transaction` pré-gerada, e a confirmação de pagamento
+  reaproveita o mesmo fluxo já existente (`marcarComoPaga`).
+- **Motivo:** reaproveita 100% da infraestrutura já validada de materialização e
+  confirmação de pagamento, em vez de criar um mecanismo de acompanhamento paralelo
+  só para dívidas.
+- **Consequências:** `materializar-projecao.ts` cresce em responsabilidade (mais uma
+  origem além de `recurring_rules`/`income_sources`); a materialização de dívida
+  para ao atingir a quantidade total de parcelas, via janela fixa
+  data_inicio/quantidade_parcelas, diferente de `recurring_rules` que só para em
+  `data_fim` opcional. _(origem: spec 009-dividas-compras)_
+
+### ADR-037 — Quitação de dívida derivada por contagem de `transactions` confirmadas, sem coluna "parcelas pagas"
+- **Contexto:** era preciso guardar quantas parcelas de uma dívida já foram pagas.
+- **Decisão:** "parcelas pagas" é sempre contado a partir de `transactions` com
+  `divida_id` correspondente e `pago = true`, nunca uma coluna própria persistida em
+  `dividas`.
+- **Motivo:** evita duas fontes de verdade sobre o mesmo dado — mesmo princípio já
+  aplicado no ADR-004 (composição de despesas via FK existente, não coluna
+  duplicada).
+- **Consequências:** calcular "parcelas restantes"/"quitada" exige uma consulta
+  agregada sobre `transactions` a cada leitura, aceitável no volume baixo do projeto
+  (RNF01). _(origem: spec 009-dividas-compras)_
+
+### ADR-038 — Toggle "ativo" em vez de exclusão para dívidas
+- **Contexto:** dívidas são referenciadas por FK em `transactions` (via `divida_id`),
+  mesma situação de `recurring_rules`/`income_sources`.
+- **Decisão:** o único controle de "remover" uma dívida é o campo `ativo`; sem
+  exclusão definitiva.
+- **Motivo:** mesmo motivo do ADR-009 — evita perder o vínculo de `transactions` já
+  geradas/confirmadas quando o usuário só quer parar de gerar novas parcelas.
+- **Consequências:** desativar uma dívida não quita nem apaga parcelas já geradas;
+  só impede novas parcelas futuras. _(origem: spec 009-dividas-compras)_
+
+### ADR-039 — Simulação de Compras efêmera, sem persistência
+- **Contexto:** era preciso decidir se cada simulação de compra vira um registro
+  consultável depois.
+- **Decisão:** a simulação não é salva — existe só na resposta da requisição, mesmo
+  padrão do "cenário" de projeção (ADR-017).
+- **Motivo:** decisão explícita do usuário — evita criar uma tabela nova e uma camada
+  de CRUD para um recurso sem caso de uso claro de "consultar depois" ainda.
+- **Consequências:** comparar simulações de datas diferentes no futuro exigiria
+  revisitar esta decisão numa spec nova. _(origem: spec 009-dividas-compras)_
+
+### ADR-040 — Critério de recomendação de Compras: menor tempo sem saldo livre negativo
+- **Contexto:** era preciso um critério objetivo para escolher entre planos à vista e
+  fracionados de compra.
+- **Decisão:** um plano só é elegível a recomendado se não deixar o saldo livre
+  acumulado negativo em nenhum mês do plano; entre os elegíveis, vence o de menor
+  número de meses até concluir a compra.
+- **Motivo:** decisão explícita do usuário — prioriza segurança financeira (nunca
+  ficar no vermelho) e, dentro disso, a aquisição mais rápida possível.
+- **Consequências:** planos que economizariam mais no total (ex.: esperar mais e
+  comprar tudo com desconto à vista) não são considerados — o produto não modela
+  desconto por pagamento à vista. _(origem: spec 009-dividas-compras)_
+
+### ADR-041 — "Parcelamento" sem cartão de crédito é compra fracionada por item, não dívida com juros
+- **Contexto:** o usuário não tem cartão de crédito; "parcelar uma compra" no produto
+  não pode assumir um mecanismo de crédito real (financiamento, crediário).
+- **Decisão:** "fracionar" uma compra significa comprar um item/fração menor por vez,
+  pago integralmente à vista a cada mês, na medida em que o saldo livre permite —
+  nunca uma dívida com parcelas fixas e juros.
+- **Motivo:** decisão explícita do usuário, reflete a realidade de quem não usa
+  cartão de crédito.
+- **Consequências:** a simulação de Compras não cria nenhuma `dívida` nova
+  automaticamente (ADR-039) — se o usuário quiser registrar o compromisso
+  formalmente, cadastra uma dívida manualmente pela tela de CRUD. _(origem: spec
+  009-dividas-compras)_
+
+### ADR-042 — Nova tabela `configuracao_reserva`, sem vigência histórica
+- **Contexto:** era preciso decidir onde guardar a meta de reserva percentual
+  configurável, e se ela precisa do mesmo mecanismo de vigência de `pj_tax_config`.
+- **Decisão:** tabela própria com uma linha por usuário, sem `vigencia_inicio`/
+  `vigencia_fim` — mudar a meta não precisa preservar o valor histórico usado em
+  meses passados, diferente de `pj_tax_config` (RF05).
+- **Motivo:** a meta de reserva é um alvo de exibição prospectivo, não um dado que
+  afeta o cálculo de `valor_liquido` de transações já materializadas; não existe
+  hoje uma tabela de configurações gerais no produto para reaproveitar.
+- **Consequências:** se o usuário mudar a meta, gráficos de reserva projetada
+  recalculam com o novo percentual mesmo para meses já "projetados" anteriormente —
+  comportamento aceito, já que é sempre uma projeção prospectiva, não um registro
+  histórico. _(origem: spec 010-dashboard-reserva-fluxo-comprometido)_
+
+### ADR-043 — "Comprometido" restrito a despesas fixas + dívidas, sem variáveis
+- **Contexto:** era preciso decidir se despesas variáveis (estimadas pela média
+  histórica) contam como "comprometido".
+- **Decisão:** só despesas de `recurring_rules` tipo fixo e parcelas de `dividas`
+  ativas contam como comprometido; despesas variáveis ficam de fora.
+- **Motivo:** decisão explícita do usuário — despesas variáveis são estimativa, não
+  um compromisso certo do mês.
+- **Consequências:** o valor "livre" exibido pode ser mais otimista do que a
+  realidade em meses com despesas variáveis altas — comportamento aceito, coerente
+  com a definição de "comprometido" escolhida. _(origem: spec
+  010-dashboard-reserva-fluxo-comprometido)_
+
+### ADR-044 — Fluxo de caixa diário deriva de `transactions.data` já existente
+- **Contexto:** era preciso decidir se a granularidade diária do fluxo de caixa
+  exige uma nova materialização própria, separada da materialização mensal.
+- **Decisão:** o fluxo de caixa diário é só uma agregação diferente (por `data`, não
+  por `mes_referencia`) sobre as mesmas `transactions` já materializadas pela
+  spec 005 — nenhuma coluna ou lógica de materialização nova.
+- **Motivo:** `transactions.data` já guarda o dia exato desde a spec 005; criar uma
+  materialização diária separada duplicaria lógica já existente.
+- **Consequências:** o fluxo de caixa diário só é preciso na medida em que o
+  horizonte mensal correspondente já foi materializado. _(origem: spec
+  010-dashboard-reserva-fluxo-comprometido)_
+
+### ADR-045 — Materialização automática ao abrir o dashboard quando o horizonte for menor que 90 dias
+- **Contexto:** o fluxo de caixa futuro depende de `transactions` já materializadas;
+  sem isso, o gráfico de 90 dias ficaria incompleto sempre que o usuário não
+  rodasse a projeção manualmente com frequência.
+- **Decisão:** `GET /api/dashboard/fluxo-caixa` verifica se o horizonte materializado
+  cobre ao menos 90 dias a partir de hoje e, se não cobrir, chama a materialização
+  (RF02) automaticamente antes de responder.
+- **Motivo:** decisão explícita do usuário — evita que o usuário precise lembrar de
+  rodar a projeção manualmente só para ver o fluxo de caixa completo.
+- **Consequências:** abrir o dashboard pode disparar uma escrita (materialização);
+  aceitável porque reaproveita a mesma regra de deduplicação já garantida pelo RF02,
+  sem risco de `transactions` duplicadas. _(origem: spec
+  010-dashboard-reserva-fluxo-comprometido)_
+
+### ADR-046 — Meta de reserva editável inline no card do dashboard, sem tela de configurações dedicada
+- **Contexto:** não existe hoje uma tela de "Configurações" geral no produto; era
+  preciso decidir onde o usuário edita a meta percentual.
+- **Decisão:** o percentual é editado diretamente no componente do dashboard que
+  exibe a Projeção de Reserva (input inline), sem criar uma tela de configurações
+  nova só para este campo.
+- **Motivo:** criar uma tela inteira de configurações para um único campo seria
+  complexidade não justificada — se mais configurações gerais surgirem no futuro,
+  uma tela dedicada pode ser criada revisitando esta decisão.
+- **Consequências:** se outras preferências de usuário surgirem depois, esta decisão
+  precisa ser revisitada (provável tela de configurações centralizada). _(origem:
+  spec 010-dashboard-reserva-fluxo-comprometido)_
+
+### ADR-047 — Novo endpoint `GET /api/dashboard/fluxo-caixa`, em vez de estender `/api/projecao`
+- **Contexto:** `GET /api/projecao` (spec 005, estendido pela spec 007) já retorna um
+  payload rico consumido pelos gráficos existentes; era preciso decidir se as
+  métricas novas entram na mesma resposta ou num endpoint próprio.
+- **Decisão:** endpoint novo e dedicado, `GET /api/dashboard/fluxo-caixa`, para as
+  métricas de reserva/fluxo de caixa/comprometido.
+- **Motivo:** mantém o contrato de `/api/projecao` estável para os componentes já
+  existentes (specs 005-008), e evita uma resposta única gigante misturando
+  propósitos diferentes (variação de gastos vs. planejamento prospectivo).
+- **Consequências:** o dashboard passa a fazer duas chamadas de leitura em vez de
+  uma; aceitável dado o volume baixo de dados e uso pessoal (RNF01). _(origem: spec
+  010-dashboard-reserva-fluxo-comprometido)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

@@ -13,15 +13,15 @@ export function criarPjTaxConfigFormSchema(exigeVigenciaInicio: boolean) {
     .object({
       inss_percentual: z
         .number("Informe o percentual de INSS")
-        .min(0.01, "Informe um percentual maior que zero")
+        .min(0, "Informe um percentual entre 0 e 100")
         .max(100, "Informe um percentual até 100"),
       simples_percentual: z
         .number("Informe o percentual do Simples Nacional")
-        .min(0.01, "Informe um percentual maior que zero")
+        .min(0, "Informe um percentual entre 0 e 100")
         .max(100, "Informe um percentual até 100"),
       valor_prolabore: z
         .number("Informe o valor do pró-labore")
-        .positive("Informe um valor maior que zero"),
+        .min(0, "Informe um valor maior ou igual a zero"),
       vigencia_inicio: z.string().date("Informe uma data válida").nullable(),
     })
     .refine((data) => !exigeVigenciaInicio || data.vigencia_inicio !== null, {
@@ -49,7 +49,7 @@ export const PjTaxConfigInputSchema = z.object({
     .number()
     .min(0, "Percentual inválido")
     .max(1, "Percentual inválido"),
-  valor_prolabore: z.number().positive("Informe um valor maior que zero"),
+  valor_prolabore: z.number().min(0, "Valor inválido"),
   vigencia_inicio: z.string().date().nullable().optional(),
 });
 

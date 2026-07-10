@@ -9,7 +9,7 @@ import { TransacaoSchema, type Transacao } from "@/lib/schemas/transacao.schema"
 import { createClient } from "@/lib/supabase/server";
 
 const COLUNAS =
-  "id, categoria_id, recurring_rule_id, income_source_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, created_at";
+  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, created_at";
 
 export interface TransacaoComDetalhamento extends Transacao {
   detalhamento: ReceitaLiquidaResultado | null;

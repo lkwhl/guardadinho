@@ -21,6 +21,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useCategorias } from "@/hooks/use-categorias";
+import { useDividas } from "@/hooks/use-dividas";
+import { useRegras } from "@/hooks/use-regras";
 import { useExcluirTransacao } from "@/hooks/use-transacoes";
 import type { TransacaoComDetalhamento } from "@/lib/queries/transacoes";
 import { formatarDataIso } from "@/lib/utils";
@@ -49,12 +51,22 @@ const columnHelper = createColumnHelper<TransacaoComDetalhamento>();
 
 export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProps) {
   const { data: categorias } = useCategorias();
+  const { data: regras } = useRegras();
+  const { data: dividas } = useDividas();
   const excluir = useExcluirTransacao();
   const [sorting, setSorting] = useState<SortingState>([{ id: "data", desc: false }]);
 
   const nomeCategoriaPorId = useMemo(() => {
     return new Map(categorias?.map((categoria) => [categoria.id, categoria.nome]));
   }, [categorias]);
+
+  const nomeRegraPorId = useMemo(() => {
+    return new Map(regras?.map((regra) => [regra.id, regra.nome]));
+  }, [regras]);
+
+  const nomeDividaPorId = useMemo(() => {
+    return new Map(dividas?.map((divida) => [divida.id, divida.nome]));
+  }, [dividas]);
 
   function handleExcluir(transacao: TransacaoComDetalhamento) {
     if (!window.confirm("Excluir esta transação gerada?")) return;
@@ -74,6 +86,16 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
       id: "categoria",
       header: "Categoria",
     }),
+    columnHelper.accessor(
+      (t) =>
+        (t.recurring_rule_id && nomeRegraPorId.get(t.recurring_rule_id)) ||
+        (t.divida_id && nomeDividaPorId.get(t.divida_id)) ||
+        "—",
+      {
+        id: "recorrencia_divida",
+        header: "Recorrência/Dívida",
+      }
+    ),
     columnHelper.accessor("tipo", {
       header: "Tipo",
       cell: (info) => TIPO_LABEL[info.getValue()],

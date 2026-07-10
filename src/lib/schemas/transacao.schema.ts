@@ -5,6 +5,7 @@ export const TransacaoSchema = z.object({
   categoria_id: z.string(),
   recurring_rule_id: z.string().nullable(),
   income_source_id: z.string().nullable(),
+  divida_id: z.string().nullable(),
   data: z.string(),
   mes_referencia: z.string(),
   valor: z.number(),

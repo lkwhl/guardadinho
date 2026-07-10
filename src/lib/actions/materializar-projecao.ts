@@ -1,5 +1,6 @@
 import { calcularReceitaLiquida } from "@/lib/actions/calcular-receita-liquida";
 import { buscarVigenciaPara } from "@/lib/queries/pj-tax-config";
+import { listarDividas } from "@/lib/queries/dividas";
 import { listarFontesRenda } from "@/lib/queries/fontes-renda";
 import { listarRegras } from "@/lib/queries/regras";
 import type {
@@ -7,7 +8,7 @@ import type {
   MaterializarProjecaoResultado,
 } from "@/lib/schemas/projecao.schema";
 import { createClient } from "@/lib/supabase/server";
-import { gerarMesesReferencia, mesAtualSaoPaulo } from "@/lib/utils";
+import { adicionarDias, gerarMesesReferencia, hojeSaoPaulo, mesAtualSaoPaulo } from "@/lib/utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const N_TRANSACOES_MEDIA = 3;
@@ -46,12 +47,28 @@ function regraValidaNoMes(
   return true;
 }
 
+/**
+ * Uma dívida tem uma janela de parcelamento fixa e determinística (RF04,
+ * spec 009): do mês de `data_inicio` até `quantidade_parcelas` meses depois.
+ * Fora dessa janela, nunca gera nova parcela — dispensa contar quantas
+ * parcelas já foram materializadas.
+ */
+function dividaValidaNoMes(
+  divida: { data_inicio: string; quantidade_parcelas: number },
+  mesReferencia: string
+): boolean {
+  const mesInicial = divida.data_inicio.slice(0, 7);
+  const mesFinal = gerarMesesReferencia(mesInicial, divida.quantidade_parcelas).at(-1)!;
+  return mesReferencia >= mesInicial && mesReferencia <= mesFinal;
+}
+
 async function existeTransacaoGerada(
   supabase: SupabaseClient,
   mesReferencia: string,
   filtro:
     | { recurring_rule_id: string }
     | { income_source_id: string }
+    | { divida_id: string }
     | { cenario: true }
 ): Promise<boolean> {
   let query = supabase
@@ -64,6 +81,8 @@ async function existeTransacaoGerada(
     query = query.eq("recurring_rule_id", filtro.recurring_rule_id);
   } else if ("income_source_id" in filtro) {
     query = query.eq("income_source_id", filtro.income_source_id);
+  } else if ("divida_id" in filtro) {
+    query = query.eq("divida_id", filtro.divida_id);
   } else {
     query = query.eq("tipo", "receita").is("income_source_id", null);
   }
@@ -95,6 +114,7 @@ interface NovaTransacao {
   categoria_id: string;
   recurring_rule_id: string | null;
   income_source_id: string | null;
+  divida_id: string | null;
   data: string;
   mes_referencia: string;
   valor: number;
@@ -143,6 +163,7 @@ export async function materializarProjecao(
 
   const regras = (await listarRegras()).filter((r) => r.ativo);
   const fontes = input.cenario ? [] : (await listarFontesRenda()).filter((f) => f.ativo);
+  const dividas = (await listarDividas()).filter((d) => d.ativo);
 
   for (const mes of meses) {
     for (const regra of regras) {
@@ -172,11 +193,36 @@ export async function materializarProjecao(
         categoria_id: regra.categoria_id,
         recurring_rule_id: regra.id,
         income_source_id: null,
+        divida_id: null,
         data: construirData(mes, regra.dia_vencimento),
         mes_referencia: mes,
         valor,
         valor_liquido: null,
         valor_projetado: regra.tipo_valor === "variavel" ? valor : null,
+        tipo: "despesa",
+        pago: false,
+        origem: "gerado",
+        user_id: user.id,
+      });
+      criadas++;
+    }
+
+    for (const divida of dividas) {
+      if (!dividaValidaNoMes(divida, mes)) continue;
+      if (await existeTransacaoGerada(supabase, mes, { divida_id: divida.id })) {
+        continue;
+      }
+
+      await inserirTransacao(supabase, {
+        categoria_id: divida.categoria_id,
+        recurring_rule_id: null,
+        income_source_id: null,
+        divida_id: divida.id,
+        data: construirData(mes, divida.dia_vencimento),
+        mes_referencia: mes,
+        valor: divida.valor_parcela,
+        valor_liquido: null,
+        valor_projetado: null,
         tipo: "despesa",
         pago: false,
         origem: "gerado",
@@ -196,6 +242,7 @@ export async function materializarProjecao(
             categoria_id: input.cenario.categoria_id,
             recurring_rule_id: null,
             income_source_id: null,
+            divida_id: null,
             data: `${mes}-01`,
             mes_referencia: mes,
             valor: input.cenario.valor_bruto,
@@ -245,6 +292,7 @@ export async function materializarProjecao(
           categoria_id: fonte.categoria_id,
           recurring_rule_id: null,
           income_source_id: fonte.id,
+          divida_id: null,
           data: construirData(mes, fonte.dia_recebimento),
           mes_referencia: mes,
           valor: valorBruto,
@@ -261,4 +309,39 @@ export async function materializarProjecao(
   }
 
   return { transacoes_criadas: criadas, avisos };
+}
+
+const MAX_MESES_PROJECAO = 12;
+
+function contarMesesEntre(mesInicial: string, mesFinal: string): number {
+  const [anoInicial, mesI] = mesInicial.split("-").map(Number);
+  const [anoFinal, mesF] = mesFinal.split("-").map(Number);
+  return (anoFinal - anoInicial) * 12 + (mesF - mesI) + 1;
+}
+
+/**
+ * Garante que a projeção esteja materializada até `dias` a partir de hoje
+ * (RF10, ADR-004, spec 010) — só materializa quando o mês do último dia do
+ * horizonte ainda não tiver nenhuma `transaction` gerada, reaproveitando a
+ * mesma checagem de duplicidade de `materializarProjecao` (RF02 do PRD).
+ */
+export async function garantirHorizonteMinimo(dias: number): Promise<void> {
+  const supabase = await createClient();
+  const mesFinalNecessario = adicionarDias(hojeSaoPaulo(), dias - 1).slice(0, 7);
+
+  const { count, error } = await supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("mes_referencia", mesFinalNecessario);
+
+  if (error) {
+    throw new ProjecaoError("Não foi possível verificar o horizonte materializado.", 503);
+  }
+
+  if ((count ?? 0) > 0) return;
+
+  const mesInicial = mesAtualSaoPaulo();
+  const meses = Math.min(contarMesesEntre(mesInicial, mesFinalNecessario), MAX_MESES_PROJECAO);
+
+  await materializarProjecao({ meses, mes_inicial: mesInicial });
 }

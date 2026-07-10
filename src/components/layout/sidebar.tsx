@@ -6,11 +6,13 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
   History,
+  Landmark,
   LayoutDashboard,
   LogOut,
   Menu,
   Percent,
   Repeat,
+  ShoppingCart,
   Tags,
   Wallet,
   X,
@@ -28,6 +30,8 @@ const NAV_ITEMS = [
   { href: "/categorias", label: "Categorias", icon: Tags },
   { href: "/regras", label: "Regras recorrentes", icon: Repeat },
   { href: "/fontes-renda", label: "Fontes de renda", icon: Wallet },
+  { href: "/dividas", label: "Dívidas", icon: Landmark },
+  { href: "/compras", label: "Compras", icon: ShoppingCart },
   { href: "/configuracao-tributaria", label: "Configuração tributária", icon: Percent },
   { href: "/auditoria", label: "Auditoria", icon: History },
 ];

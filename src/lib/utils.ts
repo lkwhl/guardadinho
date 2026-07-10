@@ -1,4 +1,4 @@
-import { addMonths, format, subMonths } from "date-fns";
+import { addDays, addMonths, format, subMonths } from "date-fns";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -45,4 +45,25 @@ export function mesesAnteriores(mesReferencia: string, quantidade: number): stri
   return Array.from({ length: quantidade }, (_, i) =>
     format(subMonths(base, i + 1), "yyyy-MM")
   );
+}
+
+/** "Hoje" ("YYYY-MM-DD") no timezone fixo do produto (RNF03). */
+export function hojeSaoPaulo(): string {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const ano = partes.find((p) => p.type === "year")!.value;
+  const mes = partes.find((p) => p.type === "month")!.value;
+  const dia = partes.find((p) => p.type === "day")!.value;
+  return `${ano}-${mes}-${dia}`;
+}
+
+/** Soma `dias` a uma data "YYYY-MM-DD" (Postgres `date`), retornando "YYYY-MM-DD". */
+export function adicionarDias(dataIso: string, dias: number): string {
+  const [ano, mes, dia] = dataIso.split("-").map(Number);
+  return format(addDays(new Date(ano, mes - 1, dia), dias), "yyyy-MM-dd");
 }
