@@ -30,6 +30,12 @@ interface GerarProjecaoDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
+const TIPO_CENARIO_LABEL: Record<"nota_fiscal" | "outro" | "clt", string> = {
+  nota_fiscal: "Nota fiscal",
+  outro: "Outro",
+  clt: "CLT",
+};
+
 const VALORES_PADRAO: MaterializarProjecaoInput = {
   meses: 1,
   mes_inicial: undefined,
@@ -46,11 +52,15 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<MaterializarProjecaoInput>({
     resolver: zodResolver(MaterializarProjecaoInputSchema),
     defaultValues: VALORES_PADRAO,
   });
+
+  const tipoCenario = watch("cenario.tipo") ?? "nota_fiscal";
+  const exigeValorLiquidoCenario = tipoCenario !== "nota_fiscal";
 
   useEffect(() => {
     if (open) reset(VALORES_PADRAO);
@@ -66,7 +76,15 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
       {
         meses: data.meses,
         mes_inicial: data.mes_inicial || undefined,
-        cenario: usarCenario ? data.cenario : null,
+        cenario: usarCenario
+          ? {
+              ...data.cenario!,
+              valor_liquido:
+                (data.cenario!.tipo ?? "nota_fiscal") === "nota_fiscal"
+                  ? undefined
+                  : data.cenario!.valor_liquido,
+            }
+          : null,
       },
       {
         onSuccess: (resultado) => {
@@ -140,24 +158,14 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
             {usarCenario && (
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="cenario_valor_bruto">Valor bruto da nota fiscal</Label>
-                  <Controller
-                    control={control}
-                    name="cenario.valor_bruto"
-                    render={({ field }) => (
-                      <CurrencyInput
-                        id="cenario_valor_bruto"
-                        aria-invalid={!!errors.cenario?.valor_bruto}
-                        value={field.value ?? null}
-                        onChange={field.onChange}
-                      />
-                    )}
-                  />
-                  {errors.cenario?.valor_bruto && (
-                    <p className="text-sm text-destructive">
-                      {errors.cenario.valor_bruto.message}
-                    </p>
-                  )}
+                  <Label htmlFor="cenario_tipo">Tipo</Label>
+                  <Select id="cenario_tipo" {...register("cenario.tipo")}>
+                    {Object.entries(TIPO_CENARIO_LABEL).map(([valor, label]) => (
+                      <option key={valor} value={valor}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
                 </div>
 
                 <div className="space-y-2">
@@ -180,6 +188,52 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
                     </p>
                   )}
                 </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="cenario_valor_bruto">
+                    {exigeValorLiquidoCenario ? "Valor bruto" : "Valor bruto da nota fiscal"}
+                  </Label>
+                  <Controller
+                    control={control}
+                    name="cenario.valor_bruto"
+                    render={({ field }) => (
+                      <CurrencyInput
+                        id="cenario_valor_bruto"
+                        aria-invalid={!!errors.cenario?.valor_bruto}
+                        value={field.value ?? null}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                  {errors.cenario?.valor_bruto && (
+                    <p className="text-sm text-destructive">
+                      {errors.cenario.valor_bruto.message}
+                    </p>
+                  )}
+                </div>
+
+                {exigeValorLiquidoCenario && (
+                  <div className="space-y-2">
+                    <Label htmlFor="cenario_valor_liquido">Valor líquido</Label>
+                    <Controller
+                      control={control}
+                      name="cenario.valor_liquido"
+                      render={({ field }) => (
+                        <CurrencyInput
+                          id="cenario_valor_liquido"
+                          aria-invalid={!!errors.cenario?.valor_liquido}
+                          value={field.value ?? null}
+                          onChange={field.onChange}
+                        />
+                      )}
+                    />
+                    {errors.cenario?.valor_liquido && (
+                      <p className="text-sm text-destructive">
+                        {errors.cenario.valor_liquido.message}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             )}
           </div>

@@ -32,6 +32,7 @@ import {
 const TIPO_LABEL: Record<IncomeSourceInput["tipo"], string> = {
   nota_fiscal: "Nota fiscal",
   outro: "Outro",
+  clt: "CLT",
 };
 
 interface FonteRendaFormDialogProps {
@@ -46,6 +47,7 @@ const VALORES_PADRAO: IncomeSourceInput = {
   tipo: "nota_fiscal",
   tipo_valor: "fixo",
   valor_bruto: null,
+  valor_liquido: null,
   dia_recebimento: 1,
   ativo: true,
 };
@@ -67,13 +69,17 @@ export function FonteRendaFormDialog({
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<IncomeSourceInput>({
     resolver: zodResolver(IncomeSourceInputSchema),
     defaultValues: VALORES_PADRAO,
   });
 
+  const tipo = watch("tipo");
   const tipoValor = watch("tipo_valor");
+  const permiteVariavel = tipo === "nota_fiscal";
+  const exigeValorLiquido = tipo !== "nota_fiscal";
 
   useEffect(() => {
     if (open) {
@@ -85,6 +91,7 @@ export function FonteRendaFormDialog({
               tipo: fonteRenda.tipo,
               tipo_valor: fonteRenda.tipo_valor,
               valor_bruto: fonteRenda.valor_bruto,
+              valor_liquido: fonteRenda.valor_liquido,
               dia_recebimento: fonteRenda.dia_recebimento,
               ativo: fonteRenda.ativo,
             }
@@ -92,6 +99,15 @@ export function FonteRendaFormDialog({
       );
     }
   }, [open, fonteRenda, reset]);
+
+  useEffect(() => {
+    if (!permiteVariavel && tipoValor === "variavel") {
+      setValue("tipo_valor", "fixo");
+    }
+    if (permiteVariavel) {
+      setValue("valor_liquido", null);
+    }
+  }, [permiteVariavel, tipoValor, setValue]);
 
   function onSubmit(data: IncomeSourceInput) {
     const onSuccess = () => {
@@ -170,10 +186,11 @@ export function FonteRendaFormDialog({
                 <Select
                   id="tipo_valor"
                   aria-invalid={!!errors.tipo_valor}
+                  disabled={!permiteVariavel}
                   {...register("tipo_valor")}
                 >
                   <option value="fixo">Fixo</option>
-                  <option value="variavel">Variável</option>
+                  {permiteVariavel && <option value="variavel">Variável</option>}
                 </Select>
                 {errors.tipo_valor && (
                   <p className="text-sm text-destructive">
@@ -202,6 +219,29 @@ export function FonteRendaFormDialog({
                   {errors.valor_bruto && (
                     <p className="text-sm text-destructive">
                       {errors.valor_bruto.message}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {exigeValorLiquido && (
+                <div className="space-y-2">
+                  <Label htmlFor="valor_liquido">Valor líquido</Label>
+                  <Controller
+                    control={control}
+                    name="valor_liquido"
+                    render={({ field }) => (
+                      <CurrencyInput
+                        id="valor_liquido"
+                        aria-invalid={!!errors.valor_liquido}
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
+                  {errors.valor_liquido && (
+                    <p className="text-sm text-destructive">
+                      {errors.valor_liquido.message}
                     </p>
                   )}
                 </div>

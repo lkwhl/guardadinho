@@ -26,8 +26,19 @@ export function useMarcarComoPaga() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, valor }: { id: string; valor?: number }) =>
-      patchJson<TransacaoComDetalhamento>(`/api/transacoes/${id}`, { valor }),
+    mutationFn: ({
+      id,
+      valor,
+      valorLiquido,
+    }: {
+      id: string;
+      valor?: number;
+      valorLiquido?: number;
+    }) =>
+      patchJson<TransacaoComDetalhamento>(`/api/transacoes/${id}`, {
+        valor,
+        valor_liquido: valorLiquido,
+      }),
     onSuccess: () => invalidarTudo(queryClient),
   });
 }

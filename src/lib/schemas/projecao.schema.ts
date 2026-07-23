@@ -1,9 +1,23 @@
 import { z } from "zod";
 
-export const CenarioSchema = z.object({
-  valor_bruto: z.number("Informe o valor bruto").positive("Informe um valor maior que zero"),
-  categoria_id: z.string().min(1, "Selecione a categoria"),
-});
+export const CenarioSchema = z
+  .object({
+    tipo: z.enum(["nota_fiscal", "outro", "clt"]).optional(),
+    valor_bruto: z.number("Informe o valor bruto").positive("Informe um valor maior que zero"),
+    valor_liquido: z
+      .number("Informe o valor líquido")
+      .positive("Informe um valor maior que zero")
+      .nullable()
+      .optional(),
+    categoria_id: z.string().min(1, "Selecione a categoria"),
+  })
+  .refine(
+    (data) => (data.tipo ?? "nota_fiscal") === "nota_fiscal" || (data.valor_liquido ?? null) !== null,
+    {
+      message: "Informe o valor líquido para um cenário do tipo CLT ou Outro",
+      path: ["valor_liquido"],
+    }
+  );
 
 export type Cenario = z.infer<typeof CenarioSchema>;
 

@@ -24,7 +24,7 @@ export async function PATCH(
   }
 
   try {
-    const transacao = await marcarComoPaga(id, parsed.data.valor);
+    const transacao = await marcarComoPaga(id, parsed.data.valor, parsed.data.valor_liquido);
     return Response.json(transacao);
   } catch (error) {
     if (error instanceof TransacaoError) {

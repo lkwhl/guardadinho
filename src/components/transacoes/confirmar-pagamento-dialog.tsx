@@ -25,6 +25,7 @@ interface ConfirmarPagamentoDialogProps {
 
 interface FormValues {
   valor: number;
+  valor_liquido: number;
 }
 
 export function ConfirmarPagamentoDialog({
@@ -34,13 +35,18 @@ export function ConfirmarPagamentoDialog({
 }: ConfirmarPagamentoDialogProps) {
   const marcarComoPaga = useMarcarComoPaga();
 
+  const exigeValorLiquidoManual =
+    transacao?.tipo === "receita" &&
+    transacao.fonte_tipo !== null &&
+    transacao.fonte_tipo !== "nota_fiscal";
+
   const { control, handleSubmit, reset } = useForm<FormValues>({
-    defaultValues: { valor: 0 },
+    defaultValues: { valor: 0, valor_liquido: 0 },
   });
 
   useEffect(() => {
     if (open && transacao) {
-      reset({ valor: transacao.valor });
+      reset({ valor: transacao.valor, valor_liquido: transacao.valor_liquido ?? 0 });
     }
   }, [open, transacao, reset]);
 
@@ -48,7 +54,11 @@ export function ConfirmarPagamentoDialog({
     if (!transacao) return;
 
     marcarComoPaga.mutate(
-      { id: transacao.id, valor: data.valor },
+      {
+        id: transacao.id,
+        valor: data.valor,
+        valorLiquido: exigeValorLiquidoManual ? data.valor_liquido : undefined,
+      },
       {
         onSuccess: () => {
           toast.success("Transação marcada como paga");
@@ -85,6 +95,23 @@ export function ConfirmarPagamentoDialog({
                 )}
               />
             </div>
+
+            {exigeValorLiquidoManual && (
+              <div className="space-y-2">
+                <Label htmlFor="valor_liquido">Valor líquido</Label>
+                <Controller
+                  control={control}
+                  name="valor_liquido"
+                  render={({ field }) => (
+                    <CurrencyInput
+                      id="valor_liquido"
+                      value={field.value}
+                      onChange={(value) => field.onChange(value ?? 0)}
+                    />
+                  )}
+                />
+              </div>
+            )}
           </div>
 
           <DialogFooter>

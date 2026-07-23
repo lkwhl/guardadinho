@@ -14,6 +14,7 @@ export const TransacaoSchema = z.object({
   tipo: z.enum(["receita", "despesa"]),
   pago: z.boolean(),
   origem: z.enum(["manual", "gerado"]),
+  fonte_tipo: z.enum(["nota_fiscal", "outro", "clt"]).nullable(),
   created_at: z.string(),
 });
 
@@ -22,6 +23,10 @@ export type Transacao = z.infer<typeof TransacaoSchema>;
 export const MarcarComoPagaInputSchema = z.object({
   valor: z
     .number("Informe o valor")
+    .positive("Informe um valor maior que zero")
+    .optional(),
+  valor_liquido: z
+    .number("Informe o valor líquido")
     .positive("Informe um valor maior que zero")
     .optional(),
 });

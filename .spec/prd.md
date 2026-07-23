@@ -905,6 +905,72 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   automatizados no projeto, o risco de regressão foi mitigado por verificação manual
   (typecheck/lint). _(origem: spec 011-redesign-visual-verde-floresta)_
 
+### ADR-052 — `income_sources` ganha `valor_liquido`, obrigatório só fora de nota fiscal
+- **Contexto:** fontes de renda `outro`/`clt` (CLT e outras rendas fixas) recebem
+  renda já líquida — não há bruto→líquido via percentual para elas, diferente de
+  `nota_fiscal` (Simples + INSS sobre pró-labore).
+- **Decisão:** nova coluna `valor_liquido` (nullable, decimal) em `income_sources`,
+  obrigatória (> 0) quando `tipo != 'nota_fiscal'`; `ALTER TABLE` manual no Supabase,
+  mesmo padrão de ADR-012/015/021.
+- **Motivo:** mantém `valor_bruto` e `valor_liquido` lado a lado para fontes
+  `outro`/`clt` (ambos informados manualmente pelo usuário, sem cálculo automático
+  entre eles) — decisão explícita do usuário.
+- **Consequências:** não havia dado legado a migrar (nenhuma fonte `outro` cadastrada
+  antes desta spec); cadastros novos já nascem com a regra. _(origem: spec
+  012-fontes-renda-clt-outros)_
+
+### ADR-053 — `tipo_valor` restrito a `fixo` para fontes `outro`/`clt`
+- **Contexto:** a estimativa por média histórica (`variavel`, RF03) foi desenhada
+  para um único valor por transação (bruto); estendê-la para estimar `valor_liquido`
+  de forma independente não tinha caso de uso definido.
+- **Decisão:** fontes de renda `outro`/`clt` só aceitam `tipo_valor = fixo`.
+- **Motivo:** decisão explícita do usuário — evita abrir um mecanismo de estimativa
+  duplo (bruto e líquido) sem necessidade comprovada.
+- **Consequências:** renda `outro`/`clt` variável mês a mês (ex.: horas extras CLT)
+  exige edição manual do cadastro a cada mudança, ou revisão desta decisão em spec
+  futura. _(origem: spec 012-fontes-renda-clt-outros)_
+
+### ADR-054 — `transactions` ganha `fonte_tipo` para registrar o método de cálculo do valor líquido
+- **Contexto:** transações de cenário de projeção têm `income_source_id = null`
+  (ADR-017); sem uma FK, não havia como a confirmação de pagamento saber se deveria
+  recalcular via `pj_tax_config` (nota fiscal) ou aceitar valores manuais
+  (outro/clt) só olhando a transação.
+- **Decisão:** nova coluna `fonte_tipo` (nullable: `nota_fiscal`|`outro`|`clt`) em
+  `transactions`, preenchida na materialização a partir do tipo da fonte de renda ou
+  do cenário. Transações de receita anteriores a esta spec ficam `null` e são
+  tratadas como `nota_fiscal` (único comportamento que existia até então).
+- **Motivo:** evita duas fontes de verdade conflitantes e mantém a confirmação de
+  pagamento decidindo sem precisar joinar `income_sources` (que pode não existir no
+  caso de cenário).
+- **Consequências:** mais uma coluna em `transactions`, que já cresceu em outras
+  specs (`valor_projetado`, ADR-027); aceitável por resolver uma ambiguidade real de
+  leitura. _(origem: spec 012-fontes-renda-clt-outros)_
+
+### ADR-055 — Cenário de simulação de projeção ganha `tipo`, espelhando `income_sources`
+- **Contexto:** o cenário de simulação (ADR-017) simulava só renda estilo nota
+  fiscal.
+- **Decisão:** o payload de cenário ganha `tipo` (padrão `nota_fiscal` quando
+  omitido); quando `outro`/`clt`, exige `valor_liquido` além de `valor_bruto`, sem
+  consultar `pj_tax_config`.
+- **Motivo:** decisão explícita do usuário — permite simular hipóteses de renda
+  CLT/Outro sem cadastrar uma fonte permanente, mesmo objetivo original do cenário
+  (ADR-017).
+- **Consequências:** o formulário de gerar projeção ganha um campo a mais quando o
+  cenário não for nota fiscal. _(origem: spec 012-fontes-renda-clt-outros)_
+
+### ADR-056 — Confirmação de pagamento aceita `valor_liquido` manual condicionado ao `fonte_tipo`
+- **Contexto:** confirmar pagamento de uma transação `outro`/`clt` não pode
+  recalcular via `pj_tax_config` (não se aplica); o usuário precisa poder registrar o
+  valor líquido real recebido.
+- **Decisão:** a confirmação de pagamento ganha um parâmetro opcional
+  `valor_liquido`, obrigatório quando `fonte_tipo != 'nota_fiscal'` (ou `null`,
+  tratado como nota fiscal por ADR-054).
+- **Motivo:** decisão explícita do usuário — mantém o padrão de "só o valor é
+  editável" (spec 005) estendido para incluir o valor líquido manual quando não há
+  tributação a recalcular.
+- **Consequências:** a UI de confirmar pagamento exibe um campo a mais quando a
+  transação for `outro`/`clt`. _(origem: spec 012-fontes-renda-clt-outros)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

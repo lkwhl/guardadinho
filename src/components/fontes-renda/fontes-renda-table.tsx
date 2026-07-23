@@ -28,6 +28,7 @@ import type { IncomeSource } from "@/lib/schemas/fonte-renda.schema";
 const TIPO_LABEL: Record<IncomeSource["tipo"], string> = {
   nota_fiscal: "Nota fiscal",
   outro: "Outro",
+  clt: "CLT",
 };
 
 const TIPO_VALOR_LABEL: Record<IncomeSource["tipo_valor"], string> = {
@@ -66,6 +67,7 @@ export function FontesRendaTable({ fontesRenda, onEditar }: FontesRendaTableProp
           tipo: fonteRenda.tipo,
           tipo_valor: fonteRenda.tipo_valor,
           valor_bruto: fonteRenda.valor_bruto,
+          valor_liquido: fonteRenda.valor_liquido,
           dia_recebimento: fonteRenda.dia_recebimento,
           ativo: !fonteRenda.ativo,
         },
@@ -94,6 +96,11 @@ export function FontesRendaTable({ fontesRenda, onEditar }: FontesRendaTableProp
         info.getValue() !== null
           ? formatterMoeda.format(info.getValue()!)
           : "Estimado pela média",
+    }),
+    columnHelper.accessor("valor_liquido", {
+      header: "Valor líquido",
+      cell: (info) =>
+        info.getValue() !== null ? formatterMoeda.format(info.getValue()!) : "—",
     }),
     columnHelper.accessor("dia_recebimento", { header: "Dia" }),
     columnHelper.accessor("ativo", {

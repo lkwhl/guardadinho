@@ -4,7 +4,7 @@ import { TransacaoSchema, type Transacao } from "@/lib/schemas/transacao.schema"
 import { createClient } from "@/lib/supabase/server";
 
 const COLUNAS =
-  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, created_at";
+  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, fonte_tipo, created_at";
 const ERRO_GENERICO_MSG =
   "Não foi possível atualizar a transação. Tente novamente.";
 
@@ -21,16 +21,23 @@ export class TransacaoError extends Error {
 /**
  * Marca uma transação gerada como paga (RF10), opcionalmente ajustando o
  * valor (RF11) — só o valor muda, `data`/`mes_referencia` permanecem os
- * originalmente gerados (ADR-004, spec 005). Para receita, recalcula
- * `valor_liquido` com a `pj_tax_config` vigente no `mes_referencia` da
- * transação (nunca a vigência atual).
+ * originalmente gerados (ADR-004, spec 005). Para receita de fonte
+ * `nota_fiscal` (ou `fonte_tipo` nulo, transação anterior a esta regra),
+ * recalcula `valor_liquido` com a `pj_tax_config` vigente no
+ * `mes_referencia` (nunca a vigência atual). Para receita de fonte
+ * `outro`/`clt`, não há tributação a recalcular — `valorLiquido` precisa
+ * ser informado manualmente (spec 012).
  */
-export async function marcarComoPaga(id: string, valor?: number): Promise<Transacao> {
+export async function marcarComoPaga(
+  id: string,
+  valor?: number,
+  valorLiquido?: number
+): Promise<Transacao> {
   const supabase = await createClient();
 
   const { data: atual, error: erroConsulta } = await supabase
     .from("transactions")
-    .select("tipo, mes_referencia, valor")
+    .select("tipo, mes_referencia, valor, fonte_tipo")
     .eq("id", id)
     .single();
 
@@ -42,14 +49,26 @@ export async function marcarComoPaga(id: string, valor?: number): Promise<Transa
   let novoValorLiquido: number | null = null;
 
   if (atual.tipo === "receita") {
-    const config = await buscarVigenciaPara(atual.mes_referencia);
-    if (!config) {
-      throw new TransacaoError(
-        "Nenhuma configuração tributária vigente para recalcular o valor líquido.",
-        409
-      );
+    const tributadaPorConfig = atual.fonte_tipo === null || atual.fonte_tipo === "nota_fiscal";
+
+    if (tributadaPorConfig) {
+      const config = await buscarVigenciaPara(atual.mes_referencia);
+      if (!config) {
+        throw new TransacaoError(
+          "Nenhuma configuração tributária vigente para recalcular o valor líquido.",
+          409
+        );
+      }
+      novoValorLiquido = calcularReceitaLiquida(novoValor, config).valor_liquido;
+    } else {
+      if (valorLiquido === undefined) {
+        throw new TransacaoError(
+          "Informe o valor líquido para confirmar o pagamento desta transação.",
+          400
+        );
+      }
+      novoValorLiquido = valorLiquido;
     }
-    novoValorLiquido = calcularReceitaLiquida(novoValor, config).valor_liquido;
   }
 
   const { data, error } = await supabase

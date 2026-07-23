@@ -9,7 +9,7 @@ import { TransacaoSchema, type Transacao } from "@/lib/schemas/transacao.schema"
 import { createClient } from "@/lib/supabase/server";
 
 const COLUNAS =
-  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, created_at";
+  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, fonte_tipo, created_at";
 
 export interface TransacaoComDetalhamento extends Transacao {
   detalhamento: ReceitaLiquidaResultado | null;
@@ -41,7 +41,9 @@ export async function listarTransacoesPorMes(
   return transacoes.map((transacao) => ({
     ...transacao,
     detalhamento:
-      transacao.tipo === "receita" && config
+      transacao.tipo === "receita" &&
+      (transacao.fonte_tipo === null || transacao.fonte_tipo === "nota_fiscal") &&
+      config
         ? calcularReceitaLiquida(transacao.valor, config)
         : null,
   }));

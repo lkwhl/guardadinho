@@ -6,7 +6,7 @@ const ERRO_GENERICO_MSG =
   "Não foi possível salvar a fonte de renda. Tente novamente.";
 
 const COLUNAS =
-  "id, nome, categoria_id, tipo, tipo_valor, valor_bruto, dia_recebimento, ativo, created_at";
+  "id, nome, categoria_id, tipo, tipo_valor, valor_bruto, valor_liquido, dia_recebimento, ativo, created_at";
 
 export class FonteRendaError extends Error {
   status: number;
@@ -25,6 +25,7 @@ function linhaParaGravar(input: IncomeSourceInput) {
     tipo: input.tipo,
     tipo_valor: input.tipo_valor,
     valor_bruto: input.tipo_valor === "fixo" ? input.valor_bruto : null,
+    valor_liquido: input.tipo === "nota_fiscal" ? null : input.valor_liquido,
     dia_recebimento: input.dia_recebimento,
     ativo: input.ativo,
   };

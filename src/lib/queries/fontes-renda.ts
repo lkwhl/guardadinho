@@ -4,7 +4,7 @@ import { IncomeSourceSchema } from "@/lib/schemas/fonte-renda.schema";
 import { createClient } from "@/lib/supabase/server";
 
 const COLUNAS =
-  "id, nome, categoria_id, tipo, tipo_valor, valor_bruto, dia_recebimento, ativo, created_at";
+  "id, nome, categoria_id, tipo, tipo_valor, valor_bruto, valor_liquido, dia_recebimento, ativo, created_at";
 
 export async function listarFontesRenda() {
   const supabase = await createClient();

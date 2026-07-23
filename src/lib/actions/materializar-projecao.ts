@@ -123,6 +123,7 @@ interface NovaTransacao {
   tipo: "receita" | "despesa";
   pago: boolean;
   origem: "manual" | "gerado";
+  fonte_tipo: "nota_fiscal" | "outro" | "clt" | null;
   user_id: string;
 }
 
@@ -202,6 +203,7 @@ export async function materializarProjecao(
         tipo: "despesa",
         pago: false,
         origem: "gerado",
+        fonte_tipo: null,
         user_id: user.id,
       });
       criadas++;
@@ -226,6 +228,7 @@ export async function materializarProjecao(
         tipo: "despesa",
         pago: false,
         origem: "gerado",
+        fonte_tipo: null,
         user_id: user.id,
       });
       criadas++;
@@ -233,24 +236,48 @@ export async function materializarProjecao(
 
     if (input.cenario) {
       if (!(await existeTransacaoGerada(supabase, mes, { cenario: true }))) {
-        const config = await buscarVigenciaPara(mes);
-        if (!config) {
-          avisos.push(`Nenhuma configuração tributária vigente em ${mes} — receita do cenário pulada`);
+        const cenario = input.cenario;
+        const tipoCenario = cenario.tipo ?? "nota_fiscal";
+
+        if (tipoCenario === "nota_fiscal") {
+          const config = await buscarVigenciaPara(mes);
+          if (!config) {
+            avisos.push(`Nenhuma configuração tributária vigente em ${mes} — receita do cenário pulada`);
+          } else {
+            const resultado = calcularReceitaLiquida(cenario.valor_bruto, config);
+            await inserirTransacao(supabase, {
+              categoria_id: cenario.categoria_id,
+              recurring_rule_id: null,
+              income_source_id: null,
+              divida_id: null,
+              data: `${mes}-01`,
+              mes_referencia: mes,
+              valor: cenario.valor_bruto,
+              valor_liquido: resultado.valor_liquido,
+              valor_projetado: null,
+              tipo: "receita",
+              pago: false,
+              origem: "gerado",
+              fonte_tipo: "nota_fiscal",
+              user_id: user.id,
+            });
+            criadas++;
+          }
         } else {
-          const resultado = calcularReceitaLiquida(input.cenario.valor_bruto, config);
           await inserirTransacao(supabase, {
-            categoria_id: input.cenario.categoria_id,
+            categoria_id: cenario.categoria_id,
             recurring_rule_id: null,
             income_source_id: null,
             divida_id: null,
             data: `${mes}-01`,
             mes_referencia: mes,
-            valor: input.cenario.valor_bruto,
-            valor_liquido: resultado.valor_liquido,
+            valor: cenario.valor_bruto,
+            valor_liquido: cenario.valor_liquido!,
             valor_projetado: null,
             tipo: "receita",
             pago: false,
             origem: "gerado",
+            fonte_tipo: tipoCenario,
             user_id: user.id,
           });
           criadas++;
@@ -279,14 +306,19 @@ export async function materializarProjecao(
           valorBruto = media(ultimas);
         }
 
-        const config = await buscarVigenciaPara(mes);
-        if (!config) {
-          avisos.push(
-            `Nenhuma configuração tributária vigente em ${mes} — receita de "${fonte.nome}" pulada`
-          );
-          continue;
+        let valorLiquido: number;
+        if (fonte.tipo === "nota_fiscal") {
+          const config = await buscarVigenciaPara(mes);
+          if (!config) {
+            avisos.push(
+              `Nenhuma configuração tributária vigente em ${mes} — receita de "${fonte.nome}" pulada`
+            );
+            continue;
+          }
+          valorLiquido = calcularReceitaLiquida(valorBruto, config).valor_liquido;
+        } else {
+          valorLiquido = fonte.valor_liquido!;
         }
-        const resultado = calcularReceitaLiquida(valorBruto, config);
 
         await inserirTransacao(supabase, {
           categoria_id: fonte.categoria_id,
@@ -296,11 +328,12 @@ export async function materializarProjecao(
           data: construirData(mes, fonte.dia_recebimento),
           mes_referencia: mes,
           valor: valorBruto,
-          valor_liquido: resultado.valor_liquido,
+          valor_liquido: valorLiquido,
           valor_projetado: fonte.tipo_valor === "variavel" ? valorBruto : null,
           tipo: "receita",
           pago: false,
           origem: "gerado",
+          fonte_tipo: fonte.tipo,
           user_id: user.id,
         });
         criadas++;
