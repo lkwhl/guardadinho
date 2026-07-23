@@ -47,22 +47,25 @@ export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="w-full max-w-sm space-y-6 rounded-lg border border-border bg-card p-8"
+      className="w-full max-w-[380px] space-y-7"
     >
-      <div className="space-y-1 text-center">
-        <h1 className="text-lg font-semibold text-foreground">Guardadinho</h1>
-        <p className="text-sm text-muted-foreground">
-          Entre com seu email e senha
+      <div className="space-y-1.5">
+        <h1 className="font-serif text-2xl font-semibold text-ink">
+          Bom te ver de volta
+        </h1>
+        <p className="text-sm text-ink-secondary">
+          Entre para ver como está sua projeção este mês.
         </p>
       </div>
 
       <div className="space-y-4">
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
             type="email"
             autoComplete="email"
+            placeholder="voce@email.com"
             aria-invalid={!!errors.email}
             {...register("email")}
           />
@@ -71,7 +74,7 @@ export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
           )}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="password">Senha</Label>
           <PasswordInput
             id="password"
@@ -87,7 +90,7 @@ export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
         </div>
       </div>
 
-      <Button type="submit" className="w-full" disabled={login.isPending}>
+      <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>
         {login.isPending ? "Entrando..." : "Entrar"}
       </Button>
     </form>

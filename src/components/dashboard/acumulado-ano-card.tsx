@@ -14,18 +14,18 @@ export function AcumuladoAnoCard({ acumulado }: AcumuladoAnoCardProps) {
   const positivo = acumulado.saldo >= 0;
 
   return (
-    <div className="rounded-md border border-border p-6">
-      <p className="text-sm text-muted-foreground">Acumulado de {acumulado.ano}</p>
+    <div className="rounded-[14px] border border-border bg-card-bg p-6">
+      <p className="text-[13px] text-ink-muted-text">Acumulado de {acumulado.ano}</p>
       <p
         className={
           positivo
-            ? "text-2xl font-semibold text-foreground"
-            : "text-2xl font-semibold text-destructive"
+            ? "font-serif text-[30px] font-semibold text-ink"
+            : "font-serif text-[30px] font-semibold text-warn"
         }
       >
         {formatterMoeda.format(acumulado.saldo)}
       </p>
-      <p className="mt-1 text-xs text-muted-foreground">
+      <p className="mt-2.5 text-[13px] text-ink-muted-text">
         Receita {formatterMoeda.format(acumulado.receita)} − despesa{" "}
         {formatterMoeda.format(acumulado.despesa)}
       </p>

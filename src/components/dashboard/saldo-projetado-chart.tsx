@@ -56,9 +56,9 @@ function TooltipSaldo({
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-foreground">{formatarMesLabel(dado.mes_referencia)}</p>
-      <p className="text-muted-foreground">{formatterMoeda.format(dado.saldo)}</p>
+    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+      <p className="font-medium text-ink">{formatarMesLabel(dado.mes_referencia)}</p>
+      <p className="text-ink-muted-text">{formatterMoeda.format(dado.saldo)}</p>
     </div>
   );
 }
@@ -67,7 +67,7 @@ function TooltipSaldo({
 export function SaldoProjetadoChart({ dados }: SaldoProjetadoChartProps) {
   if (dados.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-muted-text">
         Nenhuma transação materializada neste horizonte ainda.
       </p>
     );
@@ -80,7 +80,7 @@ export function SaldoProjetadoChart({ dados }: SaldoProjetadoChartProps) {
         <XAxis
           dataKey="mes_referencia"
           tickFormatter={formatarMesLabel}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
           axisLine={{ stroke: "var(--border)" }}
           tickLine={false}
         />
@@ -88,7 +88,7 @@ export function SaldoProjetadoChart({ dados }: SaldoProjetadoChartProps) {
         <Line
           type="linear"
           dataKey="saldo"
-          stroke="var(--foreground)"
+          stroke="var(--accent)"
           strokeWidth={2}
           dot={(props: DotItemDotProps) => {
             const { cx, cy, payload, key } = props;
@@ -100,7 +100,7 @@ export function SaldoProjetadoChart({ dados }: SaldoProjetadoChartProps) {
                 cx={cx}
                 cy={cy}
                 r={3}
-                fill={saldoMes.saldo < 0 ? "var(--destructive)" : "var(--foreground)"}
+                fill={saldoMes.saldo < 0 ? "var(--warn)" : "var(--accent)"}
               />
             );
           }}

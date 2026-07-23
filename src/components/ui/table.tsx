@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
-    <div className="w-full overflow-x-auto rounded-md border border-border">
+    <div className="w-full overflow-x-auto overflow-y-hidden rounded-[14px] border border-border bg-card-bg">
       <table className={cn("w-full text-sm", className)} {...props} />
     </div>
   );
@@ -13,7 +13,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
-      className={cn("border-b border-border bg-muted/50", className)}
+      className={cn("border-b border-border bg-bg", className)}
       {...props}
     />
   );
@@ -21,7 +21,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
-    <tbody className={cn("divide-y divide-border", className)} {...props} />
+    <tbody className={cn("divide-y divide-divider", className)} {...props} />
   );
 }
 
@@ -33,7 +33,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   return (
     <th
       className={cn(
-        "h-10 px-4 text-left align-middle font-medium text-muted-foreground",
+        "h-10 px-4 text-left align-middle text-xs font-semibold text-ink-muted-text",
         className
       )}
       {...props}
@@ -43,7 +43,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
 
 function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   return (
-    <td className={cn("px-4 py-3 align-middle", className)} {...props} />
+    <td className={cn("px-4 py-3 align-middle text-ink", className)} {...props} />
   );
 }
 

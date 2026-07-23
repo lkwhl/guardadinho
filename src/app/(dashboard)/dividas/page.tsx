@@ -26,9 +26,9 @@ export default function DividasPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-foreground">Dívidas</h1>
+        <h1 className="font-serif text-[26px] font-semibold text-ink">Dívidas</h1>
         <Button type="button" onClick={abrirNova}>
           <Plus className="size-4" />
           Nova dívida
@@ -36,7 +36,7 @@ export default function DividasPage() {
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">Carregando dívidas...</p>
+        <p className="text-sm text-ink-muted-text">Carregando dívidas...</p>
       )}
 
       {isError && (
@@ -46,7 +46,7 @@ export default function DividasPage() {
       )}
 
       {dividas && dividas.length === 0 && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-ink-muted-text">
           Nenhuma dívida cadastrada ainda.
         </p>
       )}

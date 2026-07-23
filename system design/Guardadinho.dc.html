@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style id="__om-edit-overrides"></style>
+  <style>
+    body { margin: 0; }
+    a { color: #3E8B5C; text-decoration: none; }
+    a:hover { color: #245C3C; }
+    ::selection { background: #C9973F; color: #14301F; }
+    @media (max-width: 980px) {
+      [data-login-grid] { grid-template-columns: 1fr !important; }
+      [data-app-shell] { flex-direction: column; }
+      [data-sidebar] { width: 100% !important; flex-direction: row !important; align-items: center; padding: 12px 16px !important; gap: 12px; }
+      [data-sidebar-nav] { flex-direction: row !important; overflow-x: auto; overflow-y: hidden; gap: 4px !important; padding: 0 !important; flex: 1 1 auto; min-width: 0; width: 100%; }
+      [data-sidebar-nav] button { white-space: nowrap; flex-shrink: 0; width: auto !important; }
+      [data-sidebar-logout] { flex-shrink: 0; margin: 0 !important; }
+      [data-sidebar-brand] { padding: 0 !important; flex-shrink: 0; }
+      [data-main] { padding: 20px !important; max-width: 100% !important; }
+      [data-grid-2] { grid-template-columns: 1fr !important; }
+      [data-grid-4] { grid-template-columns: 1fr 1fr !important; }
+    }
+    @media (max-width: 560px) {
+      [data-grid-4] { grid-template-columns: 1fr !important; }
+    }
+  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</helmet>
+
+<div style="font-family:'IBM Plex Sans',sans-serif; background:#F6F7F3; min-height:100vh; color:#13231B; position:relative;">
+
+  <sc-if value="{{ isLogin }}" hint-placeholder-val="{{ true }}">
+    <div data-login-grid="" style="min-height:100vh; display:grid; grid-template-columns:1.1fr 1fr;">
+      <div style="background:radial-gradient(circle at 20% 20%, #1B3D28 0%, #14301F 45%, #0E241A 100%); position:relative; display:flex; flex-direction:column; justify-content:space-between; padding:56px; overflow:hidden;">
+        <div style="position:absolute; width:520px; height:520px; border-radius:50%; border:1px solid rgba(255,255,255,0.08); top:-160px; left:-160px;"></div>
+        <div style="position:absolute; width:360px; height:360px; border-radius:50%; border:1px solid rgba(255,255,255,0.1); bottom:-100px; left:120px;"></div>
+        <div style="position:absolute; width:220px; height:220px; border-radius:50%; background:rgba(201,151,63,0.14); bottom:60px; right:-60px;"></div>
+        <div style="position:relative; z-index:1;">
+          <span style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; color:#F6F7F3; letter-spacing:0.2px;">Guardadinho</span>
+        </div>
+        <div style="position:relative; z-index:1; max-width:420px;">
+          <p style="font-family:'Source Serif 4',serif; font-size:34px; line-height:1.28; color:#F6F7F3; margin:0 0 16px;">Guardar um pouco todo mês, com clareza sobre o que vem depois.</p>
+          <p style="font-size:15px; line-height:1.6; color:#C9D6CB; margin:0;">Seu dinheiro, suas regras — projetado mês a mês, sem surpresas.</p>
+        </div>
+        <div style="position:relative; z-index:1; font-size:13px; color:#8FA599;">© 2026 Guardadinho</div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:center; padding:48px; background:#FFFFFF;">
+        <form style="width:100%; max-width:380px; display:flex; flex-direction:column; gap:28px;">
+          <div>
+            <p style="font-family:'Source Serif 4',serif; font-size:24px; font-weight:600; color:#13231B; margin:0 0 6px;">Bom te ver de volta</p>
+            <p style="font-size:14px; color:#5E6B62; margin:0;">Entre para ver como está sua projeção este mês.</p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <label style="font-size:13px; font-weight:500; color:#3A453D;">Email</label>
+              <input type="email" placeholder="voce@email.com" style="height:44px; border-radius:10px; border:1px solid #E2E7DE; padding:0 14px; font-size:14px; font-family:inherit; outline:none; background:#F6F7F3;"/>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <label style="font-size:13px; font-weight:500; color:#3A453D;">Senha</label>
+              <input type="password" placeholder="••••••••" style="height:44px; border-radius:10px; border:1px solid #E2E7DE; padding:0 14px; font-size:14px; font-family:inherit; outline:none; background:#F6F7F3;"/>
+            </div>
+          </div>
+          <button type="button" onClick="{{ goDashboard }}" style="height:46px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:15px; font-weight:600; font-family:inherit; cursor:pointer;">Entrar</button>
+          <p style="font-size:13px; color:#8A9690; text-align:center; margin:0;">Esqueceu a senha? <a href="#">Recuperar acesso</a></p>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isApp }}" hint-placeholder-val="{{ true }}">
+    <div data-app-shell="" style="display:flex; min-height:100vh;">
+
+      <aside data-sidebar="" style="width:248px; flex-shrink:0; background:#14301F; display:flex; flex-direction:column; padding:24px 0;">
+        <div data-sidebar-brand="" style="padding:0 24px 28px; display:flex; align-items:center; gap:10px;">
+          <div style="width:32px; height:32px; border-radius:9px; background:#3E8B5C; display:flex; align-items:center; justify-content:center;">
+            <div style="width:10px; height:10px; border-radius:3px; background:#F6F7F3;"></div>
+          </div>
+          <span style="font-family:'Source Serif 4',serif; font-size:18px; font-weight:600; color:#F6F7F3;">Guardadinho</span>
+        </div>
+
+        <nav data-sidebar-nav="" style="display:flex; flex-direction:column; gap:2px; padding:0 12px; flex:1;">
+          <button type="button" onClick="{{ goDashboard }}" style="{{ navDashStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="11" width="8" height="10" rx="1.5"/><rect x="3" y="14" width="8" height="7" rx="1.5"/></svg>
+            Dashboard
+          </button>
+          <button type="button" onClick="{{ goTransacoes }}" style="{{ navTransStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>
+            Transações
+          </button>
+          <button type="button" onClick="{{ goCategorias }}" style="{{ navCatStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h6l2 3h8v9H4z"/></svg>
+            Categorias
+          </button>
+          <button type="button" onClick="{{ goRegras }}" style="{{ navRegrasStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0 1 14-5.3M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-14 5.3M4 20v-4h4"/></svg>
+            Regras recorrentes
+          </button>
+          <button type="button" onClick="{{ goFontes }}" style="{{ navFontesStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
+            Fontes de renda
+          </button>
+          <button type="button" onClick="{{ goDividas }}" style="{{ navDividasStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-7h6v7"/></svg>
+            Dívidas
+          </button>
+          <button type="button" onClick="{{ goCompras }}" style="{{ navComprasStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="7" r="4"/><path d="M4 21v-2a5 5 0 0 1 10 0v2"/><path d="M17 21v-2a4 4 0 0 0-3-3.86"/></svg>
+            Compras
+          </button>
+          <button type="button" onClick="{{ goTributaria }}" style="{{ navTributariaStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5l7-7M9 9h.01M15 15h.01"/></svg>
+            Configuração tributária
+          </button>
+          <button type="button" onClick="{{ goAuditoria }}" style="{{ navAuditoriaStyle }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            Auditoria
+          </button>
+        </nav>
+
+        <button type="button" data-sidebar-logout="" onClick="{{ goLogin }}" style="margin:16px 12px 0; display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:9px; color:#8FA599; font-size:14px; background:none; border:none; font-family:inherit; cursor:pointer; text-align:left;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+          Sair
+        </button>
+      </aside>
+
+      <main data-main="" style="flex:1; padding:36px 44px; max-width:1180px; min-width:0;">
+
+        <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px;">
+            <div>
+              <p style="font-size:13px; color:#8A9690; margin:0 0 4px;">Boa tarde, Lucas</p>
+              <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Aqui está como você está indo</h1>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; background:#FFFFFF; border:1px solid #E2E7DE; border-radius:10px; padding:6px 10px;">
+              <span style="font-size:13px; color:#8A9690;">Horizonte</span>
+              <button type="button" onClick="{{ decHorizonte }}" style="width:24px; height:24px; border-radius:6px; border:1px solid #E2E7DE; background:#F6F7F3; cursor:pointer; font-size:14px;">−</button>
+              <span style="font-size:14px; font-weight:600; min-width:44px; text-align:center;">{{ horizonte }} meses</span>
+              <button type="button" onClick="{{ incHorizonte }}" style="width:24px; height:24px; border-radius:6px; border:1px solid #E2E7DE; background:#F6F7F3; cursor:pointer; font-size:14px;">+</button>
+            </div>
+          </div>
+
+          <div data-grid-2="" style="display:grid; grid-template-columns:1.3fr 1fr; gap:16px; margin-bottom:16px;">
+            <div style="background:#14301F; border-radius:16px; padding:28px 30px; color:#F6F7F3; position:relative; overflow:hidden;">
+              <div style="position:absolute; width:220px; height:220px; border-radius:50%; background:rgba(78,159,110,0.18); top:-90px; right:-60px;"></div>
+              <p style="font-size:13px; color:#9CB4A5; margin:0 0 10px; position:relative;">Saldo projetado — {{ mesAtualLabel }}</p>
+              <p style="font-family:'Source Serif 4',serif; font-size:44px; font-weight:600; margin:0; position:relative;">{{ saldoAtualFormatado }}</p>
+              <p style="font-size:14px; color:#C9D6CB; margin:10px 0 0; position:relative;">Receita {{ receitaAtualFormatada }} − despesa {{ despesaAtualFormatada }}</p>
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:16px; padding:24px 26px; display:flex; flex-direction:column; justify-content:center; gap:10px;">
+              <div style="display:flex; align-items:center; gap:16px;">
+                <div style="width:72px; height:72px; border-radius:50%; background:conic-gradient(#3E8B5C {{ reservaConicDeg }}deg, #E9EEE9 0deg); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+                  <div style="width:54px; height:54px; border-radius:50%; background:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; color:#14301F;">{{ reservaMetaPct }}%</div>
+                </div>
+                <div>
+                  <p style="font-size:13px; color:#8A9690; margin:0 0 4px;">Reserva em 12 meses</p>
+                  <p style="font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; margin:0; color:#13231B;">{{ reserva12mFormatada }}</p>
+                </div>
+              </div>
+              <p style="font-size:13px; color:#8A9690; margin:0;">Guardando {{ reservaMetaPct }}% do seu livre por mês</p>
+            </div>
+          </div>
+
+          <div style="background:#E4F0E8; border-radius:14px; padding:16px 22px; display:flex; align-items:center; gap:14px; margin-bottom:28px;">
+            <div style="width:8px; height:8px; border-radius:50%; background:#3E8B5C; flex-shrink:0;"></div>
+            <p style="font-size:14px; color:#1F4A31; margin:0;">{{ insightTexto }}</p>
+          </div>
+
+          <div style="display:flex; gap:6px; border-bottom:1px solid #E2E7DE; margin-bottom:24px;">
+            <button type="button" onClick="{{ setTabGeral }}" style="{{ tabGeralStyle }}">Visão geral</button>
+            <button type="button" onClick="{{ setTabProjecao }}" style="{{ tabProjecaoStyle }}">Projeção</button>
+            <button type="button" onClick="{{ setTabIndicadores }}" style="{{ tabIndicadoresStyle }}">Indicadores</button>
+            <button type="button" onClick="{{ setTabListas }}" style="{{ tabListasStyle }}">Categorias &amp; dívidas</button>
+          </div>
+
+          <sc-if value="{{ isTabGeral }}" hint-placeholder-val="{{ true }}">
+            <div data-grid-2="" style="display:grid; grid-template-columns:1.4fr 1fr; gap:20px;">
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px;">
+                <p style="font-size:14px; font-weight:600; color:#13231B; margin:0 0 4px;">Comprometido vs. livre</p>
+                <p style="font-size:13px; color:#8A9690; margin:0 0 18px;">Quanto da sua renda já tem destino este mês</p>
+                <div style="display:flex; align-items:flex-end; gap:14px; height:150px;">
+                  <sc-for list="{{ comprometidoLivre }}" as="m" hint-placeholder-count="6">
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:8px; flex:1;">
+                      <div style="width:100%; height:120px; border-radius:6px; overflow:hidden; display:flex; flex-direction:column-reverse; background:#EFF2EC;">
+                        <div style="width:100%; background:#14301F; height:{{ m.comprometidoPct }}%;"></div>
+                        <div style="width:100%; background:#B7C9BC; height:{{ m.livrePct }}%;"></div>
+                      </div>
+                      <span style="font-size:11px; color:#8A9690;">{{ m.mes }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex; gap:16px; margin-top:16px;">
+                  <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:#8A9690;"><span style="width:8px; height:8px; border-radius:2px; background:#14301F; display:inline-block;"></span>Comprometido</span>
+                  <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:#8A9690;"><span style="width:8px; height:8px; border-radius:2px; background:#B7C9BC; display:inline-block;"></span>Livre</span>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px;">
+                <p style="font-size:13px; color:#8A9690; margin:0 0 8px;">Acumulado de 2026</p>
+                <p style="font-family:'Source Serif 4',serif; font-size:30px; font-weight:600; margin:0; color:#13231B;">{{ acumuladoAnoFormatado }}</p>
+                <p style="font-size:13px; color:#8A9690; margin:10px 0 0;">Receita {{ acumuladoReceitaFormatada }} − despesa {{ acumuladoDespesaFormatada }}</p>
+                <div style="height:1px; background:#E2E7DE; margin:18px 0;"></div>
+                <p style="font-size:13px; color:#8A9690; margin:0;">Fluxo de caixa futuro</p>
+                <div style="display:flex; gap:6px; margin-top:10px;">
+                  <button type="button" onClick="{{ setFluxo30 }}" style="{{ fluxo30Style }}">30d</button>
+                  <button type="button" onClick="{{ setFluxo60 }}" style="{{ fluxo60Style }}">60d</button>
+                  <button type="button" onClick="{{ setFluxo90 }}" style="{{ fluxo90Style }}">90d</button>
+                </div>
+                <p style="font-family:'Source Serif 4',serif; font-size:22px; font-weight:600; margin:14px 0 0; color:#13231B;">{{ fluxoSaldoFinal }}</p>
+                <p style="font-size:12px; color:#8A9690; margin:2px 0 0;">saldo estimado ao final do período</p>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isTabProjecao }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex; flex-direction:column; gap:20px;">
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px;">
+                <p style="font-size:14px; font-weight:600; color:#13231B; margin:0 0 18px;">Saldo projetado por mês</p>
+                <div style="display:flex; align-items:flex-end; gap:16px; height:160px;">
+                  <sc-for list="{{ saldoPorMes }}" as="s" hint-placeholder-count="6">
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:8px; flex:1;">
+                      <span style="font-size:11px; color:#5E6B62; font-weight:500;">{{ s.saldoFormatado }}</span>
+                      <div style="width:60%; border-radius:6px 6px 0 0; background:#3E8B5C; height:{{ s.barHeightPct }}%;"></div>
+                      <span style="font-size:11px; color:#8A9690;">{{ s.mes }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px;">
+                <p style="font-size:14px; font-weight:600; color:#13231B; margin:0 0 18px;">Receita e despesa por mês</p>
+                <div style="display:flex; align-items:flex-end; gap:16px; height:150px;">
+                  <sc-for list="{{ saldoPorMes }}" as="s" hint-placeholder-count="6">
+                    <div style="display:flex; flex-direction:column; align-items:center; gap:6px; flex:1;">
+                      <div style="display:flex; align-items:flex-end; gap:4px; height:120px;">
+                        <div style="width:12px; border-radius:4px 4px 0 0; background:#3E8B5C; height:{{ s.receitaPct }}%;"></div>
+                        <div style="width:12px; border-radius:4px 4px 0 0; background:#C9973F; height:{{ s.despesaPct }}%;"></div>
+                      </div>
+                      <span style="font-size:11px; color:#8A9690;">{{ s.mes }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex; gap:16px; margin-top:12px;">
+                  <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:#8A9690;"><span style="width:8px; height:8px; border-radius:2px; background:#3E8B5C; display:inline-block;"></span>Receita</span>
+                  <span style="display:flex; align-items:center; gap:6px; font-size:12px; color:#8A9690;"><span style="width:8px; height:8px; border-radius:2px; background:#C9973F; display:inline-block;"></span>Despesa</span>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isTabIndicadores }}" hint-placeholder-val="{{ false }}">
+            <div data-grid-4="" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:16px;">
+              <sc-for list="{{ indicadores }}" as="ind" hint-placeholder-count="4">
+                <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:20px;">
+                  <p style="font-size:12px; color:#8A9690; margin:0 0 10px; min-height:32px;">{{ ind.titulo }}</p>
+                  <p style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0; color:#13231B;">{{ ind.valorFormatado }}</p>
+                  <div style="height:6px; border-radius:3px; background:#EFF2EC; margin-top:12px; overflow:hidden;">
+                    <div style="height:100%; border-radius:3px; background:#3E8B5C; width:{{ ind.pct }}%;"></div>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isTabListas }}" hint-placeholder-val="{{ false }}">
+            <div data-grid-2="" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px;">
+                <p style="font-size:14px; font-weight:600; color:#13231B; margin:0 0 16px;">Variação por categoria</p>
+                <div style="display:flex; flex-direction:column; gap:14px;">
+                  <sc-for list="{{ variacoes }}" as="v" hint-placeholder-count="5">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                      <div>
+                        <p style="font-size:13px; color:#13231B; margin:0; font-weight:500;">{{ v.categoria }}</p>
+                        <p style="font-size:12px; color:#8A9690; margin:2px 0 0;">{{ v.valorFormatado }}</p>
+                      </div>
+                      <span style="font-size:13px; font-weight:600; color:{{ v.cor }};">{{ v.variacaoFormatada }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px;">
+                <p style="font-size:14px; font-weight:600; color:#13231B; margin:0 0 16px;">Dívidas — quitação projetada</p>
+                <div style="display:flex; flex-direction:column; gap:16px;">
+                  <sc-for list="{{ dividasList }}" as="d" hint-placeholder-count="3">
+                    <div>
+                      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+                        <span style="font-size:13px; font-weight:500; color:#13231B;">{{ d.nome }}</span>
+                        <span style="font-size:12px; color:#8A9690;">quita em {{ d.quitacao }}</span>
+                      </div>
+                      <div style="height:6px; border-radius:3px; background:#EFF2EC; overflow:hidden;">
+                        <div style="height:100%; border-radius:3px; background:#C9973F; width:{{ d.progressoPct }}%;"></div>
+                      </div>
+                      <p style="font-size:12px; color:#8A9690; margin:6px 0 0;">restam {{ d.restanteFormatado }}</p>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px; grid-column:span 2;">
+                <p style="font-size:14px; font-weight:600; color:#13231B; margin:0 0 16px;">Estimativa vs. valor real confirmado</p>
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <sc-for list="{{ divergencias }}" as="dg" hint-placeholder-count="4">
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 0; border-bottom:1px solid #EFF2EC;">
+                      <span style="font-size:13px; color:#13231B;">{{ dg.categoria }}</span>
+                      <span style="font-size:12px; color:#8A9690;">estimado {{ dg.estimadoFormatado }} · real {{ dg.realFormatado }}</span>
+                      <span style="font-size:13px; font-weight:600; color:{{ dg.cor }};">{{ dg.diffFormatada }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <sc-if value="{{ isTransacoes }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px;">
+            <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Transações</h1>
+            <button type="button" style="height:40px; padding:0 18px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">+ Nova transação</button>
+          </div>
+          <p style="font-size:13px; color:#8A9690; margin:0 0 20px; max-width:560px;">Este padrão de lista com filtros e tabela se repete em Regras recorrentes, Fontes de renda, Dívidas, Compras e Categorias, mantendo a mesma linguagem visual.</p>
+
+          <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+            <div style="display:grid; grid-template-columns:100px 1fr 110px 130px 110px; padding:14px 22px; background:#F6F7F3; border-bottom:1px solid #E2E7DE; font-size:12px; color:#8A9690; font-weight:600;">
+              <span>Data</span><span>Categoria</span><span>Tipo</span><span style="text-align:right;">Valor</span><span style="text-align:center;">Status</span>
+            </div>
+            <sc-for list="{{ transacoesRows }}" as="t" hint-placeholder-count="7">
+              <div style="display:grid; grid-template-columns:100px 1fr 110px 130px 110px; padding:16px 22px; border-bottom:1px solid #EFF2EC; font-size:13px; align-items:center;">
+                <span style="color:#5E6B62;">{{ t.data }}</span>
+                <span style="color:#13231B; font-weight:500;">{{ t.categoria }}</span>
+                <span style="color:#5E6B62;">{{ t.tipo }}</span>
+                <span style="text-align:right; font-weight:600; color:{{ t.cor }};">{{ t.valorFormatado }}</span>
+                <span style="text-align:center;">
+                  <span style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; background:{{ t.statusBg }}; color:{{ t.statusCor }};">{{ t.status }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isCategorias }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:24px;">
+            <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Categorias</h1>
+            <button type="button" style="height:40px; padding:0 18px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">+ Nova categoria</button>
+          </div>
+          <div data-grid-2="" style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+            <div>
+              <p style="font-size:13px; font-weight:600; color:#8A9690; margin:0 0 10px;">Receita</p>
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+                <sc-for list="{{ categoriasReceita }}" as="c" hint-placeholder-count="3">
+                  <div style="display:flex; align-items:center; justify-content:between; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #EFF2EC; font-size:14px;">
+                    <span style="color:#13231B;">{{ c.nome }}</span>
+                    <span style="color:#B7C1BB; font-size:13px;">editar</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div>
+              <p style="font-size:13px; font-weight:600; color:#8A9690; margin:0 0 10px;">Despesa</p>
+              <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+                <sc-for list="{{ categoriasDespesa }}" as="c" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-bottom:1px solid #EFF2EC; font-size:14px;">
+                    <span style="color:#13231B;">{{ c.nome }}</span>
+                    <span style="color:#B7C1BB; font-size:13px;">editar</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isRegras }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px;">
+            <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Regras recorrentes</h1>
+            <button type="button" style="height:40px; padding:0 18px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">+ Nova regra</button>
+          </div>
+          <p style="font-size:13px; color:#8A9690; margin:0 0 20px; max-width:600px;">A "régua" das suas contas fixas e semi-fixas — contas variáveis usam a média dos últimos lançamentos na projeção.</p>
+          <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+            <div style="display:grid; grid-template-columns:1.4fr 1fr 90px 130px 70px 110px 70px; padding:14px 22px; background:#F6F7F3; border-bottom:1px solid #E2E7DE; font-size:12px; color:#8A9690; font-weight:600;">
+              <span>Nome</span><span>Categoria</span><span>Tipo</span><span style="text-align:right;">Valor</span><span style="text-align:center;">Dia</span><span>Frequência</span><span style="text-align:center;">Ativa</span>
+            </div>
+            <sc-for list="{{ regrasList }}" as="r" hint-placeholder-count="6">
+              <div style="display:grid; grid-template-columns:1.4fr 1fr 90px 130px 70px 110px 70px; padding:16px 22px; border-bottom:1px solid #EFF2EC; font-size:13px; align-items:center;">
+                <span style="color:#13231B; font-weight:500;">{{ r.nome }}</span>
+                <span style="color:#5E6B62;">{{ r.categoria }}</span>
+                <span style="color:#5E6B62;">{{ r.tipo }}</span>
+                <span style="text-align:right; color:#13231B; font-weight:600;">{{ r.valorFormatado }}</span>
+                <span style="text-align:center; color:#5E6B62;">{{ r.dia }}</span>
+                <span style="color:#5E6B62;">{{ r.frequencia }}</span>
+                <span style="text-align:center;"><span style="display:inline-block; width:32px; height:18px; border-radius:999px; background:{{ r.ativaBg }}; position:relative;"><span style="position:absolute; top:2px; left:{{ r.ativaLeft }}px; width:14px; height:14px; border-radius:50%; background:#FFFFFF;"></span></span></span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isFontes }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px;">
+            <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Fontes de renda</h1>
+            <button type="button" style="height:40px; padding:0 18px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">+ Nova fonte</button>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+            <div style="display:grid; grid-template-columns:1.4fr 1fr 100px 100px 130px 70px 70px; padding:14px 22px; background:#F6F7F3; border-bottom:1px solid #E2E7DE; font-size:12px; color:#8A9690; font-weight:600;">
+              <span>Nome</span><span>Categoria</span><span>Tipo</span><span>Valor</span><span style="text-align:right;">Valor bruto</span><span style="text-align:center;">Dia</span><span style="text-align:center;">Ativa</span>
+            </div>
+            <sc-for list="{{ fontesList }}" as="f" hint-placeholder-count="4">
+              <div style="display:grid; grid-template-columns:1.4fr 1fr 100px 100px 130px 70px 70px; padding:16px 22px; border-bottom:1px solid #EFF2EC; font-size:13px; align-items:center;">
+                <span style="color:#13231B; font-weight:500;">{{ f.nome }}</span>
+                <span style="color:#5E6B62;">{{ f.categoria }}</span>
+                <span style="color:#5E6B62;">{{ f.tipo }}</span>
+                <span style="color:#5E6B62;">{{ f.tipoValor }}</span>
+                <span style="text-align:right; color:#13231B; font-weight:600;">{{ f.valorFormatado }}</span>
+                <span style="text-align:center; color:#5E6B62;">{{ f.dia }}</span>
+                <span style="text-align:center;"><span style="display:inline-block; width:32px; height:18px; border-radius:999px; background:{{ f.ativaBg }}; position:relative;"><span style="position:absolute; top:2px; left:{{ f.ativaLeft }}px; width:14px; height:14px; border-radius:50%; background:#FFFFFF;"></span></span></span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isDividas }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px;">
+            <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Dívidas</h1>
+            <button type="button" style="height:40px; padding:0 18px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">+ Nova dívida</button>
+          </div>
+          <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+            <div style="display:grid; grid-template-columns:1.3fr 1fr 100px 90px 120px 110px 60px; padding:14px 22px; background:#F6F7F3; border-bottom:1px solid #E2E7DE; font-size:12px; color:#8A9690; font-weight:600;">
+              <span>Nome</span><span>Categoria</span><span style="text-align:right;">Parcela</span><span style="text-align:center;">Parcelas</span><span style="text-align:right;">Restante</span><span style="text-align:center;">Status</span><span style="text-align:center;">Ativa</span>
+            </div>
+            <sc-for list="{{ dividasTableRows }}" as="d" hint-placeholder-count="3">
+              <div style="display:grid; grid-template-columns:1.3fr 1fr 100px 90px 120px 110px 60px; padding:16px 22px; border-bottom:1px solid #EFF2EC; font-size:13px; align-items:center;">
+                <span style="color:#13231B; font-weight:500;">{{ d.nome }}</span>
+                <span style="color:#5E6B62;">{{ d.categoria }}</span>
+                <span style="text-align:right; color:#13231B; font-weight:600;">{{ d.parcelaFormatada }}</span>
+                <span style="text-align:center; color:#5E6B62;">{{ d.parcelasProgresso }}</span>
+                <span style="text-align:right; color:#13231B; font-weight:600;">{{ d.restanteFormatado }}</span>
+                <span style="text-align:center;"><span style="display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; background:{{ d.statusBg }}; color:{{ d.statusCor }};">{{ d.statusLabel }}</span></span>
+                <span style="text-align:center;"><span style="display:inline-block; width:32px; height:18px; border-radius:999px; background:#3E8B5C; position:relative;"><span style="position:absolute; top:2px; left:16px; width:14px; height:14px; border-radius:50%; background:#FFFFFF;"></span></span></span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isCompras }}" hint-placeholder-val="{{ false }}">
+          <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0 0 6px;">Compras</h1>
+          <p style="font-size:13px; color:#8A9690; margin:0 0 24px; max-width:600px;">Simule se é melhor comprar tudo de uma vez num mês futuro ou fracionar a compra, sem comprometer seu saldo livre — sem cartão de crédito, sem juros.</p>
+          <div data-grid-2="" style="display:grid; grid-template-columns:340px 1fr; gap:24px;">
+            <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:22px 24px; display:flex; flex-direction:column; gap:16px;">
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:13px; font-weight:500; color:#3A453D;">Nome da compra</label>
+                <input placeholder="Notebook novo" style="height:40px; border-radius:9px; border:1px solid #E2E7DE; padding:0 12px; font-size:13px; font-family:inherit; background:#F6F7F3;"/>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:13px; font-weight:500; color:#3A453D;">Valor total</label>
+                <input placeholder="R$ 4.800,00" style="height:40px; border-radius:9px; border:1px solid #E2E7DE; padding:0 12px; font-size:13px; font-family:inherit; background:#F6F7F3;"/>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:13px; font-weight:500; color:#3A453D;">Categoria</label>
+                <select style="height:40px; border-radius:9px; border:1px solid #E2E7DE; padding:0 12px; font-size:13px; font-family:inherit; background:#F6F7F3;"><option>Equipamentos</option></select>
+              </div>
+              <button type="button" style="height:42px; border-radius:9px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">Simular</button>
+            </div>
+
+            <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+              <div style="display:grid; grid-template-columns:1fr 90px 130px 110px 90px 110px; padding:14px 22px; background:#F6F7F3; border-bottom:1px solid #E2E7DE; font-size:12px; color:#8A9690; font-weight:600;">
+                <span>Plano</span><span style="text-align:center;">Parcelas</span><span style="text-align:right;">Valor por vez</span><span style="text-align:center;">Conclusão</span><span style="text-align:center;">Viável</span><span style="text-align:center;">Recomendado</span>
+              </div>
+              <sc-for list="{{ comprasPlanos }}" as="p" hint-placeholder-count="3">
+                <div style="display:grid; grid-template-columns:1fr 90px 130px 110px 90px 110px; padding:16px 22px; border-bottom:1px solid #EFF2EC; font-size:13px; align-items:center;">
+                  <span style="color:#13231B; font-weight:500;">{{ p.plano }}</span>
+                  <span style="text-align:center; color:#5E6B62;">{{ p.parcelas }}</span>
+                  <span style="text-align:right; color:#13231B; font-weight:600;">{{ p.valorFormatado }}</span>
+                  <span style="text-align:center; color:#5E6B62;">{{ p.conclusao }}</span>
+                  <span style="text-align:center; color:#5E6B62;">{{ p.viavel }}</span>
+                  <span style="text-align:center; color:#C9973F; font-weight:600;">{{ p.recomendado }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isTributaria }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; margin-bottom:20px;">
+            <h1 style="font-family:'Source Serif 4',serif; font-size:26px; font-weight:600; margin:0;">Configuração tributária</h1>
+            <button type="button" style="height:40px; padding:0 18px; border-radius:10px; border:none; background:#14301F; color:#F6F7F3; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;">+ Nova vigência</button>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin-bottom:24px;">
+            <div style="background:#14301F; border-radius:14px; padding:20px 22px; color:#F6F7F3;">
+              <p style="font-size:12px; color:#9CB4A5; margin:0 0 8px;">Pró-labore vigente</p>
+              <p style="font-family:'Source Serif 4',serif; font-size:24px; font-weight:600; margin:0;">{{ tributariaAtual.prolaboreFormatado }}</p>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:20px 22px;">
+              <p style="font-size:12px; color:#8A9690; margin:0 0 8px;">INSS</p>
+              <p style="font-family:'Source Serif 4',serif; font-size:24px; font-weight:600; margin:0; color:#13231B;">{{ tributariaAtual.inssFormatado }}</p>
+            </div>
+            <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; padding:20px 22px;">
+              <p style="font-size:12px; color:#8A9690; margin:0 0 8px;">Simples Nacional</p>
+              <p style="font-family:'Source Serif 4',serif; font-size:24px; font-weight:600; margin:0; color:#13231B;">{{ tributariaAtual.simplesFormatado }}</p>
+            </div>
+          </div>
+          <p style="font-size:13px; font-weight:600; color:#8A9690; margin:0 0 10px;">Histórico de vigências</p>
+          <div style="background:#FFFFFF; border:1px solid #E2E7DE; border-radius:14px; overflow-x:auto; overflow-y:hidden;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr 90px 130px; padding:14px 22px; background:#F6F7F3; border-bottom:1px solid #E2E7DE; font-size:12px; color:#8A9690; font-weight:600;">
+              <span>Início</span><span>Fim</span><span style="text-align:right;">Pró-labore</span><span style="text-align:center;">INSS</span><span style="text-align:right;">Simples Nacional</span>
+            </div>
+            <sc-for list="{{ tributariaHistorico }}" as="h" hint-placeholder-count="3">
+              <div style="display:grid; grid-template-columns:1fr 1fr 1fr 90px 130px; padding:16px 22px; border-bottom:1px solid #EFF2EC; font-size:13px; align-items:center;">
+                <span style="color:#13231B;">{{ h.inicio }}</span>
+                <span style="color:#5E6B62;">{{ h.fim }}</span>
+                <span style="text-align:right; color:#13231B; font-weight:600;">{{ h.prolaboreFormatado }}</span>
+                <span style="text-align:center; color:#5E6B62;">{{ h.inssFormatado }}</span>
+                <span style="text-align:right; color:#5E6B62;">{{ h.simplesFormatado }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isAuditoria }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:100px 24px; background:#FFFFFF; border:1px solid #E2E7DE; border-radius:16px;">
+            <div style="width:52px; height:52px; border-radius:50%; background:#E4F0E8; display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3E8B5C" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+            </div>
+            <p style="font-family:'Source Serif 4',serif; font-size:20px; font-weight:600; margin:0 0 8px; color:#13231B;">Auditoria chega em breve</p>
+            <p style="font-size:14px; color:#8A9690; margin:0; max-width:360px;">O histórico de alterações nos seus dados vai morar aqui, com a mesma transparência do resto do app.</p>
+          </div>
+        </sc-if>
+
+      </main>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const MOEDA = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const PCT = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
+
+const SALDO_POR_MES = [
+  { mes: "Jul/26", saldo: 3120, receita: 14200, despesa: 11080 },
+  { mes: "Ago/26", saldo: 2640, receita: 13800, despesa: 11160 },
+  { mes: "Set/26", saldo: 3480, receita: 14500, despesa: 11020 },
+  { mes: "Out/26", saldo: 2980, receita: 14000, despesa: 11020 },
+  { mes: "Nov/26", saldo: 3610, receita: 14600, despesa: 10990 },
+  { mes: "Dez/26", saldo: 4020, receita: 15200, despesa: 11180 },
+];
+
+const COMPROMETIDO_LIVRE = [
+  { mes: "Jul", comprometidoPct: 62, livrePct: 38 },
+  { mes: "Ago", comprometidoPct: 65, livrePct: 35 },
+  { mes: "Set", comprometidoPct: 58, livrePct: 42 },
+  { mes: "Out", comprometidoPct: 60, livrePct: 40 },
+  { mes: "Nov", comprometidoPct: 56, livrePct: 44 },
+  { mes: "Dez", comprometidoPct: 54, livrePct: 46 },
+];
+
+const INDICADORES = [
+  { titulo: "Carga tributária efetiva", valor: 0.14, pct: 14 },
+  { titulo: "Taxa de poupança", valor: 0.22, pct: 22 },
+  { titulo: "Concentração de renda", valor: 0.68, pct: 68 },
+  { titulo: "Confirmado vs. projetado", valor: 0.81, pct: 81 },
+];
+
+const VARIACOES = [
+  { categoria: "Alimentação", valor: 1180, variacao: 0.12 },
+  { categoria: "Transporte", valor: 640, variacao: -0.06 },
+  { categoria: "Lazer", valor: 420, variacao: 0.28 },
+  { categoria: "Contabilidade", valor: 380, variacao: 0 },
+  { categoria: "Utilities", valor: 310, variacao: -0.15 },
+];
+
+const DIVERGENCIAS = [
+  { categoria: "Energia elétrica", estimado: 240, real: 268 },
+  { categoria: "Água", estimado: 90, real: 84 },
+  { categoria: "Internet", estimado: 120, real: 120 },
+  { categoria: "Combustível", estimado: 380, real: 410 },
+];
+
+const DIVIDAS = [
+  { nome: "Financiamento notebook", restante: 2400, quitacao: "Mar/27", progressoPct: 70 },
+  { nome: "Cartão — parcelamento curso", restante: 890, quitacao: "Set/26", progressoPct: 55 },
+  { nome: "Empréstimo consignado", restante: 6200, quitacao: "Jan/28", progressoPct: 30 },
+];
+
+const TRANSACOES = [
+  { data: "22/07", categoria: "Nota fiscal — cliente A", tipo: "Receita", valor: 8200, status: "Pago" },
+  { data: "20/07", categoria: "Pró-labore", tipo: "Receita", valor: 4200, status: "Pago" },
+  { data: "18/07", categoria: "Aluguel", tipo: "Despesa", valor: -2100, status: "Pago" },
+  { data: "15/07", categoria: "Contabilidade", tipo: "Despesa", valor: -280, status: "Pago" },
+  { data: "10/07", categoria: "Energia elétrica", tipo: "Despesa", valor: -268, status: "Pago" },
+  { data: "05/08", categoria: "Nota fiscal — cliente B", tipo: "Receita", valor: 5400, status: "Projetado" },
+  { data: "05/08", categoria: "Aluguel", tipo: "Despesa", valor: -2100, status: "Projetado" },
+];
+
+const TAB_ACTIVE = "display:flex; align-items:center; padding:10px 4px; margin-bottom:-1px; border:none; border-bottom:2px solid #14301F; background:none; font-family:inherit; font-size:14px; font-weight:600; color:#13231B; cursor:pointer;";
+const TAB_INACTIVE = "display:flex; align-items:center; padding:10px 4px; margin-bottom:-1px; border:none; border-bottom:2px solid transparent; background:none; font-family:inherit; font-size:14px; font-weight:500; color:#8A9690; cursor:pointer;";
+const NAV_ACTIVE = "display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:9px; color:#F6F7F3; background:rgba(255,255,255,0.1); font-size:14px; font-family:inherit; border:none; cursor:pointer; text-align:left; width:100%;";
+const NAV_INACTIVE = "display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:9px; color:#C9D6CB; background:none; font-size:14px; font-family:inherit; border:none; cursor:pointer; text-align:left; width:100%;";
+
+const CATEGORIAS_RECEITA = ["Pró-labore", "Nota fiscal", "Outro"];
+const CATEGORIAS_DESPESA = ["Aluguel", "Contabilidade", "Alimentação", "Transporte", "Lazer", "Utilities"];
+
+const REGRAS = [
+  { nome: "Aluguel", categoria: "Aluguel", tipo: "Fixo", valor: 2100, dia: 5, frequencia: "Mensal", ativo: true },
+  { nome: "Contabilidade", categoria: "Contabilidade", tipo: "Fixo", valor: 280, dia: 10, frequencia: "Mensal", ativo: true },
+  { nome: "Energia elétrica", categoria: "Utilities", tipo: "Variável", valor: null, dia: 12, frequencia: "Mensal", ativo: true },
+  { nome: "Água", categoria: "Utilities", tipo: "Variável", valor: null, dia: 15, frequencia: "Mensal", ativo: true },
+  { nome: "Internet", categoria: "Utilities", tipo: "Fixo", valor: 120, dia: 18, frequencia: "Mensal", ativo: true },
+  { nome: "IPTU", categoria: "Aluguel", tipo: "Fixo", valor: 840, dia: 20, frequencia: "Anual", ativo: false },
+];
+
+const FONTES = [
+  { nome: "Pró-labore mensal", categoria: "Pró-labore", tipo: "Pró-labore", tipoValor: "Fixo", valor: 4200, dia: 20, ativo: true },
+  { nome: "Nota fiscal — cliente A", categoria: "Nota fiscal", tipo: "Nota fiscal", tipoValor: "Fixo", valor: 8200, dia: 22, ativo: true },
+  { nome: "Nota fiscal — cliente B", categoria: "Nota fiscal", tipo: "Nota fiscal", tipoValor: "Variável", valor: null, dia: 5, ativo: true },
+  { nome: "Consultorias avulsas", categoria: "Outro", tipo: "Outro", tipoValor: "Variável", valor: null, dia: 28, ativo: false },
+];
+
+const DIVIDAS_TABLE = [
+  { nome: "Financiamento notebook", categoria: "Equipamentos", parcela: 240, parcelasPagas: 7, parcelasTotal: 10, restante: 2400, quitada: false, ativo: true },
+  { nome: "Cartão — parcelamento curso", categoria: "Educação", parcela: 178, parcelasPagas: 5, parcelasTotal: 6, restante: 890, quitada: false, ativo: true },
+  { nome: "Empréstimo consignado", categoria: "Outro", parcela: 310, parcelasPagas: 8, parcelasTotal: 20, restante: 6200, quitada: false, ativo: true },
+];
+
+const COMPRAS_PLANOS = [
+  { plano: "À vista", parcelas: "1x", valor: 4800, conclusao: "Ago/26", viavel: "Sim", recomendado: "" },
+  { plano: "Fracionado", parcelas: "3x", valor: 1600, conclusao: "Out/26", viavel: "Sim", recomendado: "★" },
+  { plano: "Fracionado", parcelas: "6x", valor: 800, conclusao: "Jan/27", viavel: "Sim", recomendado: "" },
+];
+
+const TRIBUTARIA_HISTORICO = [
+  { inicio: "01/01/2026", fim: null, prolabore: 4200, inss: 0.11, simples: 0.06 },
+  { inicio: "01/07/2025", fim: "31/12/2025", prolabore: 3800, inss: 0.11, simples: 0.06 },
+  { inicio: "01/01/2025", fim: "30/06/2025", prolabore: 3800, inss: 0.11, simples: 0.055 },
+];
+
+const FLUXO_ACTIVE = "height:30px; padding:0 12px; border-radius:8px; border:none; background:#14301F; color:#F6F7F3; font-size:12px; font-weight:600; font-family:inherit; cursor:pointer;";
+const FLUXO_INACTIVE = "height:30px; padding:0 12px; border-radius:8px; border:1px solid #E2E7DE; background:#FFFFFF; color:#5E6B62; font-size:12px; font-weight:500; font-family:inherit; cursor:pointer;";
+
+class Component extends DCLogic {
+  state = { screen: "dashboard", dashTab: "geral", horizonte: 6, fluxoDias: 30 };
+
+  renderVals() {
+    const s = this.state;
+    const maxSaldo = Math.max(...SALDO_POR_MES.map((m) => m.saldo));
+    const maxRD = Math.max(...SALDO_POR_MES.map((m) => Math.max(m.receita, m.despesa)));
+
+    const saldoPorMes = SALDO_POR_MES.map((m) => ({
+      mes: m.mes,
+      saldoFormatado: MOEDA.format(m.saldo),
+      barHeightPct: Math.round((m.saldo / maxSaldo) * 100),
+      receitaPct: Math.round((m.receita / maxRD) * 100),
+      despesaPct: Math.round((m.despesa / maxRD) * 100),
+    }));
+
+    const indicadores = INDICADORES.map((i) => ({ titulo: i.titulo, valorFormatado: PCT.format(i.valor), pct: i.pct }));
+
+    const variacoes = VARIACOES.map((v) => ({
+      categoria: v.categoria,
+      valorFormatado: MOEDA.format(v.valor),
+      variacaoFormatada: (v.variacao > 0 ? "+" : "") + PCT.format(v.variacao),
+      cor: v.variacao > 0 ? "#B5502E" : v.variacao < 0 ? "#3E8B5C" : "#8A9690",
+    }));
+
+    const divergencias = DIVERGENCIAS.map((d) => {
+      const diff = (d.real - d.estimado) / d.estimado;
+      return {
+        categoria: d.categoria,
+        estimadoFormatado: MOEDA.format(d.estimado),
+        realFormatado: MOEDA.format(d.real),
+        diffFormatada: (diff > 0 ? "+" : "") + PCT.format(diff),
+        cor: diff > 0 ? "#B5502E" : diff < 0 ? "#3E8B5C" : "#8A9690",
+      };
+    });
+
+    const dividasList = DIVIDAS.map((d) => ({
+      nome: d.nome,
+      restanteFormatado: MOEDA.format(d.restante),
+      quitacao: d.quitacao,
+      progressoPct: d.progressoPct,
+    }));
+
+    const transacoesRows = TRANSACOES.map((t) => ({
+      data: t.data,
+      categoria: t.categoria,
+      tipo: t.tipo,
+      valorFormatado: MOEDA.format(t.valor),
+      cor: t.valor >= 0 ? "#245C3C" : "#13231B",
+      status: t.status,
+      statusBg: t.status === "Pago" ? "#E4F0E8" : "#F6EFE0",
+      statusCor: t.status === "Pago" ? "#245C3C" : "#8A6A1F",
+    }));
+
+    const atual = SALDO_POR_MES[0];
+    const fluxoBase = { 30: 3120, 60: 5760, 90: 8940 }[s.fluxoDias];
+
+    return {
+      isLogin: s.screen === "login",
+      isApp: s.screen !== "login",
+      isDash: s.screen === "dashboard",
+      isTransacoes: s.screen === "transacoes",
+      isCategorias: s.screen === "categorias",
+      isRegras: s.screen === "regras",
+      isFontes: s.screen === "fontes",
+      isDividas: s.screen === "dividas",
+      isCompras: s.screen === "compras",
+      isTributaria: s.screen === "tributaria",
+      isAuditoria: s.screen === "auditoria",
+      goLogin: () => this.setState({ screen: "login" }),
+      goDashboard: () => this.setState({ screen: "dashboard" }),
+      goTransacoes: () => this.setState({ screen: "transacoes" }),
+      goCategorias: () => this.setState({ screen: "categorias" }),
+      goRegras: () => this.setState({ screen: "regras" }),
+      goFontes: () => this.setState({ screen: "fontes" }),
+      goDividas: () => this.setState({ screen: "dividas" }),
+      goCompras: () => this.setState({ screen: "compras" }),
+      goTributaria: () => this.setState({ screen: "tributaria" }),
+      goAuditoria: () => this.setState({ screen: "auditoria" }),
+      navDashStyle: s.screen === "dashboard" ? NAV_ACTIVE : NAV_INACTIVE,
+      navTransStyle: s.screen === "transacoes" ? NAV_ACTIVE : NAV_INACTIVE,
+      navCatStyle: s.screen === "categorias" ? NAV_ACTIVE : NAV_INACTIVE,
+      navRegrasStyle: s.screen === "regras" ? NAV_ACTIVE : NAV_INACTIVE,
+      navFontesStyle: s.screen === "fontes" ? NAV_ACTIVE : NAV_INACTIVE,
+      navDividasStyle: s.screen === "dividas" ? NAV_ACTIVE : NAV_INACTIVE,
+      navComprasStyle: s.screen === "compras" ? NAV_ACTIVE : NAV_INACTIVE,
+      navTributariaStyle: s.screen === "tributaria" ? NAV_ACTIVE : NAV_INACTIVE,
+      navAuditoriaStyle: s.screen === "auditoria" ? NAV_ACTIVE : NAV_INACTIVE,
+
+      categoriasReceita: CATEGORIAS_RECEITA.map((nome) => ({ nome })),
+      categoriasDespesa: CATEGORIAS_DESPESA.map((nome) => ({ nome })),
+
+      regrasList: REGRAS.map((r) => ({
+        nome: r.nome, categoria: r.categoria, tipo: r.tipo, dia: r.dia, frequencia: r.frequencia,
+        valorFormatado: r.valor !== null ? MOEDA.format(r.valor) : "Média histórica",
+        ativaBg: r.ativo ? "#3E8B5C" : "#E2E7DE",
+        ativaLeft: r.ativo ? 16 : 2,
+      })),
+
+      fontesList: FONTES.map((f) => ({
+        nome: f.nome, categoria: f.categoria, tipo: f.tipo, tipoValor: f.tipoValor, dia: f.dia,
+        valorFormatado: f.valor !== null ? MOEDA.format(f.valor) : "Média histórica",
+        ativaBg: f.ativo ? "#3E8B5C" : "#E2E7DE",
+        ativaLeft: f.ativo ? 16 : 2,
+      })),
+
+      dividasTableRows: DIVIDAS_TABLE.map((d) => ({
+        nome: d.nome, categoria: d.categoria,
+        parcelaFormatada: MOEDA.format(d.parcela),
+        parcelasProgresso: d.parcelasPagas + "/" + d.parcelasTotal,
+        restanteFormatado: MOEDA.format(d.restante),
+        statusLabel: d.quitada ? "Quitada" : "Em aberto",
+        statusBg: d.quitada ? "#E4F0E8" : "#F6EFE0",
+        statusCor: d.quitada ? "#245C3C" : "#8A6A1F",
+      })),
+
+      comprasPlanos: COMPRAS_PLANOS.map((p) => ({ ...p, valorFormatado: MOEDA.format(p.valor) })),
+
+      tributariaAtual: {
+        prolaboreFormatado: MOEDA.format(TRIBUTARIA_HISTORICO[0].prolabore),
+        inssFormatado: PCT.format(TRIBUTARIA_HISTORICO[0].inss),
+        simplesFormatado: PCT.format(TRIBUTARIA_HISTORICO[0].simples),
+      },
+      tributariaHistorico: TRIBUTARIA_HISTORICO.map((h) => ({
+        inicio: h.inicio, fim: h.fim ?? "—",
+        prolaboreFormatado: MOEDA.format(h.prolabore),
+        inssFormatado: PCT.format(h.inss),
+        simplesFormatado: PCT.format(h.simples),
+      })),
+
+      mesAtualLabel: atual.mes,
+      saldoAtualFormatado: MOEDA.format(atual.saldo),
+      receitaAtualFormatada: MOEDA.format(atual.receita),
+      despesaAtualFormatada: MOEDA.format(atual.despesa),
+      reservaMetaPct: 15,
+      reservaConicDeg: 54,
+      reserva12mFormatada: MOEDA.format(41800),
+      insightTexto: "Você guardou 12% mais que no mês passado — no ritmo atual, sua reserva chega a " + MOEDA.format(41800) + " até dezembro.",
+
+      horizonte: s.horizonte,
+      incHorizonte: () => this.setState({ horizonte: Math.min(12, s.horizonte + 1) }),
+      decHorizonte: () => this.setState({ horizonte: Math.max(1, s.horizonte - 1) }),
+
+      isTabGeral: s.dashTab === "geral",
+      isTabProjecao: s.dashTab === "projecao",
+      isTabIndicadores: s.dashTab === "indicadores",
+      isTabListas: s.dashTab === "listas",
+      setTabGeral: () => this.setState({ dashTab: "geral" }),
+      setTabProjecao: () => this.setState({ dashTab: "projecao" }),
+      setTabIndicadores: () => this.setState({ dashTab: "indicadores" }),
+      setTabListas: () => this.setState({ dashTab: "listas" }),
+      tabGeralStyle: s.dashTab === "geral" ? TAB_ACTIVE : TAB_INACTIVE,
+      tabProjecaoStyle: s.dashTab === "projecao" ? TAB_ACTIVE : TAB_INACTIVE,
+      tabIndicadoresStyle: s.dashTab === "indicadores" ? TAB_ACTIVE : TAB_INACTIVE,
+      tabListasStyle: s.dashTab === "listas" ? TAB_ACTIVE : TAB_INACTIVE,
+
+      setFluxo30: () => this.setState({ fluxoDias: 30 }),
+      setFluxo60: () => this.setState({ fluxoDias: 60 }),
+      setFluxo90: () => this.setState({ fluxoDias: 90 }),
+      fluxo30Style: s.fluxoDias === 30 ? FLUXO_ACTIVE : FLUXO_INACTIVE,
+      fluxo60Style: s.fluxoDias === 60 ? FLUXO_ACTIVE : FLUXO_INACTIVE,
+      fluxo90Style: s.fluxoDias === 90 ? FLUXO_ACTIVE : FLUXO_INACTIVE,
+      fluxoSaldoFinal: MOEDA.format(fluxoBase),
+
+      acumuladoAnoFormatado: MOEDA.format(21600),
+      acumuladoReceitaFormatada: MOEDA.format(88200),
+      acumuladoDespesaFormatada: MOEDA.format(66600),
+
+      comprometidoLivre: COMPROMETIDO_LIVRE,
+      saldoPorMes,
+      indicadores,
+      variacoes,
+      divergencias,
+      dividasList,
+      transacoesRows,
+    };
+  }
+}
+
+</script>
+</body>
+</html>

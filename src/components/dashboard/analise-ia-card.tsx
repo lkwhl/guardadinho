@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -12,7 +11,11 @@ interface AnaliseIACardProps {
   meses: number;
 }
 
-/** Botão "Analisar com IA" (RF03-RF08, spec 006) — chamada única por clique, sem persistir o resultado. */
+/**
+ * Faixa de insight (RF08, spec 011) alimentada por `useAnaliseIA` — mesma
+ * mutation por clique da spec 006 (sem chamada automática: evitaria custo
+ * de LLM a cada carregamento do dashboard). Sem rótulo ou ícone "IA" (RF08).
+ */
 export function AnaliseIACard({ mesInicial, meses }: AnaliseIACardProps) {
   const analisar = useAnaliseIA();
   const [texto, setTexto] = useState<string | null>(null);
@@ -27,26 +30,31 @@ export function AnaliseIACard({ mesInicial, meses }: AnaliseIACardProps) {
     );
   }
 
-  return (
-    <div className="space-y-3 rounded-md border border-border p-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-muted-foreground">
-          Análise com IA
-        </h2>
-        <Button
-          type="button"
-          size="sm"
-          onClick={handleClick}
-          disabled={analisar.isPending}
-        >
-          <Sparkles className="size-4" />
-          {analisar.isPending ? "Analisando..." : "Analisar com IA"}
+  if (!texto) {
+    return (
+      <div className="flex items-center justify-between gap-4 rounded-[14px] border border-border bg-card-bg px-5 py-4">
+        <p className="text-sm text-ink-muted-text">
+          Veja uma observação sobre como sua projeção está indo neste período.
+        </p>
+        <Button type="button" size="sm" onClick={handleClick} disabled={analisar.isPending}>
+          {analisar.isPending ? "Gerando..." : "Gerar observação"}
         </Button>
       </div>
+    );
+  }
 
-      {texto && (
-        <p className="whitespace-pre-line text-sm text-foreground">{texto}</p>
-      )}
+  return (
+    <div className="flex items-center gap-3.5 rounded-[14px] bg-accent-soft-bg px-5 py-4">
+      <span className="size-2 shrink-0 rounded-full bg-accent" />
+      <p className="flex-1 text-sm text-accent-soft-text">{texto}</p>
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={analisar.isPending}
+        className="shrink-0 text-xs font-medium text-accent-soft-text underline underline-offset-2 hover:text-ink disabled:opacity-50"
+      >
+        {analisar.isPending ? "Gerando..." : "Atualizar"}
+      </button>
     </div>
   );
 }

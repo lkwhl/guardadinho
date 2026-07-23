@@ -86,7 +86,17 @@ export function DividasTable({ dividas, onEditar }: DividasTableProps) {
     }),
     columnHelper.accessor("quitada", {
       header: "Status",
-      cell: (info) => (info.getValue() ? "Quitada" : "Em aberto"),
+      cell: (info) => (
+        <span
+          className={
+            info.getValue()
+              ? "inline-block rounded-full bg-accent-soft-bg px-2.5 py-0.5 text-xs font-semibold text-accent-soft-text"
+              : "inline-block rounded-full bg-warn-soft-bg px-2.5 py-0.5 text-xs font-semibold text-warn-soft-text"
+          }
+        >
+          {info.getValue() ? "Quitada" : "Em aberto"}
+        </span>
+      ),
     }),
     columnHelper.accessor("ativo", {
       header: "Ativa",
@@ -108,7 +118,7 @@ export function DividasTable({ dividas, onEditar }: DividasTableProps) {
           type="button"
           onClick={() => onEditar(info.row.original)}
           aria-label={`Editar ${info.row.original.nome}`}
-          className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Pencil className="size-4" />
         </button>

@@ -68,7 +68,7 @@ export function ConfirmarPagamentoDialog({
           </DialogHeader>
 
           <div className="space-y-4 py-4">
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-ink-muted-text">
               Confirme o valor real, se for diferente do projetado.
             </p>
             <div className="space-y-2">

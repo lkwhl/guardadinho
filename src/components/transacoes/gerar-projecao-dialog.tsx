@@ -126,7 +126,7 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
             <div className="flex items-center justify-between border-t border-border pt-4">
               <div>
                 <Label htmlFor="usar_cenario">Simular salário desejado</Label>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-ink-muted-text">
                   Substitui as fontes de renda cadastradas só nesta execução.
                 </p>
               </div>

@@ -23,9 +23,9 @@ function TooltipFluxo({ active, payload }: { active?: boolean; payload?: Tooltip
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-foreground">{formatarDataIso(dado.data)}</p>
-      <p className={dado.negativo ? "text-destructive" : "text-muted-foreground"}>
+    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+      <p className="font-medium text-ink">{formatarDataIso(dado.data)}</p>
+      <p className={dado.negativo ? "text-destructive" : "text-ink-muted-text"}>
         {formatterMoeda.format(dado.saldo_projetado)}
       </p>
     </div>
@@ -51,7 +51,7 @@ function DotFluxo({ cx, cy, payload }: DotFluxoProps) {
 export function FluxoCaixaDiarioChart({ dados }: FluxoCaixaDiarioChartProps) {
   if (dados.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-muted-text">
         Nenhuma transação materializada neste horizonte ainda.
       </p>
     );
@@ -63,14 +63,14 @@ export function FluxoCaixaDiarioChart({ dados }: FluxoCaixaDiarioChartProps) {
         <XAxis
           dataKey="data"
           tickFormatter={(valor: string) => formatarDataIso(valor).slice(0, 5)}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
           axisLine={{ stroke: "var(--border)" }}
           tickLine={false}
           minTickGap={24}
         />
         <YAxis
           tickFormatter={(valor: number) => formatterMoeda.format(valor)}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
           axisLine={false}
           tickLine={false}
           width={80}
@@ -80,7 +80,7 @@ export function FluxoCaixaDiarioChart({ dados }: FluxoCaixaDiarioChartProps) {
         <Line
           type="monotone"
           dataKey="saldo_projetado"
-          stroke="var(--foreground)"
+          stroke="var(--accent)"
           strokeWidth={2}
           dot={<DotFluxo />}
         />

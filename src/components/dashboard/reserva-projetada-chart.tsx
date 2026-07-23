@@ -46,11 +46,11 @@ function TooltipReserva({ active, payload }: { active?: boolean; payload?: Toolt
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-foreground">
+    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+      <p className="font-medium text-ink">
         {dado.horizonte_meses} meses (até {formatarMesLabel(dado.mes_final)})
       </p>
-      <p className="text-muted-foreground">{formatterMoeda.format(dado.valor)}</p>
+      <p className="text-ink-muted-text">{formatterMoeda.format(dado.valor)}</p>
     </div>
   );
 }
@@ -72,13 +72,13 @@ export function ReservaProjetadaChart({ reserva }: ReservaProjetadaChartProps) {
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
         <XAxis
           dataKey="label"
-          tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 12 }}
           axisLine={{ stroke: "var(--border)" }}
           tickLine={false}
         />
         <YAxis
           tickFormatter={(valor: number) => formatterMoeda.format(valor)}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
           axisLine={false}
           tickLine={false}
           width={80}
@@ -86,16 +86,16 @@ export function ReservaProjetadaChart({ reserva }: ReservaProjetadaChartProps) {
         <Tooltip content={<TooltipReserva />} cursor={{ fill: "var(--muted)" }} />
         <ReferenceLine
           y={reserva.real_acumulada}
-          stroke="var(--foreground)"
+          stroke="var(--primary)"
           strokeDasharray="4 4"
           label={{
             value: `Real: ${formatterMoeda.format(reserva.real_acumulada)}`,
             position: "insideTopRight",
-            fill: "var(--foreground)",
+            fill: "var(--primary)",
             fontSize: 11,
           }}
         />
-        <Bar dataKey="valor" fill="var(--muted-foreground)" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="valor" fill="var(--accent)" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

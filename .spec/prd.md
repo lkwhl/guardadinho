@@ -855,6 +855,56 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   uma; aceitável dado o volume baixo de dados e uso pessoal (RNF01). _(origem: spec
   010-dashboard-reserva-fluxo-comprometido)_
 
+### ADR-048 — Paleta verde-floresta substitui a paleta monocromática zinc, revertendo ADR-007
+- **Contexto:** o produto foi lançado com paleta monocromática zinc, sem accent color e
+  sem dark mode (ADR-007), por não ter identidade visual definida. O usuário forneceu
+  um pacote de design hifi com paleta e comportamento finais.
+- **Decisão:** adotar os tokens de cor verde-floresta (primária), verde-fresco
+  (accent), dourado pontual e terracota (alerta), aplicados às 9 telas + shell + login.
+- **Motivo:** pedido explícito do usuário; handoff hifi (cores/tipografia finais).
+- **Consequências:** ADR-007 passa a ser lida como decisão histórica/substituída. Dark
+  mode continua fora de escopo (nenhum token de dark mode foi fornecido no handoff).
+  _(origem: spec 011-redesign-visual-verde-floresta)_
+
+### ADR-049 — Tokens CSS renomeados para o vocabulário do protótipo, com variações AA para texto pequeno/indicador
+- **Contexto:** os nomes shadcn genéricos (`--foreground`, `--primary`,
+  `--muted-foreground`) não capturavam os conceitos do novo design; além disso, o
+  cálculo de contraste (WCAG) mostrou que alguns hex literais do protótipo não
+  atingem AA em uso de texto pequeno/indicador não-textual.
+- **Decisão:** renomear as variáveis CSS para o vocabulário do protótipo (`--ink`,
+  `--accent`, `--gold`, `--warn`, `--nav-inactive`, `--divider` etc.) e criar
+  variações mais escuras — mesma família de cor — para os contextos que falhavam AA
+  (`--ink-muted-text`, `--gold-indicator`, e `--warn-soft-text` ajustado).
+- **Motivo:** alinhar o vocabulário de código ao handoff de design e cumprir WCAG AA
+  com o menor desvio possível do hex original.
+- **Consequências:** implementação precisa aplicar o token correto conforme o
+  contexto (texto pequeno/indicador vs. decorativo/grande). _(origem: spec
+  011-redesign-visual-verde-floresta)_
+
+### ADR-050 — Dashboard reestruturado em 4 abas, reaproveitando componentes existentes sem nova busca de dados
+- **Contexto:** o Dashboard era uma lista vertical única com todas as seções sempre
+  visíveis; o protótipo agrupa o conteúdo em 4 abas (Visão geral / Projeção /
+  Indicadores / Categorias & dívidas) para reduzir densidade.
+- **Decisão:** estado de UI local (aba ativa) no componente de página; nenhum hook,
+  query ou endpoint novo — apenas reorganização de onde cada componente já existente
+  é renderizado.
+- **Motivo:** decisão do usuário (handoff hifi); reduz densidade cognitiva sem
+  duplicar lógica de dados já implementada nas specs 005-010.
+- **Consequências:** em telas pequenas ainda é preciso rolar dentro de cada aba.
+  _(origem: spec 011-redesign-visual-verde-floresta)_
+
+### ADR-051 — Navegação mobile muda de menu off-canvas para barra horizontal fixa no topo, breakpoint customizado 980px
+- **Contexto:** a implementação anterior usava um menu off-canvas (`Sheet`) acionado
+  por hambúrguer, breakpoint `lg` (1024px). O protótipo usa uma barra horizontal
+  rolável, breakpoint 980px.
+- **Decisão:** substituir o padrão de interação mobile pelo do protótipo; o
+  componente `Sheet` deixa de ser usado na navegação (permanece disponível para
+  outros usos futuros).
+- **Motivo:** fidelidade pixel-a-pixel ao handoff hifi, confirmada pelo usuário.
+- **Consequências:** muda um padrão de interação já implementado; sem testes
+  automatizados no projeto, o risco de regressão foi mitigado por verificação manual
+  (typecheck/lint). _(origem: spec 011-redesign-visual-verde-floresta)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

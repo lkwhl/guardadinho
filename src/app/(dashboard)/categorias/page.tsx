@@ -51,9 +51,9 @@ export default function CategoriasPage() {
     ) ?? null;
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-foreground">Categorias</h1>
+        <h1 className="font-serif text-[26px] font-semibold text-ink">Categorias</h1>
         <Button type="button" onClick={abrirNova}>
           <Plus className="size-4" />
           Nova categoria
@@ -61,7 +61,7 @@ export default function CategoriasPage() {
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">Carregando categorias...</p>
+        <p className="text-sm text-ink-muted-text">Carregando categorias...</p>
       )}
 
       {isError && (
@@ -71,7 +71,7 @@ export default function CategoriasPage() {
       )}
 
       {grupos && categorias?.length === 0 && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-ink-muted-text">
           Nenhuma categoria cadastrada ainda.
         </p>
       )}
@@ -80,16 +80,16 @@ export default function CategoriasPage() {
         (["receita", "despesa"] as const).map((tipo) =>
           grupos[tipo].length ? (
             <div key={tipo} className="space-y-2">
-              <h2 className="text-sm font-medium text-muted-foreground">
+              <h2 className="text-sm font-medium text-ink-muted-text">
                 {TIPO_LABEL[tipo]}
               </h2>
-              <ul className="divide-y divide-border rounded-md border border-border">
+              <ul className="divide-y divide-divider rounded-[14px] border border-border bg-card-bg">
                 {grupos[tipo].map((categoria) => (
                   <li
                     key={categoria.id}
                     className="flex items-center justify-between px-4 py-3"
                   >
-                    <span className="text-sm text-foreground">
+                    <span className="text-sm text-ink">
                       {categoria.nome}
                     </span>
                     <div className="flex gap-1">
@@ -97,7 +97,7 @@ export default function CategoriasPage() {
                         type="button"
                         onClick={() => abrirEdicao(categoria)}
                         aria-label={`Editar ${categoria.nome}`}
-                        className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Pencil className="size-4" />
                       </button>
@@ -105,7 +105,7 @@ export default function CategoriasPage() {
                         type="button"
                         onClick={() => handleExcluir(categoria)}
                         aria-label={`Excluir ${categoria.nome}`}
-                        className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Trash2 className="size-4" />
                       </button>

@@ -116,7 +116,7 @@ export function FontesRendaTable({ fontesRenda, onEditar }: FontesRendaTableProp
           type="button"
           onClick={() => onEditar(info.row.original)}
           aria-label={`Editar ${info.row.original.nome}`}
-          className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Pencil className="size-4" />
         </button>

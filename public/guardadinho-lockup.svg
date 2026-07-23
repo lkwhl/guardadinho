@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="88" viewBox="0 0 360 88" role="img" aria-label="Guardadinho">
+  <rect x="4" y="4" width="80" height="80" rx="18" fill="#14301F"></rect>
+  <g transform="translate(16 16) scale(1.0417)">
+    <path d="M11 37 C22 37 24 18 38 12" stroke="#F6F7F3" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0.1 7" fill="none"></path>
+    <circle cx="11" cy="37" r="6" fill="#F6F7F3"></circle>
+    <circle cx="11" cy="37" r="2.4" fill="#14301F"></circle>
+    <circle cx="38" cy="12" r="8.5" fill="#C9973F"></circle>
+    <circle cx="38" cy="12" r="3.4" fill="#14301F"></circle>
+  </g>
+  <text x="104" y="58" font-family="&#39;Source Serif 4&#39;, Georgia, serif" font-weight="600" font-size="42" fill="#14301F">guardadinho</text>
+</svg>

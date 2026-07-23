@@ -18,18 +18,53 @@ import { SaldoDestaqueCard } from "@/components/dashboard/saldo-destaque-card";
 import { SaldoProjetadoChart } from "@/components/dashboard/saldo-projetado-chart";
 import { VariacaoCategoriaList } from "@/components/dashboard/variacao-categoria-list";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useDividas } from "@/hooks/use-dividas";
 import { useFluxoCaixa } from "@/hooks/use-fluxo-caixa";
 import { useResumoMensal } from "@/hooks/use-projecao";
-import { mesAtualSaoPaulo } from "@/lib/utils";
+import { cn, mesAtualSaoPaulo } from "@/lib/utils";
 
 const OPCOES_DIAS_FLUXO = [30, 60, 90] as const;
+
+const TABS = [
+  { key: "geral", label: "Visão geral" },
+  { key: "projecao", label: "Projeção" },
+  { key: "indicadores", label: "Indicadores" },
+  { key: "listas", label: "Categorias & dívidas" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+function saudacaoPeriodo() {
+  const hora = new Date().getHours();
+  if (hora < 12) return "Bom dia";
+  if (hora < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
+function SectionCard({
+  title,
+  action,
+  children,
+}: {
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-[14px] border border-border bg-card-bg p-6">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const [meses, setMeses] = useState(6);
   const [diasFluxo, setDiasFluxo] = useState<(typeof OPCOES_DIAS_FLUXO)[number]>(30);
+  const [tab, setTab] = useState<TabKey>("geral");
   const mesInicial = mesAtualSaoPaulo();
   const { data, isLoading, isError } = useResumoMensal(mesInicial, meses);
   const { data: dividas } = useDividas();
@@ -37,179 +72,187 @@ export default function DashboardPage() {
     useFluxoCaixa(diasFluxo);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-foreground">Dashboard</h1>
-        <div className="max-w-[160px] space-y-2">
-          <Label htmlFor="meses">Horizonte (meses)</Label>
-          <Input
-            id="meses"
-            type="number"
-            min={1}
-            max={12}
-            value={meses}
-            onChange={(event) => setMeses(Number(event.target.value) || 1)}
-          />
+    <div className="flex flex-1 flex-col gap-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <div>
+          <p className="mb-1 text-[13px] text-ink-muted-text">{saudacaoPeriodo()}</p>
+          <h1 className="font-serif text-[26px] font-semibold text-ink">
+            Aqui está como você está indo
+          </h1>
+        </div>
+        <div className="flex items-center gap-2 rounded-[10px] border border-border bg-card-bg px-2.5 py-1.5">
+          <span className="text-[13px] text-ink-muted-text">Horizonte</span>
+          <button
+            type="button"
+            onClick={() => setMeses((m) => Math.max(1, m - 1))}
+            aria-label="Diminuir horizonte"
+            className="flex size-6 items-center justify-center rounded-[6px] border border-border bg-bg text-sm text-ink hover:bg-muted"
+          >
+            −
+          </button>
+          <span className="min-w-[52px] text-center text-sm font-semibold text-ink">
+            {meses} meses
+          </span>
+          <button
+            type="button"
+            onClick={() => setMeses((m) => Math.min(12, m + 1))}
+            aria-label="Aumentar horizonte"
+            className="flex size-6 items-center justify-center rounded-[6px] border border-border bg-bg text-sm text-ink hover:bg-muted"
+          >
+            +
+          </button>
         </div>
       </div>
 
-      {isLoadingFluxo && (
-        <p className="text-sm text-muted-foreground">Carregando projeção de reserva...</p>
+      {(isLoadingFluxo || isLoading) && (
+        <p className="text-sm text-ink-muted-text">Carregando...</p>
       )}
 
-      {isErrorFluxo && (
-        <p className="text-sm text-destructive">
-          Não foi possível carregar a projeção de reserva. Tente novamente.
-        </p>
-      )}
-
-      {fluxoCaixa && (
-        <>
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Projeção de reserva
-            </h2>
-            <ReservaDestaqueCard reserva={fluxoCaixa.reserva} />
-            <ReservaProjetadaChart reserva={fluxoCaixa.reserva} />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Comprometido vs. livre
-            </h2>
-            <ComprometidoLivreCard dados={fluxoCaixa.comprometido_livre_por_mes} />
-          </div>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-muted-foreground">
-                Fluxo de caixa futuro
-              </h2>
-              <div className="flex gap-1">
-                {OPCOES_DIAS_FLUXO.map((opcao) => (
-                  <Button
-                    key={opcao}
-                    type="button"
-                    size="sm"
-                    variant={diasFluxo === opcao ? "default" : "outline"}
-                    className="h-8 px-3"
-                    onClick={() => setDiasFluxo(opcao)}
-                  >
-                    {opcao}d
-                  </Button>
-                ))}
-              </div>
-            </div>
-            <FluxoCaixaDiarioChart dados={fluxoCaixa.fluxo_diario} />
-          </div>
-        </>
-      )}
-
-      {isLoading && (
-        <p className="text-sm text-muted-foreground">Carregando...</p>
-      )}
-
-      {isError && (
+      {(isErrorFluxo || isError) && (
         <p className="text-sm text-destructive">
           Não foi possível carregar o dashboard. Tente novamente.
         </p>
       )}
 
-      {data && (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SaldoDestaqueCard saldoMesInicial={data.saldo_por_mes[0] ?? null} />
+      {fluxoCaixa && data && (
+        <div className="grid gap-4 min-[980px]:grid-cols-[1.3fr_1fr]">
+          <SaldoDestaqueCard saldoMesInicial={data.saldo_por_mes[0] ?? null} />
+          <ReservaDestaqueCard reserva={fluxoCaixa.reserva} />
+        </div>
+      )}
+
+      <AnaliseIACard mesInicial={mesInicial} meses={meses} />
+
+      <div className="flex gap-6 border-b border-border">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={cn(
+              "-mb-px border-b-2 pb-2.5 text-sm transition-colors",
+              tab === t.key
+                ? "border-primary font-semibold text-ink"
+                : "border-transparent font-medium text-ink-muted-text hover:text-ink"
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {data && fluxoCaixa && tab === "geral" && (
+        <div className="grid gap-5 min-[980px]:grid-cols-[1.4fr_1fr]">
+          <SectionCard title="Comprometido vs. livre">
+            <ComprometidoLivreCard dados={fluxoCaixa.comprometido_livre_por_mes} />
+          </SectionCard>
+          <div className="flex flex-col gap-5">
             <AcumuladoAnoCard acumulado={data.acumulado_ano} />
+            <SectionCard
+              title="Fluxo de caixa futuro"
+              action={
+                <div className="flex gap-1.5">
+                  {OPCOES_DIAS_FLUXO.map((opcao) => (
+                    <Button
+                      key={opcao}
+                      type="button"
+                      size="sm"
+                      variant={diasFluxo === opcao ? "default" : "outline"}
+                      className="h-[30px] px-3 text-xs"
+                      onClick={() => setDiasFluxo(opcao)}
+                    >
+                      {opcao}d
+                    </Button>
+                  ))}
+                </div>
+              }
+            >
+              <FluxoCaixaDiarioChart dados={fluxoCaixa.fluxo_diario} />
+            </SectionCard>
           </div>
+        </div>
+      )}
 
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Saldo projetado por mês
-            </h2>
+      {data && fluxoCaixa && tab === "projecao" && (
+        <div className="flex flex-col gap-5">
+          <SectionCard title="Saldo projetado por mês">
             <SaldoProjetadoChart dados={data.saldo_por_mes} />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Receita e despesa por mês
-            </h2>
+          </SectionCard>
+          <SectionCard title="Receita e despesa por mês">
             <ReceitaDespesaChart dados={data.saldo_por_mes} />
-          </div>
+          </SectionCard>
+          <SectionCard title="Reserva acumulada projetada">
+            <ReservaProjetadaChart reserva={fluxoCaixa.reserva} />
+          </SectionCard>
+        </div>
+      )}
 
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Indicadores mensais
-            </h2>
-            <div className="grid gap-6 sm:grid-cols-2">
-              <PercentualMensalChart
-                titulo="Carga tributária efetiva"
-                dados={data.saldo_por_mes.map((d) => ({
-                  mes_referencia: d.mes_referencia,
-                  valor: d.carga_tributaria_percentual,
-                }))}
-              />
-              <PercentualMensalChart
-                titulo="Taxa de poupança"
-                dados={data.saldo_por_mes.map((d) => ({
-                  mes_referencia: d.mes_referencia,
-                  valor: d.taxa_poupanca_percentual,
-                }))}
-              />
-              <PercentualMensalChart
-                titulo="Concentração de renda"
-                dados={data.saldo_por_mes.map((d) => ({
-                  mes_referencia: d.mes_referencia,
-                  valor: d.concentracao_renda_percentual,
-                }))}
-              />
-              <PercentualMensalChart
-                titulo="Confirmado vs. projetado"
-                dados={data.saldo_por_mes.map((d) => ({
-                  mes_referencia: d.mes_referencia,
-                  valor: d.percentual_confirmado,
-                }))}
-              />
+      {data && tab === "indicadores" && (
+        <div className="grid gap-4 min-[560px]:grid-cols-2 min-[980px]:grid-cols-4">
+          <div className="rounded-[14px] border border-border bg-card-bg p-5">
+            <PercentualMensalChart
+              titulo="Carga tributária efetiva"
+              dados={data.saldo_por_mes.map((d) => ({
+                mes_referencia: d.mes_referencia,
+                valor: d.carga_tributaria_percentual,
+              }))}
+            />
+          </div>
+          <div className="rounded-[14px] border border-border bg-card-bg p-5">
+            <PercentualMensalChart
+              titulo="Taxa de poupança"
+              dados={data.saldo_por_mes.map((d) => ({
+                mes_referencia: d.mes_referencia,
+                valor: d.taxa_poupanca_percentual,
+              }))}
+            />
+          </div>
+          <div className="rounded-[14px] border border-border bg-card-bg p-5">
+            <PercentualMensalChart
+              titulo="Concentração de renda"
+              dados={data.saldo_por_mes.map((d) => ({
+                mes_referencia: d.mes_referencia,
+                valor: d.concentracao_renda_percentual,
+              }))}
+            />
+          </div>
+          <div className="rounded-[14px] border border-border bg-card-bg p-5">
+            <PercentualMensalChart
+              titulo="Confirmado vs. projetado"
+              dados={data.saldo_por_mes.map((d) => ({
+                mes_referencia: d.mes_referencia,
+                valor: d.percentual_confirmado,
+              }))}
+            />
+          </div>
+        </div>
+      )}
+
+      {data && tab === "listas" && (
+        <div className="flex flex-col gap-5">
+          <div className="grid gap-5 min-[980px]:grid-cols-2">
+            <SectionCard title="Composição de despesas: fixas vs. variáveis">
+              <ComposicaoDespesasChart dados={data.saldo_por_mes} />
+            </SectionCard>
+            <SectionCard title="Composição de despesas por categoria">
+              <DespesasPorCategoriaComposicao dados={data.saldo_por_mes} />
+            </SectionCard>
+          </div>
+          <div className="grid gap-5 min-[980px]:grid-cols-2">
+            <SectionCard
+              title={`Variação por categoria (${mesInicial} vs. média móvel de 3 meses)`}
+            >
+              <VariacaoCategoriaList variacoes={data.variacao_por_categoria} />
+            </SectionCard>
+            <div className="space-y-3">
+              <h2 className="text-sm font-semibold text-ink">Dívidas — quitação projetada</h2>
+              <DividasQuitacaoList dividas={dividas ?? []} />
             </div>
           </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Composição de despesas: fixas vs. variáveis
-            </h2>
-            <ComposicaoDespesasChart dados={data.saldo_por_mes} />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Composição de despesas por categoria
-            </h2>
-            <DespesasPorCategoriaComposicao dados={data.saldo_por_mes} />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Variação de gastos por categoria ({mesInicial} vs. média móvel de 3
-              meses)
-            </h2>
-            <VariacaoCategoriaList variacoes={data.variacao_por_categoria} />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Divergência entre estimativa e valor real confirmado
-            </h2>
+          <SectionCard title="Estimativa vs. valor real confirmado">
             <DivergenciaProjecaoList divergencias={data.divergencias} />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-sm font-medium text-muted-foreground">
-              Dívidas — Quitação projetada
-            </h2>
-            <DividasQuitacaoList dividas={dividas ?? []} />
-          </div>
-
-          <AnaliseIACard mesInicial={mesInicial} meses={meses} />
-        </>
+          </SectionCard>
+        </div>
       )}
     </div>
   );

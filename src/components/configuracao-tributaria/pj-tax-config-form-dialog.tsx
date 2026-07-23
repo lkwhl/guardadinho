@@ -122,14 +122,14 @@ export function PjTaxConfigFormDialog({
 
           <div className="space-y-4 py-4">
             {!isEditing && !exigeVigenciaInicio && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-ink-muted-text">
                 A vigência atual será encerrada hoje e a nova passa a valer
                 a partir de amanhã.
               </p>
             )}
 
             {isEditing && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-ink-muted-text">
                 Corrige os valores da vigência em vigor, sem abrir uma nova
                 nem alterar a data de início.
               </p>
@@ -154,7 +154,7 @@ export function PjTaxConfigFormDialog({
                   {errors.valor_prolabore.message}
                 </p>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-ink-muted-text">
                 Valor retirado da nota fiscal como pró-labore, sujeito a
                 INSS. O restante da nota fiscal é distribuição de lucros.
               </p>
@@ -177,7 +177,7 @@ export function PjTaxConfigFormDialog({
                     {errors.inss_percentual.message}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-ink-muted-text">
                   Aplicado sobre o pró-labore.
                 </p>
               </div>
@@ -198,7 +198,7 @@ export function PjTaxConfigFormDialog({
                     {errors.simples_percentual.message}
                   </p>
                 )}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-ink-muted-text">
                   Aplicado sobre o valor bruto da nota fiscal.
                 </p>
               </div>

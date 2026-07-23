@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -9,18 +8,14 @@ import {
   Landmark,
   LayoutDashboard,
   LogOut,
-  Menu,
   Percent,
   Repeat,
   ShoppingCart,
   Tags,
   Wallet,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { useLogout } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
 
@@ -41,33 +36,14 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * Shell de navegação (RF03-RF05, spec 011): coluna fixa de 248px em telas
+ * ≥980px, barra horizontal rolável abaixo disso — breakpoint customizado
+ * (não o `lg` de 1024px do Tailwind), substituindo o menu off-canvas
+ * anterior (ADR-004).
+ */
+export function Sidebar() {
   const pathname = usePathname();
-
-  return (
-    <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-4">
-      {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          onClick={onNavigate}
-          aria-current={isActive(pathname, href) ? "page" : undefined}
-          className={cn(
-            "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-            isActive(pathname, href)
-              ? "bg-muted text-foreground"
-              : "text-muted-foreground hover:bg-muted hover:text-foreground"
-          )}
-        >
-          <Icon className="size-4" />
-          {label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-function LogoutButton() {
   const router = useRouter();
   const logout = useLogout();
 
@@ -84,67 +60,43 @@ function LogoutButton() {
   }
 
   return (
-    <Button
-      type="button"
-      variant="ghost"
-      className="mx-4 mb-4 justify-start gap-3 text-muted-foreground hover:text-foreground"
-      onClick={handleLogout}
-      disabled={logout.isPending}
-    >
-      <LogOut className="size-4" />
-      {logout.isPending ? "Saindo..." : "Sair"}
-    </Button>
-  );
-}
-
-export function Sidebar() {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <>
-      <header className="flex items-center justify-between border-b border-border bg-background px-4 py-3 lg:hidden">
-        <span className="text-sm font-semibold text-foreground">
+    <aside className="flex w-full shrink-0 flex-row items-center gap-3 bg-primary px-4 py-3 min-[980px]:w-[248px] min-[980px]:flex-col min-[980px]:items-stretch min-[980px]:gap-0 min-[980px]:px-0 min-[980px]:py-6">
+      <div className="flex shrink-0 items-center gap-2.5 min-[980px]:px-6 min-[980px]:pb-7">
+        {/* eslint-disable-next-line @next/next/no-img-element -- asset estático 32x32, sem necessidade do pipeline de otimização do next/image */}
+        <img src="/guardadinho-favicon.svg" alt="" width={32} height={32} />
+        <span className="hidden font-serif text-lg font-semibold text-primary-foreground min-[980px]:inline">
           Guardadinho
         </span>
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Abrir menu"
-          className="rounded-md p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Menu className="size-5" />
-        </button>
-      </header>
+      </div>
 
-      <Sheet open={open} onOpenChange={setOpen} side="left">
-        <SheetContent className="p-0">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
-            <span className="text-sm font-semibold text-foreground">
-              Guardadinho
-            </span>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Fechar menu"
-              className="rounded-md p-2 text-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X className="size-5" />
-            </button>
-          </div>
-          <SidebarNav onNavigate={() => setOpen(false)} />
-          <LogoutButton />
-        </SheetContent>
-      </Sheet>
+      <nav className="flex min-w-0 flex-1 flex-row gap-1 overflow-x-auto overflow-y-hidden min-[980px]:flex-col min-[980px]:gap-0.5 min-[980px]:overflow-visible min-[980px]:px-3">
+        {NAV_ITEMS.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isActive(pathname, href) ? "page" : undefined}
+            className={cn(
+              "flex shrink-0 items-center gap-3 whitespace-nowrap rounded-[9px] px-3 py-2.5 text-sm transition-colors min-[980px]:w-full min-[980px]:whitespace-normal",
+              isActive(pathname, href)
+                ? "bg-white/10 text-primary-foreground"
+                : "text-nav-inactive hover:bg-white/5 hover:text-primary-foreground"
+            )}
+          >
+            <Icon className="size-[18px] shrink-0" strokeWidth={1.8} />
+            {label}
+          </Link>
+        ))}
+      </nav>
 
-      <aside className="hidden border-r border-border lg:flex lg:w-64 lg:flex-col">
-        <div className="px-4 py-4">
-          <span className="text-sm font-semibold text-foreground">
-            Guardadinho
-          </span>
-        </div>
-        <SidebarNav />
-        <LogoutButton />
-      </aside>
-    </>
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={logout.isPending}
+        className="flex shrink-0 items-center gap-3 whitespace-nowrap rounded-[9px] px-3 py-2.5 text-sm text-nav-inactive transition-colors hover:bg-white/5 hover:text-primary-foreground disabled:opacity-50 min-[980px]:mx-3 min-[980px]:mt-4 min-[980px]:w-auto"
+      >
+        <LogOut className="size-[18px] shrink-0" strokeWidth={1.8} />
+        {logout.isPending ? "Saindo..." : "Sair"}
+      </button>
+    </aside>
   );
 }

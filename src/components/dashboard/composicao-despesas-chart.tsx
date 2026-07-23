@@ -48,10 +48,10 @@ function TooltipComposicao({
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-foreground">{formatarMesLabel(dado.mes_referencia)}</p>
-      <p className="text-muted-foreground">Fixas: {formatterMoeda.format(dado.despesas_fixas)}</p>
-      <p className="text-muted-foreground">
+    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+      <p className="font-medium text-ink">{formatarMesLabel(dado.mes_referencia)}</p>
+      <p className="text-ink-muted-text">Fixas: {formatterMoeda.format(dado.despesas_fixas)}</p>
+      <p className="text-ink-muted-text">
         Variáveis: {formatterMoeda.format(dado.despesas_variaveis)}
       </p>
     </div>
@@ -65,7 +65,7 @@ function TooltipComposicao({
 export function ComposicaoDespesasChart({ dados }: ComposicaoDespesasChartProps) {
   if (dados.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-muted-text">
         Nenhuma transação materializada neste horizonte ainda.
       </p>
     );
@@ -73,13 +73,13 @@ export function ComposicaoDespesasChart({ dados }: ComposicaoDespesasChartProps)
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+      <div className="flex items-center gap-4 text-xs text-ink-muted-text">
         <span className="flex items-center gap-1">
-          <span className="inline-block size-2 rounded-full bg-foreground" />
+          <span className="inline-block size-2 rounded-full bg-primary" />
           Fixas
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block size-2 rounded-full bg-muted-foreground" />
+          <span className="inline-block size-2 rounded-full bg-gold" />
           Variáveis
         </span>
       </div>
@@ -88,13 +88,13 @@ export function ComposicaoDespesasChart({ dados }: ComposicaoDespesasChartProps)
           <XAxis
             dataKey="mes_referencia"
             tickFormatter={formatarMesLabel}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
             axisLine={{ stroke: "var(--border)" }}
             tickLine={false}
           />
           <Tooltip content={<TooltipComposicao />} cursor={{ fill: "var(--muted)" }} />
-          <Bar dataKey="despesas_fixas" stackId="despesas" fill="var(--foreground)" />
-          <Bar dataKey="despesas_variaveis" stackId="despesas" fill="var(--muted-foreground)" />
+          <Bar dataKey="despesas_fixas" stackId="despesas" fill="var(--primary)" />
+          <Bar dataKey="despesas_variaveis" stackId="despesas" fill="var(--gold)" />
         </BarChart>
       </ResponsiveContainer>
     </div>

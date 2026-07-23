@@ -26,9 +26,9 @@ export default function FontesRendaPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-foreground">
+        <h1 className="font-serif text-[26px] font-semibold text-ink">
           Fontes de renda
         </h1>
         <Button type="button" onClick={abrirNova}>
@@ -38,7 +38,7 @@ export default function FontesRendaPage() {
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-ink-muted-text">
           Carregando fontes de renda...
         </p>
       )}
@@ -50,7 +50,7 @@ export default function FontesRendaPage() {
       )}
 
       {fontesRenda && fontesRenda.length === 0 && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-ink-muted-text">
           Nenhuma fonte de renda cadastrada ainda.
         </p>
       )}

@@ -22,9 +22,9 @@ export default function TransacoesPage() {
     useState<TransacaoComDetalhamento | null>(null);
 
   return (
-    <div className="flex flex-1 flex-col gap-6 p-6">
+    <div className="flex flex-1 flex-col gap-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-foreground">Transações</h1>
+        <h1 className="font-serif text-[26px] font-semibold text-ink">Transações</h1>
         <Button type="button" onClick={() => setDialogGerarAberto(true)}>
           <Plus className="size-4" />
           Gerar projeção
@@ -42,7 +42,7 @@ export default function TransacoesPage() {
       </div>
 
       {isLoading && (
-        <p className="text-sm text-muted-foreground">Carregando transações...</p>
+        <p className="text-sm text-ink-muted-text">Carregando transações...</p>
       )}
 
       {isError && (
@@ -52,7 +52,7 @@ export default function TransacoesPage() {
       )}
 
       {transacoes && transacoes.length === 0 && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-ink-muted-text">
           Nenhuma transação neste mês ainda.
         </p>
       )}

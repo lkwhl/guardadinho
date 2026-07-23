@@ -44,8 +44,8 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
         onChange={handleChange}
         placeholder={formatter.format(0)}
         className={cn(
-          "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground",
-          "placeholder:text-muted-foreground",
+          "flex h-11 w-full rounded-[10px] border border-input bg-bg px-3.5 py-2 text-sm text-ink",
+          "placeholder:text-ink-muted-text",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "aria-invalid:border-destructive aria-invalid:ring-destructive",

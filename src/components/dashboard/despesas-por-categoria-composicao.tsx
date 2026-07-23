@@ -30,12 +30,12 @@ function formatarMesLabel(mesReferencia: string) {
 }
 
 const PALETA = [
-  { cor: "var(--foreground)", opacidade: 1 },
-  { cor: "var(--muted-foreground)", opacidade: 1 },
-  { cor: "var(--destructive)", opacidade: 1 },
-  { cor: "var(--destructive)", opacidade: 0.6 },
-  { cor: "var(--foreground)", opacidade: 0.6 },
-  { cor: "var(--muted-foreground)", opacidade: 0.6 },
+  { cor: "var(--primary)", opacidade: 1 },
+  { cor: "var(--accent)", opacidade: 1 },
+  { cor: "var(--gold)", opacidade: 1 },
+  { cor: "var(--warn)", opacidade: 1 },
+  { cor: "var(--ink-secondary)", opacidade: 1 },
+  { cor: "var(--accent-soft-text)", opacidade: 1 },
 ];
 
 interface DespesasPorCategoriaComposicaoProps {
@@ -65,7 +65,7 @@ export function DespesasPorCategoriaComposicao({ dados }: DespesasPorCategoriaCo
 
   if (dados.length === 0 || !temAlgumaDespesa) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-muted-text">
         Nenhuma despesa materializada neste horizonte ainda.
       </p>
     );
@@ -100,12 +100,12 @@ export function DespesasPorCategoriaComposicao({ dados }: DespesasPorCategoriaCo
     const mes = payload[0].payload?.mes_referencia ?? "";
 
     return (
-      <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-        <p className="font-medium text-foreground">{formatarMesLabel(mes)}</p>
+      <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+        <p className="font-medium text-ink">{formatarMesLabel(mes)}</p>
         {payload.map((entrada) => {
           const categoriaId = String(entrada.dataKey);
           return (
-            <p key={categoriaId} className="text-muted-foreground">
+            <p key={categoriaId} className="text-ink-muted-text">
               {nomePorCategoria.get(categoriaId)}:{" "}
               {formatterPercentual.format(Number(entrada.value))}
             </p>
@@ -117,7 +117,7 @@ export function DespesasPorCategoriaComposicao({ dados }: DespesasPorCategoriaCo
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+      <div className="flex flex-wrap gap-3 text-xs text-ink-muted-text">
         {categoriasOrdenadas.map((id) => (
           <span key={id} className="flex items-center gap-1">
             <span
@@ -136,14 +136,14 @@ export function DespesasPorCategoriaComposicao({ dados }: DespesasPorCategoriaCo
           <XAxis
             dataKey="mes_referencia"
             tickFormatter={formatarMesLabel}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
             axisLine={{ stroke: "var(--border)" }}
             tickLine={false}
           />
           <YAxis
             domain={[0, 1]}
             tickFormatter={(valor: number) => formatterPercentual.format(valor)}
-            tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+            tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
             axisLine={false}
             tickLine={false}
             width={40}

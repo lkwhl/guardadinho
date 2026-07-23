@@ -43,7 +43,7 @@ export function DividasQuitacaoList({ dividas }: DividasQuitacaoListProps) {
 
   if (pendentes.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-muted-text">
         Nenhuma dívida ativa pendente de quitação.
       </p>
     );

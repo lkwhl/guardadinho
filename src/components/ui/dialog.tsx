@@ -36,7 +36,7 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
         if (event.target === dialogRef.current) onOpenChange(false);
       }}
       className={cn(
-        "m-auto max-h-[calc(100vh-2rem)] w-full max-w-md rounded-lg border border-border bg-background p-0",
+        "m-auto max-h-[calc(100vh-2rem)] w-full max-w-md rounded-[14px] border border-border bg-card-bg p-0",
         "backdrop:bg-zinc-900/40"
       )}
     >
@@ -64,7 +64,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2
-      className={cn("text-lg font-semibold text-foreground", className)}
+      className={cn("font-serif text-lg font-semibold text-ink", className)}
       {...props}
     />
   );

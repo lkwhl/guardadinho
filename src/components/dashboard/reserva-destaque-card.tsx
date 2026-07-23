@@ -40,16 +40,16 @@ interface ReservaDestaqueCardProps {
 
 /**
  * "Nesse ritmo, em Dez/2026 você terá R$X guardado" — número de destaque
- * (RF08, spec 010), com edição inline da meta percentual (RF01, ADR-005: sem
+ * (RF08, spec 010) com anel de progresso da meta (RF07, spec 011 — hero
+ * row), e edição inline da meta percentual (RF01, ADR-005 da spec 010: sem
  * tela de configurações dedicada só para este campo).
  */
 export function ReservaDestaqueCard({ reserva }: ReservaDestaqueCardProps) {
   const horizonte12 = reserva.projetada.find((p) => p.horizonte_meses === 12) ?? null;
   const atualizar = useAtualizarConfiguracaoReserva();
   const [editando, setEditando] = useState(false);
-  const [percentualInput, setPercentualInput] = useState(
-    String(Math.round(reserva.meta_percentual * 100))
-  );
+  const metaPct = Math.round(reserva.meta_percentual * 100);
+  const [percentualInput, setPercentualInput] = useState(String(metaPct));
 
   function salvarMeta() {
     const percentual = Number(percentualInput) / 100;
@@ -71,22 +71,9 @@ export function ReservaDestaqueCard({ reserva }: ReservaDestaqueCardProps) {
   }
 
   return (
-    <div className="rounded-md border border-border p-6">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
-          Guardando {Math.round(reserva.meta_percentual * 100)}% do seu livre por mês
-        </p>
-        <button
-          type="button"
-          onClick={() => setEditando((valor) => !valor)}
-          className="shrink-0 text-xs text-muted-foreground underline hover:text-foreground"
-        >
-          {editando ? "Cancelar" : "Editar meta"}
-        </button>
-      </div>
-
+    <div className="flex flex-col justify-center gap-2.5 rounded-2xl border border-border bg-card-bg px-6 py-6">
       {editando ? (
-        <div className="mt-3 flex items-end gap-2">
+        <div className="flex items-end gap-2">
           <div className="space-y-1">
             <Label htmlFor="meta_percentual">Meta (%)</Label>
             <Input
@@ -101,20 +88,52 @@ export function ReservaDestaqueCard({ reserva }: ReservaDestaqueCardProps) {
           <Button type="button" size="sm" onClick={salvarMeta} disabled={atualizar.isPending}>
             {atualizar.isPending ? "Salvando..." : "Salvar"}
           </Button>
+          <button
+            type="button"
+            onClick={() => setEditando(false)}
+            className="h-9 px-2 text-xs text-ink-muted-text underline hover:text-ink"
+          >
+            Cancelar
+          </button>
         </div>
-      ) : horizonte12 ? (
-        <>
-          <p className="text-4xl font-semibold text-foreground">
-            {formatterMoeda.format(horizonte12.valor)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Nesse ritmo, em {formatarMesLabel(horizonte12.mes_final)}
-          </p>
-        </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          Sem dado suficiente para projetar a reserva ainda.
-        </p>
+        <>
+          <div className="flex items-center gap-4">
+            <div
+              className="flex size-[72px] shrink-0 items-center justify-center rounded-full"
+              style={{
+                background: `conic-gradient(var(--accent) ${metaPct * 3.6}deg, var(--divider) 0deg)`,
+              }}
+            >
+              <div className="flex size-[54px] items-center justify-center rounded-full bg-card-bg text-[13px] font-semibold text-primary">
+                {metaPct}%
+              </div>
+            </div>
+            <div>
+              <p className="text-[13px] text-ink-muted-text">Reserva em 12 meses</p>
+              {horizonte12 ? (
+                <p className="font-serif text-[22px] font-semibold text-ink">
+                  {formatterMoeda.format(horizonte12.valor)}
+                </p>
+              ) : (
+                <p className="text-sm text-ink-muted-text">Sem dado suficiente ainda.</p>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[13px] text-ink-muted-text">
+              Guardando {metaPct}% do seu livre por mês
+              {horizonte12 && ` — nesse ritmo, em ${formatarMesLabel(horizonte12.mes_final)}`}
+            </p>
+            <button
+              type="button"
+              onClick={() => setEditando(true)}
+              className="shrink-0 text-xs text-ink-muted-text underline hover:text-ink"
+            >
+              Editar meta
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

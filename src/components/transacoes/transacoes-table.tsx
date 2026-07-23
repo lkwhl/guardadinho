@@ -102,7 +102,17 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
     }),
     columnHelper.accessor("valor", {
       header: "Valor",
-      cell: (info) => formatterMoeda.format(info.getValue()),
+      cell: (info) => (
+        <span
+          className={
+            info.getValue() >= 0
+              ? "font-semibold text-accent-soft-text"
+              : "font-semibold text-ink"
+          }
+        >
+          {formatterMoeda.format(info.getValue())}
+        </span>
+      ),
     }),
     columnHelper.accessor("valor_liquido", {
       header: "Valor líquido",
@@ -117,7 +127,17 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
     }),
     columnHelper.accessor("pago", {
       header: "Status",
-      cell: (info) => (info.getValue() ? "Pago" : "Projetado"),
+      cell: (info) => (
+        <span
+          className={
+            info.getValue()
+              ? "inline-block rounded-full bg-accent-soft-bg px-2.5 py-0.5 text-xs font-semibold text-accent-soft-text"
+              : "inline-block rounded-full bg-warn-soft-bg px-2.5 py-0.5 text-xs font-semibold text-warn-soft-text"
+          }
+        >
+          {info.getValue() ? "Pago" : "Projetado"}
+        </span>
+      ),
     }),
     columnHelper.display({
       id: "acoes",
@@ -132,7 +152,7 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
               type="button"
               onClick={() => onConfirmar(transacao)}
               aria-label="Confirmar pagamento"
-              className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Check className="size-4" />
             </button>
@@ -140,7 +160,7 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
               type="button"
               onClick={() => handleExcluir(transacao)}
               aria-label="Excluir transação"
-              className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Trash2 className="size-4" />
             </button>

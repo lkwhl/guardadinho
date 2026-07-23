@@ -1,43 +1,91 @@
 @import "tailwindcss";
 
 /*
- * Paleta monocromática (zinc), modo claro apenas — decisão explícita da
- * spec 001-auth-login (ADR-003): sem cor de destaque, sem dark mode.
+ * Paleta verde-floresta (spec 011 — ADR-001/ADR-002), reverte a paleta
+ * monocromática zinc da spec 001-auth-login (ADR-003) / PRD (ADR-007).
+ * Modo claro apenas — dark mode permanece fora de escopo.
+ *
+ * Tokens com sufixo -text/-link/-indicator são variações mais escuras
+ * (mesma família de cor) usadas só onde o hex literal do protótipo não
+ * atinge WCAG AA em texto pequeno/link/indicador não-textual (ADR-002).
+ * O hex literal correspondente permanece para uso decorativo/texto ≥18px.
  */
 :root {
-  --background: #ffffff;
-  --foreground: #18181b; /* zinc-900 */
-  --card: #ffffff;
-  --card-foreground: #18181b;
-  --primary: #27272a; /* zinc-800 */
-  --primary-foreground: #fafafa; /* zinc-50 */
-  --muted: #f4f4f5; /* zinc-100 */
-  --muted-foreground: #71717a; /* zinc-500 */
-  --border: #e4e4e7; /* zinc-200 */
-  --input: #e4e4e7; /* zinc-200 */
-  --ring: #27272a; /* zinc-800 */
-  --destructive: #b91c1c; /* red-700 — só no texto de mensagens de erro */
+  --bg: #f6f7f3;
+  --card-bg: #ffffff;
+  --border: #e2e7de;
+  --divider: #eff2ec;
+
+  --ink: #13231b;
+  --ink-secondary: #5e6b62;
+  --ink-muted: #8a9690; /* decorativo / texto ≥18px */
+  --ink-muted-text: #67746b; /* texto ≤14px — AA (4.90:1 sobre branco) */
+
+  --primary: #14301f;
+  --primary-dark: #0e241a;
+  --primary-foreground: #ffffff;
+
+  --accent: #3e8b5c; /* barras, ícones, toggles ativos — não-textual */
+  --accent-link: #3a8457; /* accent usado como texto/link — AA (4.55:1) */
+  --accent-soft-bg: #e4f0e8;
+  --accent-soft-text: #245c3c;
+
+  --gold: #c9973f; /* decorativo / texto ≥18px */
+  --gold-indicator: #b98c37; /* barra de progresso/indicador — AA (3.06:1) */
+
+  --warn: #b5502e;
+  --warn-soft-bg: #f6efe0;
+  --warn-soft-text: #87671e; /* ajustado de #8A6A1F — AA em badge 12px bold (4.60:1) */
+
+  --nav-inactive: #c9d6cb;
+
+  /* Aliases estruturais — nomes shadcn mantidos, valores repontados */
+  --muted: var(--bg);
+  --input: var(--border);
+  --ring: var(--accent);
+  --destructive: var(--warn);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
+  --color-bg: var(--bg);
+  --color-card-bg: var(--card-bg);
   --color-border: var(--border);
+  --color-divider: var(--divider);
+
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-muted-text: var(--ink-muted-text);
+
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-link: var(--accent-link);
+  --color-accent-soft-bg: var(--accent-soft-bg);
+  --color-accent-soft-text: var(--accent-soft-text);
+
+  --color-gold: var(--gold);
+  --color-gold-indicator: var(--gold-indicator);
+
+  --color-warn: var(--warn);
+  --color-warn-soft-bg: var(--warn-soft-bg);
+  --color-warn-soft-text: var(--warn-soft-text);
+
+  --color-nav-inactive: var(--nav-inactive);
+
+  --color-muted: var(--muted);
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --font-sans: var(--font-ibm-plex-sans);
+  --font-serif: var(--font-source-serif-4);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }

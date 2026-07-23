@@ -29,9 +29,9 @@ function TooltipDivergencia({
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-foreground">{dado.nome}</p>
-      <p className="text-muted-foreground">
+    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+      <p className="font-medium text-ink">{dado.nome}</p>
+      <p className="text-ink-muted-text">
         {formatterPercentual.format(dado.divergencia_percentual_media)}
       </p>
     </div>
@@ -47,7 +47,7 @@ function TooltipDivergencia({
 export function DivergenciaProjecaoList({ divergencias }: DivergenciaProjecaoListProps) {
   if (divergencias.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-ink-muted-text">
         Nenhuma regra ou fonte variável com transação confirmada suficiente
         para medir divergência ainda.
       </p>
@@ -66,14 +66,14 @@ export function DivergenciaProjecaoList({ divergencias }: DivergenciaProjecaoLis
         <XAxis
           type="number"
           tickFormatter={(valor: number) => formatterPercentual.format(valor)}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
           axisLine={{ stroke: "var(--border)" }}
           tickLine={false}
         />
         <YAxis
           type="category"
           dataKey="nome"
-          tick={{ fill: "var(--foreground)", fontSize: 12 }}
+          tick={{ fill: "var(--ink)", fontSize: 12 }}
           axisLine={false}
           tickLine={false}
           width={100}
@@ -84,9 +84,11 @@ export function DivergenciaProjecaoList({ divergencias }: DivergenciaProjecaoLis
             <Cell
               key={`${divergencia.origem_tipo}-${divergencia.origem_id}`}
               fill={
-                divergencia.divergencia_percentual_media > 0
-                  ? "var(--destructive)"
-                  : "var(--muted-foreground)"
+                divergencia.divergencia_percentual_media === 0
+                  ? "var(--ink-muted)"
+                  : divergencia.divergencia_percentual_media > 0
+                    ? "var(--warn)"
+                    : "var(--accent)"
               }
             />
           ))}

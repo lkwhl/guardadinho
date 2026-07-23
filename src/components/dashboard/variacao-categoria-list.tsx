@@ -40,15 +40,15 @@ function TooltipVariacao({
   const { dado } = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-foreground">{dado.categoria_nome}</p>
-      <p className="text-muted-foreground">{formatterMoeda.format(dado.valor_atual)}</p>
+    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
+      <p className="font-medium text-ink">{dado.categoria_nome}</p>
+      <p className="text-ink-muted-text">{formatterMoeda.format(dado.valor_atual)}</p>
       {dado.media_movel !== null && (
-        <p className="text-muted-foreground">
+        <p className="text-ink-muted-text">
           Média móvel: {formatterMoeda.format(dado.media_movel)}
         </p>
       )}
-      <p className="text-muted-foreground">
+      <p className="text-ink-muted-text">
         {dado.variacao_percentual !== null
           ? formatterPercentual.format(dado.variacao_percentual)
           : "Sem histórico"}
@@ -65,7 +65,7 @@ function TooltipVariacao({
 export function VariacaoCategoriaList({ variacoes }: VariacaoCategoriaListProps) {
   if (variacoes.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">Nenhuma despesa neste mês.</p>
+      <p className="text-sm text-ink-muted-text">Nenhuma despesa neste mês.</p>
     );
   }
 
@@ -87,14 +87,14 @@ export function VariacaoCategoriaList({ variacoes }: VariacaoCategoriaListProps)
         <XAxis
           type="number"
           tickFormatter={(valor: number) => formatterPercentual.format(valor)}
-          tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+          tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
           axisLine={{ stroke: "var(--border)" }}
           tickLine={false}
         />
         <YAxis
           type="category"
           dataKey="categoria_nome"
-          tick={{ fill: "var(--foreground)", fontSize: 12 }}
+          tick={{ fill: "var(--ink)", fontSize: 12 }}
           axisLine={false}
           tickLine={false}
           width={100}
@@ -105,9 +105,11 @@ export function VariacaoCategoriaList({ variacoes }: VariacaoCategoriaListProps)
             <Cell
               key={linha.categoria_nome}
               fill={
-                linha.dado.variacao_percentual !== null && linha.dado.variacao_percentual > 0
-                  ? "var(--destructive)"
-                  : "var(--muted-foreground)"
+                linha.dado.variacao_percentual === null || linha.dado.variacao_percentual === 0
+                  ? "var(--ink-muted)"
+                  : linha.dado.variacao_percentual > 0
+                    ? "var(--warn)"
+                    : "var(--accent)"
               }
             />
           ))}

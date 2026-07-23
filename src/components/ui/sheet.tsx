@@ -37,7 +37,7 @@ function Sheet({ open, onOpenChange, side = "right", children }: SheetProps) {
         if (event.target === dialogRef.current) onOpenChange(false);
       }}
       className={cn(
-        "m-0 h-dvh max-h-dvh w-full max-w-sm bg-background p-0",
+        "m-0 h-dvh max-h-dvh w-full max-w-sm bg-card-bg p-0",
         "backdrop:bg-zinc-900/40",
         side === "right" ? "ml-auto border-l border-border" : "mr-auto border-r border-border"
       )}
@@ -58,7 +58,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
 function SheetTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
     <h2
-      className={cn("text-lg font-semibold text-foreground", className)}
+      className={cn("font-serif text-lg font-semibold text-ink", className)}
       {...props}
     />
   );

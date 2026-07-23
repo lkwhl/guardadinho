@@ -226,7 +226,7 @@ export function FonteRendaFormDialog({
             </div>
 
             {tipoValor === "variavel" && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-ink-muted-text">
                 O valor será estimado pela média das últimas transações
                 reais recebidas desta fonte, quando a projeção existir.
               </p>
