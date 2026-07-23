@@ -14,7 +14,7 @@ interface SaldoDestaqueCardProps {
 /** "Quanto vai sobrar" em destaque (RF01, spec 006; RF07, spec 011 — hero row). */
 export function SaldoDestaqueCard({
   saldoMesInicial,
-  mensagemVazia = "Sem dado suficiente para projetar o saldo deste mês ainda.",
+  mensagemVazia = "Sem projeção para este mês ainda — clique em \"Gerar projeção\" na tela de Transações.",
 }: SaldoDestaqueCardProps) {
   if (!saldoMesInicial) {
     return (

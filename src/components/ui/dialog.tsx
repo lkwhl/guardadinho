@@ -13,9 +13,10 @@ interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
+  className?: string;
 }
 
-function Dialog({ open, onOpenChange, children }: DialogProps) {
+function Dialog({ open, onOpenChange, children, className }: DialogProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
 
   React.useEffect(() => {
@@ -37,7 +38,8 @@ function Dialog({ open, onOpenChange, children }: DialogProps) {
       }}
       className={cn(
         "m-auto max-h-[calc(100vh-2rem)] w-full max-w-md rounded-[14px] border border-border bg-card-bg p-0",
-        "backdrop:bg-zinc-900/40"
+        "backdrop:bg-zinc-900/40",
+        className
       )}
     >
       {children}

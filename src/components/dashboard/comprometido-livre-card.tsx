@@ -1,6 +1,13 @@
 "use client";
 
-import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+} from "recharts";
 
 import type { ComprometidoLivreMes } from "@/lib/queries/projecao";
 
@@ -63,14 +70,20 @@ function TooltipComprometido({ active, payload }: { active?: boolean; payload?: 
 
 /**
  * Quanto da renda do mês já está comprometido (dívidas + contas fixas) vs.
- * quanto sobra livre (RF02-RF04, spec 010) — barras empilhadas, mesmo
- * padrão de `ComposicaoDespesasChart`.
+ * quanto sobra livre (RF02-RF04, spec 010). `livre` pode ficar negativo (ex.:
+ * despesas fixas já comprometidas num mês cuja receita projetada foi
+ * excluída) — por isso as barras não são empilhadas: empilhar um valor
+ * negativo sobre um positivo faz o Recharts desenhar o segmento negativo por
+ * cima do positivo em vez de estendê-lo abaixo do zero, parecendo quebrado.
+ * Barras lado a lado, cada uma a partir do zero, renderizam o negativo
+ * corretamente.
  */
 export function ComprometidoLivreCard({ dados }: ComprometidoLivreCardProps) {
   if (dados.length === 0) {
     return (
       <p className="text-sm text-ink-muted-text">
-        Nenhuma transação materializada neste horizonte ainda.
+        Nenhuma transação materializada neste horizonte ainda — clique em
+        &quot;Gerar projeção&quot; na tela de Transações.
       </p>
     );
   }
@@ -97,8 +110,9 @@ export function ComprometidoLivreCard({ dados }: ComprometidoLivreCardProps) {
             tickLine={false}
           />
           <Tooltip content={<TooltipComprometido />} cursor={{ fill: "var(--muted)" }} />
-          <Bar dataKey="comprometido" stackId="comprometido-livre" fill="var(--primary)" />
-          <Bar dataKey="livre" stackId="comprometido-livre" fill="#B7C9BC" />
+          <ReferenceLine y={0} stroke="var(--border)" />
+          <Bar dataKey="comprometido" fill="var(--primary)" />
+          <Bar dataKey="livre" fill="#B7C9BC" />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -116,7 +116,10 @@ export function ReservaDestaqueCard({ reserva }: ReservaDestaqueCardProps) {
                   {formatterMoeda.format(horizonte12.valor)}
                 </p>
               ) : (
-                <p className="text-sm text-ink-muted-text">Sem dado suficiente ainda.</p>
+                <p className="text-sm text-ink-muted-text">
+                  Sem dado suficiente — clique em &quot;Gerar projeção&quot; na tela
+                  de Transações.
+                </p>
               )}
             </div>
           </div>

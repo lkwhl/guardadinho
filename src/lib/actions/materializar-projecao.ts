@@ -8,7 +8,7 @@ import type {
   MaterializarProjecaoResultado,
 } from "@/lib/schemas/projecao.schema";
 import { createClient } from "@/lib/supabase/server";
-import { adicionarDias, gerarMesesReferencia, hojeSaoPaulo, mesAtualSaoPaulo } from "@/lib/utils";
+import { gerarMesesReferencia, mesAtualSaoPaulo } from "@/lib/utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const N_TRANSACOES_MEDIA = 3;
@@ -342,39 +342,4 @@ export async function materializarProjecao(
   }
 
   return { transacoes_criadas: criadas, avisos };
-}
-
-const MAX_MESES_PROJECAO = 12;
-
-function contarMesesEntre(mesInicial: string, mesFinal: string): number {
-  const [anoInicial, mesI] = mesInicial.split("-").map(Number);
-  const [anoFinal, mesF] = mesFinal.split("-").map(Number);
-  return (anoFinal - anoInicial) * 12 + (mesF - mesI) + 1;
-}
-
-/**
- * Garante que a projeção esteja materializada até `dias` a partir de hoje
- * (RF10, ADR-004, spec 010) — só materializa quando o mês do último dia do
- * horizonte ainda não tiver nenhuma `transaction` gerada, reaproveitando a
- * mesma checagem de duplicidade de `materializarProjecao` (RF02 do PRD).
- */
-export async function garantirHorizonteMinimo(dias: number): Promise<void> {
-  const supabase = await createClient();
-  const mesFinalNecessario = adicionarDias(hojeSaoPaulo(), dias - 1).slice(0, 7);
-
-  const { count, error } = await supabase
-    .from("transactions")
-    .select("id", { count: "exact", head: true })
-    .eq("mes_referencia", mesFinalNecessario);
-
-  if (error) {
-    throw new ProjecaoError("Não foi possível verificar o horizonte materializado.", 503);
-  }
-
-  if ((count ?? 0) > 0) return;
-
-  const mesInicial = mesAtualSaoPaulo();
-  const meses = Math.min(contarMesesEntre(mesInicial, mesFinalNecessario), MAX_MESES_PROJECAO);
-
-  await materializarProjecao({ meses, mes_inicial: mesInicial });
 }

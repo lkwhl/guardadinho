@@ -1,18 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus } from "lucide-react";
+import Link from "next/link";
+import { ListChecks, Pencil, Plus } from "lucide-react";
 
 import { ConfirmarPagamentoDialog } from "@/components/transacoes/confirmar-pagamento-dialog";
 import { EditarReceitaEmMassaDialog } from "@/components/transacoes/editar-receita-em-massa-dialog";
 import { GerarProjecaoDialog } from "@/components/transacoes/gerar-projecao-dialog";
 import { TransacoesTable } from "@/components/transacoes/transacoes-table";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTransacoesPorMes } from "@/hooks/use-transacoes";
 import type { TransacaoComDetalhamento } from "@/lib/queries/transacoes";
-import { mesAtualSaoPaulo } from "@/lib/utils";
+import { cn, mesAtualSaoPaulo } from "@/lib/utils";
 
 export default function TransacoesPage() {
   const [mes, setMes] = useState(mesAtualSaoPaulo());
@@ -28,6 +29,13 @@ export default function TransacoesPage() {
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-[26px] font-semibold text-ink">Transações</h1>
         <div className="flex gap-2">
+          <Link
+            href="/transacoes/projecoes"
+            className={cn(buttonVariants({ variant: "outline" }))}
+          >
+            <ListChecks className="size-4" />
+            Gerenciar projeções
+          </Link>
           <Button
             type="button"
             variant="outline"

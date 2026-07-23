@@ -1097,6 +1097,85 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   cobrir o mês atual e o seguinte, já que o fluxo diário que exigia 90 dias foi
   removido. _(origem: spec 015-revisao-dashboard-proximo-mes)_
 
+### ADR-065 — Exclusão em massa de projeções via `DELETE` único, sem função RPC
+- **Contexto:** diferente das specs 013/014 (que precisaram de função RPC porque
+  cada linha tinha um cálculo diferente — materialização, recálculo de valor
+  líquido), a exclusão em massa de projeções aplica a mesma condição
+  (`origem='gerado' AND pago=false AND id = ANY(ids)`) a todas as linhas de uma
+  vez.
+- **Decisão:** implementar como uma única instrução `DELETE` no Route Handler,
+  via client Supabase normal, sem função RPC.
+- **Motivo:** uma instrução SQL única já é atômica no Postgres; introduzir uma
+  função RPC seria complexidade não justificada.
+- **Consequências:** nenhuma ação manual no Supabase foi necessária para esta
+  spec (diferente das specs 013/014). _(origem: spec
+  016-gerenciar-exclusao-projecoes)_
+
+### ADR-066 — Proteção server-side reaplica os filtros de exclusão, ignorando o que o client selecionou
+- **Contexto:** o client envia uma lista de ids selecionados pelo usuário para
+  exclusão em massa; era preciso decidir se o servidor confia nessa lista ou
+  revalida.
+- **Decisão:** o endpoint de exclusão sempre reaplica `origem='gerado'`,
+  `pago=false` e `mes_referencia >= mês atual` no próprio `DELETE`, além de
+  filtrar pelos ids recebidos — nunca confia que o client só enviou ids válidos.
+- **Motivo:** mesmo princípio já aplicado em toda mutation do projeto (skill
+  `seguranca`): o servidor nunca confia cegamente no client.
+- **Consequências:** se o client enviar um id inválido (já pago, por exemplo), a
+  exclusão simplesmente ignora esse id sem erro — a contagem retornada reflete só
+  o que de fato foi apagado. _(origem: spec 016-gerenciar-exclusao-projecoes)_
+
+### ADR-067 — "Gerenciar projeções" vira página dedicada em vez de modal
+- **Contexto:** o modal introduzido na spec 016 funciona, mas fica apertado para
+  revisar uma lista potencialmente longa de projeções antes de excluir,
+  especialmente com ordenação por coluna adicionada.
+- **Decisão:** mover "Gerenciar projeções" para uma página própria
+  (`/transacoes/projecoes`), removendo o modal (`GerenciarProjecoesDialog`); a
+  lógica é dividida entre a página (dados/seleção/exclusão) e um componente de
+  tabela puro (`ProjecoesTable`).
+- **Motivo:** decisão explícita do usuário — mais espaço de tela para uma tabela
+  que pode crescer (todas as projeções futuras de todos os meses).
+- **Consequências:** nenhuma mudança de contrato de API ou regra de negócio —
+  só a casca de UI/rota muda. _(origem: spec 017-gerenciar-projecoes-pagina-dedicada)_
+
+### ADR-068 — Rota de gerenciar projeções fora do menu lateral, sem bloqueio técnico de acesso direto
+- **Contexto:** era preciso decidir se `/transacoes/projecoes` vira um item de
+  navegação principal (Sidebar) ou permanece uma ação acessível só a partir da
+  tela de Transações.
+- **Decisão:** a rota não entra em `NAV_ITEMS` do Sidebar; o único caminho
+  "oficial" é o botão em Transações, mas a rota continua tecnicamente acessível
+  por URL direta, sem guard adicional.
+- **Motivo:** decisão explícita do usuário — mantém o menu principal enxuto
+  (ação de manutenção pontual, não uma seção do dia a dia do produto) sem
+  introduzir um mecanismo de bloqueio de rota inédito no projeto.
+- **Consequências:** quem souber a URL acessa direto — aceitável, já que não há
+  dado sensível adicional exposto além do que a tela de Transações já mostra.
+  _(origem: spec 017-gerenciar-projecoes-pagina-dedicada)_
+
+### ADR-069 — Reversão do ADR-045: materialização automática removida do carregamento do dashboard
+- **Contexto:** o ADR-045 fazia o dashboard materializar automaticamente até um
+  horizonte mínimo (originalmente 90 dias, spec 010; ajustado a 62 dias, spec
+  015), para que o usuário nunca precisasse lembrar de gerar a projeção
+  manualmente. Na prática, isso trouxe um efeito colateral indesejado: qualquer
+  limpeza manual de `transactions` — via SQL direto ou via "Gerenciar
+  projeções" (specs 016/017) — era desfeita automaticamente na próxima visita
+  ao dashboard, porque o sistema não distinguia "nunca materializado" de
+  "materializado e apagado de propósito".
+- **Decisão:** remover a chamada a `garantirHorizonteMinimo` (e os helpers
+  exclusivos dela, `contarMesesEntre`/`MAX_MESES_PROJECAO`) de
+  `GET /api/dashboard/fluxo-caixa`; a única forma de materializar passa a ser o
+  clique explícito em "Gerar projeção" (RF02 do PRD) ou os gatilhos de CRUD de
+  regra/dívida da spec 013 (não alterados). `ADR-045` passa a ser lido como
+  decisão histórica/substituída por esta.
+- **Motivo:** decisão explícita do usuário — prioriza previsibilidade e
+  controle manual sobre a conveniência de nunca precisar clicar em um botão;
+  também remove um efeito colateral de escrita numa rota `GET`, melhorando a
+  semântica REST do endpoint.
+- **Consequências:** o usuário precisa lembrar de clicar em "Gerar projeção"
+  após qualquer limpeza de dados ou periodicamente; os cards do dashboard
+  (`SaldoDestaqueCard`, `ComprometidoLivreCard`, `ReservaDestaqueCard`) passam a
+  exibir mensagens de estado vazio convidando explicitamente essa ação.
+  _(origem: spec 018-remover-materializacao-automatica-dashboard)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

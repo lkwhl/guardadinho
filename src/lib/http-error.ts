@@ -59,6 +59,13 @@ export function patchJson<TResponse>(
   });
 }
 
-export function deleteJson<TResponse>(url: string): Promise<TResponse> {
-  return requestJson<TResponse>(url, { method: "DELETE" });
+export function deleteJson<TResponse>(
+  url: string,
+  body?: unknown
+): Promise<TResponse> {
+  return requestJson<TResponse>(url, {
+    method: "DELETE",
+    headers: body ? { "Content-Type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
 }

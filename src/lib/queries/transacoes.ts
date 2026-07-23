@@ -85,3 +85,23 @@ export async function contarReceitasElegiveisEmMassa(
   if (error) throw error;
   return count ?? 0;
 }
+
+/**
+ * Lista todas as transações geradas e não pagas a partir do mês atual, de
+ * qualquer mês/tipo/origem (RF01, spec 016) — base da tela de gerenciar/excluir
+ * projeções em massa.
+ */
+export async function listarProjecoesElegiveis(): Promise<Transacao[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select(COLUNAS)
+    .eq("origem", "gerado")
+    .eq("pago", false)
+    .gte("mes_referencia", mesAtualSaoPaulo())
+    .order("mes_referencia", { ascending: true })
+    .order("data", { ascending: true });
+
+  if (error) throw error;
+  return z.array(TransacaoSchema).parse(data);
+}

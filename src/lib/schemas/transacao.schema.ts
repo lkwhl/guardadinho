@@ -32,3 +32,9 @@ export const MarcarComoPagaInputSchema = z.object({
 });
 
 export type MarcarComoPagaInput = z.infer<typeof MarcarComoPagaInputSchema>;
+
+export const ExcluirProjecoesInputSchema = z.object({
+  ids: z.array(z.string()).min(1, "Selecione ao menos uma transação"),
+});
+
+export type ExcluirProjecoesInput = z.infer<typeof ExcluirProjecoesInputSchema>;

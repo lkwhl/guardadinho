@@ -2,6 +2,7 @@ import { calcularReceitaLiquida } from "@/lib/actions/calcular-receita-liquida";
 import { buscarVigenciaPara } from "@/lib/queries/pj-tax-config";
 import { TransacaoSchema, type Transacao } from "@/lib/schemas/transacao.schema";
 import { createClient } from "@/lib/supabase/server";
+import { mesAtualSaoPaulo } from "@/lib/utils";
 
 const COLUNAS =
   "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, fonte_tipo, created_at";
@@ -116,4 +117,32 @@ export async function excluirTransacaoGerada(id: string): Promise<void> {
   if (error) {
     throw new TransacaoError(ERRO_GENERICO_MSG, 503);
   }
+}
+
+/**
+ * Exclui em massa as transações geradas indicadas (RF05, spec 016) — reaplica
+ * as mesmas condições de `excluirTransacaoGerada` (origem='gerado', pago=false,
+ * mes_referencia >= mês atual) diretamente no `DELETE`, ignorando silenciosamente
+ * qualquer id que não atenda a elas (RF06/RF07/ADR-B: nunca confia cegamente na
+ * seleção vinda do client). Uma única instrução SQL, atômica por natureza no
+ * Postgres — sem necessidade de função RPC (ADR-A).
+ */
+export async function excluirProjecoesEmMassa(ids: string[]): Promise<number> {
+  if (ids.length === 0) return 0;
+
+  const supabase = await createClient();
+
+  const { error, count } = await supabase
+    .from("transactions")
+    .delete({ count: "exact" })
+    .in("id", ids)
+    .eq("origem", "gerado")
+    .eq("pago", false)
+    .gte("mes_referencia", mesAtualSaoPaulo());
+
+  if (error) {
+    throw new TransacaoError(ERRO_GENERICO_MSG, 503);
+  }
+
+  return count ?? 0;
 }
