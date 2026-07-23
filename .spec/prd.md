@@ -971,6 +971,95 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
 - **Consequências:** a UI de confirmar pagamento exibe um campo a mais quando a
   transação for `outro`/`clt`. _(origem: spec 012-fontes-renda-clt-outros)_
 
+### ADR-057 — Função RPC no Postgres para atomicidade real ao criar/editar regra ou dívida
+- **Contexto:** criar/reativar uma `recurring_rule`/`divida` passou a materializar
+  transações futuras automaticamente, e editar `valor_fixo`/`valor_parcela` passou a
+  propagar o novo valor para transações já geradas — o Supabase (client JS) não
+  oferece transação atômica nativa entre a tabela da regra/dívida e `transactions`
+  sem uma função no banco.
+- **Decisão:** criar uma função RPC por entidade (`fn_upsert_recurring_rule`,
+  `fn_upsert_divida`), chamada explicitamente via `supabase.rpc(...)` a partir do
+  Route Handler — nunca como trigger automático — que grava a regra/dívida e aplica
+  o efeito colateral em `transactions` numa única transação de banco.
+- **Motivo:** decisão explícita do usuário — é a única forma de garantir
+  "tudo-ou-nada" de verdade; reverter manualmente em TypeScript se a materialização
+  falhar não é atômico de verdade (a própria reversão pode falhar).
+- **Consequências:** introduz PL/pgSQL como uma segunda linguagem de regra de
+  negócio no projeto (até aqui, 100% TypeScript em `lib/actions/`), com lógica de
+  geração de meses duplicada entre `materializar-projecao.ts` e as funções RPC —
+  risco de divergência entre as duas implementações ao longo do tempo, aceito nesta
+  spec. _(origem: spec 013-materializacao-automatica-regras-dividas)_
+
+### ADR-058 — Horizonte de catch-up igual ao mês mais distante já materializado
+- **Contexto:** era preciso decidir até quando materializar automaticamente uma
+  regra/dívida nova ou reativada — um horizonte fixo (ex.: 90 dias) ou o mesmo
+  horizonte que as demais regras/fontes já têm.
+- **Decisão:** usa `MAX(mes_referencia)` de `transactions` com `origem = 'gerado'`
+  como horizonte-alvo; se não houver nenhuma transação gerada ainda, não materializa
+  nada automaticamente.
+- **Motivo:** decisão explícita do usuário — iguala a cobertura de todas as
+  regras/fontes/dívidas ativas, em vez de introduzir um segundo conceito de
+  horizonte (fixo) além do já usado pelo dashboard (ADR-045).
+- **Consequências:** se o usuário nunca gerou nenhuma projeção, cadastrar uma regra
+  nova não materializa nada. _(origem: spec 013-materializacao-automatica-regras-dividas)_
+
+### ADR-059 — Propagação de edição restrita ao valor, sem tocar outros campos
+- **Contexto:** era preciso decidir o alcance de "atualizar transações já geradas"
+  ao editar uma regra/dívida — só o valor, ou qualquer campo relevante
+  (`dia_vencimento`, `categoria_id`, `data_fim`).
+- **Decisão:** só a edição de `valor_fixo`/`valor_parcela` propaga para transações
+  não pagas com `mes_referencia >= mês atual`; demais campos só valem para a próxima
+  materialização.
+- **Motivo:** decisão explícita do usuário — mantém o escopo restrito ao problema
+  relatado (valor desatualizado no dashboard), sem abrir uma sincronização geral de
+  todos os campos.
+- **Consequências:** mudar `dia_vencimento` de uma regra não atualiza transações já
+  geradas até a próxima materialização manual. _(origem: spec
+  013-materializacao-automatica-regras-dividas)_
+
+### ADR-060 — Função RPC dedicada para atomicidade da edição em massa de receita
+- **Contexto:** a edição em massa pode afetar dezenas de transações, cada uma com
+  seu próprio recálculo de `valor_liquido` (vigência tributária pode variar por
+  mês) — uma falha no meio do lote não pode deixar parte atualizada e parte não.
+- **Decisão:** função RPC própria (`fn_editar_receita_em_massa`), reaproveitando o
+  mesmo padrão de atomicidade via função Postgres da spec 013 (ADR-057), mas com
+  lógica distinta (UPDATE em lote com recálculo por vigência, não INSERT de
+  materialização).
+- **Motivo:** decisão explícita do usuário — mesma exigência de "tudo ou nada" já
+  aplicada à spec 013; o Supabase (client JS) não garante atomicidade nativa entre
+  múltiplas linhas com regras de cálculo diferentes por linha.
+- **Consequências:** mais uma função PL/pgSQL no projeto, com a mesma lógica de
+  `calcular-receita-liquida.ts` portada/duplicada para o banco — mesmo trade-off já
+  aceito na spec 013. _(origem: spec 014-edicao-massa-valor-receita-projecoes)_
+
+### ADR-061 — "Cenário" representado como `income_source_id IS NULL` na edição em massa
+- **Contexto:** transações de cenário (ADR-017) não têm fonte cadastrada; era
+  preciso decidir como oferecê-las como opção selecionável na edição em massa de
+  receita.
+- **Decisão:** a opção "Cenário (sem fonte)" no seletor filtra
+  `income_source_id IS NULL` diretamente, sem introduzir nenhuma coluna ou tabela
+  nova para representá-la.
+- **Motivo:** reaproveita o modelo de dados já existente (ADR-017); cenário
+  continua sem persistência própria.
+- **Consequências:** se o usuário rodou cenários diferentes (nota fiscal num mês,
+  CLT/Outro noutro) dentro do mesmo intervalo selecionado, o lote pode misturar
+  `fonte_tipo` diferentes — tratado corretamente pelo branch por linha da função
+  RPC, sem exigir seleção adicional. _(origem: spec
+  014-edicao-massa-valor-receita-projecoes)_
+
+### ADR-062 — `valor_projetado` nunca tocado pela edição em massa de receita
+- **Contexto:** `valor_projetado` guarda a estimativa original de uma transação
+  gerada por regra/fonte variável (ADR-027), usada para medir divergência entre
+  estimativa e valor real.
+- **Decisão:** a edição em massa atualiza só `valor`/`valor_liquido`, nunca
+  `valor_projetado`.
+- **Motivo:** ADR-027 já estabelece que esse campo nunca é sobrescrito por
+  nenhuma operação posterior — manter a mesma regra aqui evita uma exceção
+  pontual.
+- **Consequências:** a métrica de divergência (spec 007) continua comparando a
+  estimativa original mesmo depois de uma edição em massa. _(origem: spec
+  014-edicao-massa-valor-receita-projecoes)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

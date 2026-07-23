@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 
 import { ConfirmarPagamentoDialog } from "@/components/transacoes/confirmar-pagamento-dialog";
+import { EditarReceitaEmMassaDialog } from "@/components/transacoes/editar-receita-em-massa-dialog";
 import { GerarProjecaoDialog } from "@/components/transacoes/gerar-projecao-dialog";
 import { TransacoesTable } from "@/components/transacoes/transacoes-table";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ export default function TransacoesPage() {
   const { data: transacoes, isLoading, isError } = useTransacoesPorMes(mes);
 
   const [dialogGerarAberto, setDialogGerarAberto] = useState(false);
+  const [dialogEdicaoMassaAberto, setDialogEdicaoMassaAberto] = useState(false);
   const [transacaoParaConfirmar, setTransacaoParaConfirmar] =
     useState<TransacaoComDetalhamento | null>(null);
 
@@ -25,10 +27,20 @@ export default function TransacoesPage() {
     <div className="flex flex-1 flex-col gap-6">
       <div className="flex items-center justify-between">
         <h1 className="font-serif text-[26px] font-semibold text-ink">Transações</h1>
-        <Button type="button" onClick={() => setDialogGerarAberto(true)}>
-          <Plus className="size-4" />
-          Gerar projeção
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setDialogEdicaoMassaAberto(true)}
+          >
+            <Pencil className="size-4" />
+            Editar receita em massa
+          </Button>
+          <Button type="button" onClick={() => setDialogGerarAberto(true)}>
+            <Plus className="size-4" />
+            Gerar projeção
+          </Button>
+        </div>
       </div>
 
       <div className="max-w-[200px] space-y-2">
@@ -65,6 +77,10 @@ export default function TransacoesPage() {
       )}
 
       <GerarProjecaoDialog open={dialogGerarAberto} onOpenChange={setDialogGerarAberto} />
+      <EditarReceitaEmMassaDialog
+        open={dialogEdicaoMassaAberto}
+        onOpenChange={setDialogEdicaoMassaAberto}
+      />
       <ConfirmarPagamentoDialog
         open={!!transacaoParaConfirmar}
         onOpenChange={(open) => !open && setTransacaoParaConfirmar(null)}

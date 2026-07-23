@@ -6,9 +6,6 @@ const NOME_DUPLICADO_MSG =
 const ERRO_GENERICO_MSG =
   "Não foi possível salvar a regra recorrente. Tente novamente.";
 
-const COLUNAS =
-  "id, categoria_id, nome, tipo_valor, valor_fixo, dia_vencimento, frequencia, data_inicio, data_fim, ativo, created_at";
-
 export class RegraError extends Error {
   status: number;
 
@@ -19,17 +16,25 @@ export class RegraError extends Error {
   }
 }
 
-function linhaParaGravar(input: RecurringRuleInput) {
+/**
+ * Parâmetros da função RPC `fn_upsert_recurring_rule` (spec 013): grava a regra
+ * e, na mesma transação de banco, materializa transações futuras que faltarem
+ * (criação/reativação) ou propaga o novo valor para as já geradas e não pagas
+ * (edição de valor_fixo) — nunca "melhor esforço" em TypeScript, para garantir
+ * tudo-ou-nada (RF06/RNF-A).
+ */
+function paramsRpc(input: RecurringRuleInput, id: string | null) {
   return {
-    categoria_id: input.categoria_id,
-    nome: input.nome,
-    tipo_valor: input.tipo_valor,
-    valor_fixo: input.tipo_valor === "fixo" ? input.valor_fixo : null,
-    dia_vencimento: input.dia_vencimento,
-    frequencia: input.frequencia,
-    data_inicio: input.data_inicio,
-    data_fim: input.data_fim,
-    ativo: input.ativo,
+    p_id: id,
+    p_categoria_id: input.categoria_id,
+    p_nome: input.nome,
+    p_tipo_valor: input.tipo_valor,
+    p_valor_fixo: input.tipo_valor === "fixo" ? input.valor_fixo : null,
+    p_dia_vencimento: input.dia_vencimento,
+    p_frequencia: input.frequencia,
+    p_data_inicio: input.data_inicio,
+    p_data_fim: input.data_fim,
+    p_ativo: input.ativo,
   };
 }
 
@@ -43,11 +48,10 @@ export async function criarRegra(input: RecurringRuleInput) {
     throw new RegraError("Não autenticado", 401);
   }
 
-  const { data, error } = await supabase
-    .from("recurring_rules")
-    .insert({ ...linhaParaGravar(input), user_id: user.id })
-    .select(COLUNAS)
-    .single();
+  const { data, error } = await supabase.rpc(
+    "fn_upsert_recurring_rule",
+    paramsRpc(input, null)
+  );
 
   if (error) {
     if (error.code === "23505") {
@@ -61,12 +65,11 @@ export async function criarRegra(input: RecurringRuleInput) {
 
 export async function atualizarRegra(id: string, input: RecurringRuleInput) {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("recurring_rules")
-    .update(linhaParaGravar(input))
-    .eq("id", id)
-    .select(COLUNAS)
-    .single();
+
+  const { data, error } = await supabase.rpc(
+    "fn_upsert_recurring_rule",
+    paramsRpc(input, id)
+  );
 
   if (error) {
     if (error.code === "23505") {

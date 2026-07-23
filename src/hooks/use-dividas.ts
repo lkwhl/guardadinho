@@ -17,14 +17,23 @@ export function useDividas() {
   });
 }
 
+/**
+ * Criar/editar uma dívida pode materializar ou atualizar `transactions`
+ * automaticamente (spec 013) — invalida também as queries de transações e
+ * projeção/dashboard, não só a lista de dívidas.
+ */
+function invalidarTudo(queryClient: ReturnType<typeof useQueryClient>) {
+  queryClient.invalidateQueries({ queryKey: dividasKeys.all });
+  queryClient.invalidateQueries({ queryKey: ["transacoes"] });
+  queryClient.invalidateQueries({ queryKey: ["projecao"] });
+}
+
 export function useCriarDivida() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (input: DividaInput) => postJson<Divida>("/api/dividas", input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: dividasKeys.all });
-    },
+    onSuccess: () => invalidarTudo(queryClient),
   });
 }
 
@@ -34,8 +43,6 @@ export function useAtualizarDivida() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: DividaInput }) =>
       patchJson<Divida>(`/api/dividas/${id}`, input),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: dividasKeys.all });
-    },
+    onSuccess: () => invalidarTudo(queryClient),
   });
 }

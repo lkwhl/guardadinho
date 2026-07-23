@@ -7,6 +7,7 @@ import {
 import { buscarVigenciaPara } from "@/lib/queries/pj-tax-config";
 import { TransacaoSchema, type Transacao } from "@/lib/schemas/transacao.schema";
 import { createClient } from "@/lib/supabase/server";
+import { mesAtualSaoPaulo } from "@/lib/utils";
 
 const COLUNAS =
   "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, fonte_tipo, created_at";
@@ -47,4 +48,40 @@ export async function listarTransacoesPorMes(
         ? calcularReceitaLiquida(transacao.valor, config)
         : null,
   }));
+}
+
+/**
+ * Conta quantas transações de receita não pagas e geradas seriam afetadas por
+ * uma edição em massa (RF02, spec 014) — mesmos filtros da RPC
+ * `fn_editar_receita_em_massa`, mas só leitura. `incomeSourceId = null`
+ * representa a opção "Cenário (sem fonte)" (ADR-B, spec 014).
+ */
+export async function contarReceitasElegiveisEmMassa(
+  incomeSourceId: string | null,
+  mesInicio: string,
+  mesFim: string
+): Promise<number> {
+  const mesInicioEfetivo =
+    mesInicio > mesAtualSaoPaulo() ? mesInicio : mesAtualSaoPaulo();
+
+  if (mesFim < mesInicioEfetivo) return 0;
+
+  const supabase = await createClient();
+  let query = supabase
+    .from("transactions")
+    .select("id", { count: "exact", head: true })
+    .eq("tipo", "receita")
+    .eq("origem", "gerado")
+    .eq("pago", false)
+    .gte("mes_referencia", mesInicioEfetivo)
+    .lte("mes_referencia", mesFim);
+
+  query =
+    incomeSourceId === null
+      ? query.is("income_source_id", null)
+      : query.eq("income_source_id", incomeSourceId);
+
+  const { count, error } = await query;
+  if (error) throw error;
+  return count ?? 0;
 }
