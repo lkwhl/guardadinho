@@ -2,13 +2,7 @@ import { listarCategorias } from "@/lib/queries/categorias";
 import { listarFontesRenda } from "@/lib/queries/fontes-renda";
 import { listarRegras } from "@/lib/queries/regras";
 import { createClient } from "@/lib/supabase/server";
-import {
-  adicionarDias,
-  gerarMesesReferencia,
-  hojeSaoPaulo,
-  mesAtualSaoPaulo,
-  mesesAnteriores,
-} from "@/lib/utils";
+import { gerarMesesReferencia, mesAtualSaoPaulo, mesesAnteriores } from "@/lib/utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const N_MESES_MEDIA_MOVEL = 3;
@@ -25,13 +19,9 @@ export interface SaldoMensal {
   receita: number;
   despesa: number;
   saldo: number;
-  carga_tributaria_percentual: number | null;
   despesas_fixas: number;
   despesas_variaveis: number;
   despesas_por_categoria: DespesaCategoria[];
-  taxa_poupanca_percentual: number | null;
-  concentracao_renda_percentual: number | null;
-  percentual_confirmado: number | null;
 }
 
 export interface VariacaoCategoria {
@@ -124,7 +114,6 @@ export async function buscarResumoMensal(
     const linhasReceita = linhasDoMes.filter((l) => l.tipo === "receita");
     const linhasDespesa = linhasDoMes.filter((l) => l.tipo === "despesa");
 
-    const receitaBruta = linhasReceita.reduce((soma, l) => soma + l.valor, 0);
     const receitaLiquida = linhasReceita.reduce(
       (soma, l) => soma + (l.valor_liquido ?? l.valor),
       0
@@ -155,29 +144,14 @@ export async function buscarResumoMensal(
       percentual: despesaTotal > 0 ? valor / despesaTotal : 0,
     }));
 
-    const receitaPorFonteMap = new Map<string, number>();
-    for (const linha of linhasReceita) {
-      const chave = linha.income_source_id ?? "__cenario__";
-      receitaPorFonteMap.set(chave, (receitaPorFonteMap.get(chave) ?? 0) + linha.valor);
-    }
-    const maiorFonte = Math.max(0, ...receitaPorFonteMap.values());
-
-    const totalTransacoesMes = linhasDoMes.length;
-    const confirmadasMes = linhasDoMes.filter((l) => l.pago).length;
-
     return {
       mes_referencia: mes,
       receita: receitaLiquida,
       despesa: despesaTotal,
       saldo,
-      carga_tributaria_percentual:
-        receitaBruta > 0 ? (receitaBruta - receitaLiquida) / receitaBruta : null,
       despesas_fixas,
       despesas_variaveis,
       despesas_por_categoria,
-      taxa_poupanca_percentual: receitaLiquida !== 0 ? saldo / receitaLiquida : null,
-      concentracao_renda_percentual: receitaBruta > 0 ? maiorFonte / receitaBruta : null,
-      percentual_confirmado: totalTransacoesMes > 0 ? confirmadasMes / totalTransacoesMes : null,
     };
   });
 
@@ -344,12 +318,6 @@ export interface ReservaResultado {
   real_acumulada: number;
 }
 
-export interface FluxoCaixaDia {
-  data: string;
-  saldo_projetado: number;
-  negativo: boolean;
-}
-
 const HORIZONTES_RESERVA = [3, 6, 12];
 
 /**
@@ -474,45 +442,4 @@ export async function calcularReservaProjetada(
   const realAcumulada = await calcularReservaReal(supabase);
 
   return { meta_percentual: metaPercentual, projetada, real_acumulada: realAcumulada };
-}
-
-/**
- * Saldo projetado dia a dia para os próximos `dias` a partir de hoje (RF09),
- * destacando dias em que o acumulado fica negativo (RF11). O acumulado
- * parte de zero — é o fluxo líquido projetado, não um saldo bancário real
- * (o produto não guarda saldo inicial informado manualmente).
- */
-export async function calcularFluxoCaixaDiario(dias: number): Promise<FluxoCaixaDia[]> {
-  const supabase = await createClient();
-  const hoje = hojeSaoPaulo();
-  const fim = adicionarDias(hoje, dias - 1);
-
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("data, valor, valor_liquido, tipo")
-    .gte("data", hoje)
-    .lte("data", fim);
-
-  if (error) throw error;
-
-  const linhas = (data ?? []) as {
-    data: string;
-    valor: number;
-    valor_liquido: number | null;
-    tipo: "receita" | "despesa";
-  }[];
-
-  const netPorDia = new Map<string, number>();
-  for (const linha of linhas) {
-    const valor = linha.tipo === "receita" ? (linha.valor_liquido ?? linha.valor) : -linha.valor;
-    netPorDia.set(linha.data, (netPorDia.get(linha.data) ?? 0) + valor);
-  }
-
-  const diasHorizonte = Array.from({ length: dias }, (_, i) => adicionarDias(hoje, i));
-
-  let acumulado = 0;
-  return diasHorizonte.map((dia) => {
-    acumulado += netPorDia.get(dia) ?? 0;
-    return { data: dia, saldo_projetado: acumulado, negativo: acumulado < 0 };
-  });
 }

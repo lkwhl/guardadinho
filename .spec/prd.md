@@ -1060,6 +1060,43 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   estimativa original mesmo depois de uma edição em massa. _(origem: spec
   014-edicao-massa-valor-receita-projecoes)_
 
+### ADR-063 — Aba "Indicadores" removida sem substituto
+- **Contexto:** os 4 indicadores da aba (carga tributária efetiva, taxa de
+  poupança, concentração de renda, confirmado vs. projetado) foram desenhados sob
+  o pressuposto de uma única renda tributada (nota fiscal); com múltiplos tipos de
+  renda (spec 012), pelo menos a carga tributária efetiva perdeu o significado
+  (mistura tributação real com valores manuais de CLT/Outro).
+- **Decisão:** remover a aba "Indicadores" inteira e os 4 campos de cálculo
+  associados (`carga_tributaria_percentual`, `taxa_poupanca_percentual`,
+  `concentracao_renda_percentual`, `percentual_confirmado`) de `SaldoMensal`, sem
+  introduzir um indicador substituto.
+- **Motivo:** decisão explícita do usuário — evita manter uma aba com métricas que
+  não refletem a realidade de múltiplas rendas só para não deixá-la vazia.
+- **Consequências:** dashboard passa de 4 para 3 abas (Visão geral / Projeção /
+  Categorias & dívidas); um indicador pensado para múltiplas fontes de renda no
+  futuro exige uma spec nova, sem reaproveitar os campos removidos. _(origem: spec
+  015-revisao-dashboard-proximo-mes)_
+
+### ADR-064 — "Fluxo de caixa futuro" substituído por cards de "próximo mês", com busca independente do Horizonte
+- **Contexto:** o gráfico diário de 30/60/90 dias (`calcularFluxoCaixaDiario`,
+  ADR-044) raramente era consultado frente a uma pergunta mais direta — "quanto
+  vai sobrar mês que vem?". O seletor de "Horizonte" do dashboard pode ser
+  configurado para 1 mês, caso em que não haveria "próximo mês" nos dados já
+  buscados para o resto da página.
+- **Decisão:** remover `FluxoCaixaDiarioChart`/`calcularFluxoCaixaDiario`/campo
+  `fluxo_diario` por completo, substituindo por dois cards ("Saldo do próximo
+  mês", reaproveitando `SaldoDestaqueCard`, e "Receita/despesa do próximo mês")
+  que buscam sua própria janela de 2 meses (atual + seguinte), independente do
+  estado do seletor de Horizonte.
+- **Motivo:** decisão explícita do usuário — informação mais direta do que um
+  gráfico diário; evita acoplar o conceito de "próximo mês" (sempre relevante) ao
+  horizonte de visualização escolhido para outras abas.
+- **Consequências:** uma chamada de leitura a mais ao carregar o dashboard
+  (mesmo trade-off do ADR-047); `garantirHorizonteMinimo` em
+  `GET /api/dashboard/fluxo-caixa` reduzido de 90 para 62 dias — suficiente para
+  cobrir o mês atual e o seguinte, já que o fluxo diário que exigia 90 dias foi
+  removido. _(origem: spec 015-revisao-dashboard-proximo-mes)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —

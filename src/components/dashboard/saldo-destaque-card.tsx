@@ -1,42 +1,25 @@
 import type { SaldoMensal } from "@/lib/queries/projecao";
+import { formatarMesLabel } from "@/lib/utils";
 
 const formatterMoeda = new Intl.NumberFormat("pt-BR", {
   style: "currency",
   currency: "BRL",
 });
 
-const MESES_ABREVIADOS = [
-  "Jan",
-  "Fev",
-  "Mar",
-  "Abr",
-  "Mai",
-  "Jun",
-  "Jul",
-  "Ago",
-  "Set",
-  "Out",
-  "Nov",
-  "Dez",
-];
-
-function formatarMesLabel(mesReferencia: string) {
-  const [ano, mes] = mesReferencia.split("-");
-  return `${MESES_ABREVIADOS[Number(mes) - 1]} de ${ano}`;
-}
-
 interface SaldoDestaqueCardProps {
   saldoMesInicial: SaldoMensal | null;
+  mensagemVazia?: string;
 }
 
 /** "Quanto vai sobrar" em destaque (RF01, spec 006; RF07, spec 011 — hero row). */
-export function SaldoDestaqueCard({ saldoMesInicial }: SaldoDestaqueCardProps) {
+export function SaldoDestaqueCard({
+  saldoMesInicial,
+  mensagemVazia = "Sem dado suficiente para projetar o saldo deste mês ainda.",
+}: SaldoDestaqueCardProps) {
   if (!saldoMesInicial) {
     return (
       <div className="rounded-2xl border border-border bg-card-bg p-6">
-        <p className="text-sm text-ink-muted-text">
-          Sem dado suficiente para projetar o saldo deste mês ainda.
-        </p>
+        <p className="text-sm text-ink-muted-text">{mensagemVazia}</p>
       </div>
     );
   }

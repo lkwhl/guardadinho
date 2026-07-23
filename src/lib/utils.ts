@@ -67,3 +67,24 @@ export function adicionarDias(dataIso: string, dias: number): string {
   const [ano, mes, dia] = dataIso.split("-").map(Number);
   return format(addDays(new Date(ano, mes - 1, dia), dias), "yyyy-MM-dd");
 }
+
+const MESES_ABREVIADOS = [
+  "Jan",
+  "Fev",
+  "Mar",
+  "Abr",
+  "Mai",
+  "Jun",
+  "Jul",
+  "Ago",
+  "Set",
+  "Out",
+  "Nov",
+  "Dez",
+];
+
+/** Formata um `mes_referencia` ("YYYY-MM") como "Mês de AAAA" (ex.: "Ago de 2026"). */
+export function formatarMesLabel(mesReferencia: string): string {
+  const [ano, mes] = mesReferencia.split("-");
+  return `${MESES_ABREVIADOS[Number(mes) - 1]} de ${ano}`;
+}
