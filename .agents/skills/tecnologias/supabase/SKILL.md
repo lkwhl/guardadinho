@@ -13,8 +13,9 @@ description: >-
 ## Visão geral
 
 Supabase fornece Postgres + Auth + RLS. O projeto usa Auth via email/senha
-(sem cadastro público) e todo acesso a dado passa pelo servidor (Route
-Handlers), nunca por um client Supabase direto no browser.
+com cadastro público aberto (ver `.spec/prd.md` → ADR-003) e todo acesso a
+dado passa pelo servidor (Route Handlers), nunca por um client Supabase
+direto no browser.
 
 ## Regras (faça)
 

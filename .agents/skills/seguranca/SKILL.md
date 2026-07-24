@@ -11,14 +11,18 @@ description: >-
 
 ## Visão geral
 
-Guardadinho é um app de uso pessoal (um único usuário na V1), mas trata
-dados financeiros — autenticação real e RLS são obrigatórios desde o
-início, mesmo sem exigência formal de LGPD (ver `.spec/prd.md` → ADR-003).
+Guardadinho é um app de gestão financeira pessoal com cadastro público
+aberto (V1: usuário original + Pâmela, cada um com conta e dados isolados
+por RLS) — autenticação real e RLS são obrigatórios desde o início, mesmo
+sem exigência formal de LGPD ainda decidida (ver `.spec/prd.md` → ADR-003 e
+Restrições → Compliance, `[NECESSITA CLARIFICAÇÃO]`).
 
 ## Regras (faça)
 
-- Autentique via Supabase Auth, método **email/senha**, sem tela de
-  cadastro público — o usuário é criado manualmente no painel do Supabase.
+- Autentique via Supabase Auth, método **email/senha**, com **cadastro
+  público** totalmente aberto (qualquer pessoa com a URL pode criar conta —
+  sem convite/allowlist/aprovação manual) e verificação de email
+  obrigatória antes da conta ficar ativa.
 - Toda tabela de domínio DEVE ter uma policy de RLS restringindo por
   `user_id = auth.uid()`, tanto para `select` quanto para `insert`/`update`/
   `delete`.
@@ -65,9 +69,11 @@ início, mesmo sem exigência formal de LGPD (ver `.spec/prd.md` → ADR-003).
 - Não confie em validação apenas no client — o Route Handler deve validar
   de novo com o mesmo schema zod, já que qualquer client pode ser
   contornado.
-- Não implemente rate limiting, CAPTCHA ou proteção anti-abuso nesta fase —
-  decisão explícita do usuário, dado que há um único usuário autenticado
-  (ver `.spec/prd.md` → Restrições). Não adicione por conta própria.
+- Não implemente rate limiting, CAPTCHA ou proteção anti-abuso nesta fase,
+  mesmo com o cadastro público aberto — o throttling nativo do Supabase nos
+  endpoints de Auth é considerado suficiente para o volume esperado
+  (decisão explícita do usuário, ver `.spec/prd.md` → Restrições e
+  ADR-003). Não adicione por conta própria.
 - Não exponha `error.message` do Supabase/Postgres direto na resposta da
   API ou na UI.
 

@@ -19,6 +19,18 @@ export async function POST(request: Request) {
     const { error } = await supabase.auth.signInWithPassword(parsed.data);
 
     if (error) {
+      // RF07 (spec 020) — conta existe mas o email ainda não foi
+      // confirmado: mensagem diferente de credencial inválida.
+      if (error.code === "email_not_confirmed") {
+        return Response.json(
+          {
+            error:
+              "Confirme seu email antes de entrar. Verifique sua caixa de entrada.",
+          },
+          { status: 401 }
+        );
+      }
+
       return Response.json(
         { error: "Email ou senha inválidos" },
         { status: 401 }

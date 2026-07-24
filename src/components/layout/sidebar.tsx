@@ -12,6 +12,7 @@ import {
   Repeat,
   ShoppingCart,
   Tags,
+  User,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -87,6 +88,20 @@ export function Sidebar() {
           </Link>
         ))}
       </nav>
+
+      <Link
+        href="/account"
+        aria-current={isActive(pathname, "/account") ? "page" : undefined}
+        className={cn(
+          "flex shrink-0 items-center gap-3 whitespace-nowrap rounded-[9px] px-3 py-2.5 text-sm transition-colors min-[980px]:mx-3 min-[980px]:mt-4 min-[980px]:w-auto",
+          isActive(pathname, "/account")
+            ? "bg-white/10 text-primary-foreground"
+            : "text-nav-inactive hover:bg-white/5 hover:text-primary-foreground"
+        )}
+      >
+        <User className="size-[18px] shrink-0" strokeWidth={1.8} />
+        Conta
+      </Link>
 
       <button
         type="button"

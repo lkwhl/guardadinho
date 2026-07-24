@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +14,13 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { useLogin } from "@/hooks/use-login";
 import { LoginInputSchema, type LoginInput } from "@/lib/schemas/auth.schema";
 
-export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
+export function LoginForm({
+  sessaoExpirada,
+  linkInvalido,
+}: {
+  sessaoExpirada: boolean;
+  linkInvalido: boolean;
+}) {
   const router = useRouter();
   const login = useLogin();
 
@@ -30,6 +37,12 @@ export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
       toast.warning("Sua sessão expirou. Faça login novamente.");
     }
   }, [sessaoExpirada]);
+
+  useEffect(() => {
+    if (linkInvalido) {
+      toast.error("Esse link não é mais válido. Tente novamente.");
+    }
+  }, [linkInvalido]);
 
   function onSubmit(data: LoginInput) {
     login.mutate(data, {
@@ -75,7 +88,15 @@ export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="password">Senha</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="password">Senha</Label>
+            <Link
+              href="/forgot-password"
+              className="text-sm font-medium text-accent-link hover:underline"
+            >
+              Esqueci minha senha
+            </Link>
+          </div>
           <PasswordInput
             id="password"
             autoComplete="current-password"
@@ -93,6 +114,13 @@ export function LoginForm({ sessaoExpirada }: { sessaoExpirada: boolean }) {
       <Button type="submit" size="lg" className="w-full" disabled={login.isPending}>
         {login.isPending ? "Entrando..." : "Entrar"}
       </Button>
+
+      <p className="text-center text-sm text-ink-secondary">
+        Ainda não tem conta?{" "}
+        <Link href="/signup" className="font-medium text-accent-link hover:underline">
+          Criar conta
+        </Link>
+      </p>
     </form>
   );
 }

@@ -33,6 +33,20 @@ async function requestJson<TResponse>(
   return data as TResponse;
 }
 
+const MAX_NETWORK_RETRIES = 5;
+
+/**
+ * Política de retry compartilhada pelas mutations de autenticação
+ * (RF07 da spec 001 / RF18 da spec 020) — só tenta de novo em falha de
+ * rede/conexão (sem status ou 5xx). Erros de validação ou credencial
+ * (4xx) não repetem.
+ */
+export function retryOnNetworkFailure(failureCount: number, error: Error) {
+  const status = error instanceof HttpError ? error.status : undefined;
+  if (status !== undefined && status < 500) return false;
+  return failureCount < MAX_NETWORK_RETRIES;
+}
+
 export function getJson<TResponse>(url: string): Promise<TResponse> {
   return requestJson<TResponse>(url);
 }

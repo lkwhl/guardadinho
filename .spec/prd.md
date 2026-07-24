@@ -26,7 +26,10 @@ estão variando mês a mês, em vez de só um livro-caixa do passado.
   [ADR-001](#adr-001--projeção-via-query-on-demand)).
 - Dashboard com saldo projetado por mês e variação de gastos por categoria
   (comparado à média móvel dos 3–6 meses anteriores).
-- Autenticação via Supabase Auth (email/senha), RLS por `user_id`.
+- Autenticação via Supabase Auth (email/senha), RLS por `user_id`, com
+  cadastro público de novos usuários (verificação de email obrigatória antes
+  da conta ficar ativa — ver
+  [ADR-003](#adr-003--autenticação-via-supabase-auth-com-cadastro-público)).
 - Auditoria básica de alterações nas entidades principais.
 
 **Fora do escopo (nesta fase)**
@@ -36,23 +39,23 @@ estão variando mês a mês, em vez de só um livro-caixa do passado.
 - Notificações push.
 - Cálculo automático de teto/piso de INSS (percentual é sempre informado
   manualmente pelo usuário — decisão explícita).
-- Cadastro público de novos usuários (conta criada manualmente no painel do
-  Supabase).
+- Cadastro restrito por convite/allowlist — o cadastro é totalmente aberto
+  (qualquer pessoa com a URL pode criar conta); não há lista de emails
+  pré-aprovados nem aprovação manual.
 - Testes automatizados, CI/CD, Docker, staging (ver Restrições).
 
 **Roadmap (pós-V1, ainda não priorizado)**
-- Compartilhamento com uma segunda persona (Pâmela) — modelo de dados
-  (conta própria vs. dados compartilhados) ainda não definido.
 - Análise de gastos futuros assistida por IA.
-- `[NECESSITA CLARIFICAÇÃO: próximo módulo prioritário além destes dois ainda
-  não foi decidido pelo usuário]`
+- `[NECESSITA CLARIFICAÇÃO: próximo módulo prioritário além deste ainda não
+  foi decidido pelo usuário]`
 
 ## Personas / Atores
 
 | Persona | Papel | Necessidade principal |
 |---------|-------|------------------------|
-| Usuário (dono do produto) | Único usuário autenticado na V1 — Dev Pleno, PJ Microempresa/Simples Nacional | Planejar meses futuros: saber quanto vai sobrar e como os gastos variam |
-| Pâmela (futura, fora da V1) | Persona secundária ainda não modelada | `[NECESSITA CLARIFICAÇÃO: conta própria ou dados compartilhados com o usuário principal]` |
+| Usuário (dono do produto) | Usuário original — Dev Pleno, PJ Microempresa/Simples Nacional | Planejar meses futuros: saber quanto vai sobrar e como os gastos variam |
+| Pâmela | Segunda usuária, entra via cadastro público na V1 — conta própria, dados isolados do usuário principal por RLS (`user_id`), não compartilhados | Mesma necessidade do usuário original, com seus próprios dados financeiros |
+| Qualquer visitante da URL | Potencial novo usuário — o cadastro é público, não restrito a Pâmela | Criar conta própria via email/senha para começar a usar o produto |
 
 ## Histórias de usuário (alto nível)
 
@@ -148,12 +151,17 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
 ## Restrições
 
 - **Performance:** sem alvo numérico formal — uso pessoal, volume baixo.
-- **Segurança:** autenticação Supabase Auth (email/senha, sem cadastro
-  público); RLS por `user_id`; toda validação de entrada via zod (forms e
-  Route Handlers); sem rate limiting formal (usuário único); sem CORS/CSP
-  customizado.
-- **Compliance:** sem exigência formal de LGPD — uso pessoal, sem outros
-  usuários na V1. Reavaliar quando/se Pâmela entrar.
+- **Segurança:** autenticação Supabase Auth (email/senha, com cadastro
+  público, verificação de email obrigatória antes da conta ficar ativa);
+  RLS por `user_id`; toda validação de entrada via zod (forms e Route
+  Handlers); sem rate limiting formal — o throttling nativo do Supabase nos
+  endpoints de Auth é considerado suficiente para o volume esperado, mesmo
+  com cadastro aberto; sem CORS/CSP customizado.
+- **Compliance:** `[NECESSITA CLARIFICAÇÃO: com o cadastro público trazendo
+  a Pâmela como segunda usuária real na V1 (não mais hipótese futura), a
+  exigência de LGPD precisa ser formalmente reavaliada — decisão pendente do
+  usuário sobre se algum tratamento adicional (ex.: política de privacidade,
+  direito de exclusão de conta) é necessário nesta fase]`.
 - **Custo:** manter Supabase e Vercel em plano free tier — monitorar limites
   de linhas/storage/requests.
 - **Qualidade:** sem testes unitários na V1 (decisão explícita); sem
@@ -237,15 +245,32 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
 - **Consequências:** mais categorias para gerenciar, mas granularidade
   necessária para o dashboard de variação.
 
-### ADR-003 — Autenticação via Supabase Auth, sem gate adicional
+### ADR-003 — Autenticação via Supabase Auth, com cadastro público
 - **Contexto:** cogitou-se um gate simples (código em env var) em vez de
-  login real, dado que há um único usuário.
-- **Decisão:** manter Supabase Auth (email/senha), sem cadastro público,
-  com RLS por `user_id` funcionando como desenhado originalmente.
-- **Motivo:** mantém RLS funcional desde já e extensível para Pâmela no
-  futuro, sem retrabalho de migrar de um gate simples para Auth depois.
-- **Consequências:** exige criar o usuário manualmente no painel do
-  Supabase (sem tela de cadastro).
+  login real, dado que havia um único usuário. Posteriormente, decidiu-se
+  manter Supabase Auth mas sem tela de cadastro — conta criada manualmente
+  no painel do Supabase, já que havia um único usuário conhecido. Essa
+  decisão foi revertida: a Pâmela passa a ser uma segunda usuária real da
+  V1, e o cadastro manual no painel deixou de ser prático como mecanismo de
+  onboarding.
+- **Decisão:** manter Supabase Auth (email/senha) com **cadastro público**
+  totalmente aberto (qualquer pessoa com a URL pode criar conta — sem
+  convite/allowlist/aprovação manual), exigindo verificação de email antes
+  da conta ficar ativa. RLS por `user_id` continua isolando os dados de cada
+  conta, funcionando como desenhado originalmente.
+- **Motivo:** evita depender do usuário dono do produto para criar contas
+  manualmente no painel do Supabase toda vez que uma nova pessoa
+  (começando pela Pâmela) precisar de acesso; RLS por `user_id` já isola os
+  dados de cada conta desde a V1, então abrir o cadastro não exige mudança
+  de modelo de dados.
+- **Consequências:** aumenta a superfície de risco em relação ao cadastro
+  restrito (qualquer pessoa pode criar uma conta, mesmo sem ter relação com
+  o produto) — aceito porque o Supabase já faz throttling nativo nos
+  endpoints de Auth e o volume esperado é baixo; a exigência de LGPD precisa
+  ser reavaliada agora que há um segundo usuário real (ver Restrições →
+  Compliance, `[NECESSITA CLARIFICAÇÃO]`); a tela de login (spec 001) que
+  antes excluía "cadastro público de novos usuários" do escopo precisa de
+  uma nova spec de feature para a tela de cadastro em si.
 
 ### ADR-004 — Organização de código por tipo técnico
 - **Contexto:** era preciso decidir entre organizar `src/lib/` por
@@ -1212,11 +1237,68 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   "próximo mês" continua com busca independente (ADR-064, não afetado).
   _(origem: spec 019-remover-ia-fixar-horizonte-dashboard)_
 
+### ADR-072 — Cadastro e redefinição de senha usam mensagem sempre genérica quando o email já existe/não existe
+- **Contexto:** tanto o cadastro quanto o "esqueci minha senha" recebem um
+  email como entrada; uma resposta diferente para "email já cadastrado" vs.
+  "email disponível" (ou "existe" vs. "não existe") permitiria a qualquer
+  visitante descobrir quais emails têm conta no Guardadinho.
+- **Decisão:** `/api/auth/signup` e `/api/auth/forgot-password` sempre
+  retornam sucesso ao client, independentemente do resultado real da
+  chamada ao Supabase relacionada à existência do email.
+- **Motivo:** evita enumeração de usuários sem exigir infra extra (CAPTCHA,
+  rate limiting) — escolha de design da resposta, não de proteção ativa.
+- **Consequências:** quem erra o próprio email ao se cadastrar ou pedir
+  redefinição não recebe aviso direto disso — só percebe que o email nunca
+  chega. _(origem: spec 020-cadastro-recuperacao-senha)_
+
+### ADR-073 — Confirmação de cadastro e redefinição de senha autenticam automaticamente, sem exigir novo login
+- **Contexto:** ao clicar tanto no link de confirmação de cadastro quanto
+  no link de redefinição de senha, o Supabase já estabelece uma sessão via
+  `exchangeCodeForSession` antes de qualquer ação seguinte — descartá-la
+  exigiria um `signOut` deliberado sem benefício de segurança adicional.
+- **Decisão:** em ambos os fluxos, o usuário permanece autenticado após a
+  troca do código por sessão; cadastro confirmado vai direto para `/`,
+  redefinição de senha vai para `/reset-password` (definir a nova senha) e
+  só então para `/`.
+- **Motivo:** é o comportamento nativo do `@supabase/ssr` com PKCE; quem
+  clicou no link já provou controle sobre o email.
+- **Consequências:** um dispositivo compartilhado com a aba aberta após
+  confirmar/redefinir fica com sessão ativa — mesmo risco de qualquer login
+  bem-sucedido hoje. _(origem: spec 020-cadastro-recuperacao-senha)_
+
+### ADR-074 — Troca de senha autenticado não exige a senha atual
+- **Contexto:** um padrão comum em telas de "trocar senha" é pedir a senha
+  atual como confirmação extra, mesmo com sessão já autenticada.
+- **Decisão:** `/account` pede apenas a nova senha e a confirmação — não
+  pede a senha atual.
+- **Motivo:** a sessão autenticada via cookie já é a garantia de identidade
+  usada em toda mutation do app; exigir a senha atual adicionaria fricção
+  sem requisito de segurança que a justifique nesta fase.
+- **Consequências:** numa sessão aberta em dispositivo compartilhado, dá
+  pra trocar a senha sem confirmar a atual — mesmo nível de risco de
+  qualquer outra mutation nessa condição. _(origem: spec
+  020-cadastro-recuperacao-senha)_
+
+### ADR-075 — Nomenclatura das rotas de autenticação em inglês, consistente com `/login`
+- **Contexto:** a convenção geral do projeto usa português para rotas de
+  domínio ligadas a tabelas, mas a única rota de autenticação existente até
+  então (`/login`) já estava em inglês.
+- **Decisão:** as novas rotas de autenticação seguem o padrão em inglês:
+  `/signup`, `/forgot-password`, `/reset-password`, `/account`,
+  `/auth/callback`.
+- **Motivo:** consistência com `/login` — misturar inglês e português nas
+  telas de autenticação seria mais inconsistente do que divergir
+  pontualmente da convenção de rotas de domínio (tabelas de dado
+  financeiro, não autenticação).
+- **Consequências:** rotas de autenticação ficam com convenção de idioma
+  própria, diferente do restante do app. _(origem: spec
+  020-cadastro-recuperacao-senha)_
+
 ## Questões em aberto e riscos
 
-- **Questão:** modelo de dados para a persona secundária (Pâmela) —
-  `[NECESSITA CLARIFICAÇÃO: conta própria com RLS isolado ou acesso
-  compartilhado aos mesmos dados?]`
+- **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela
+  como segunda usuária real — ver Restrições → Compliance,
+  `[NECESSITA CLARIFICAÇÃO]`.
 - **Questão:** próximo módulo prioritário do roadmap pós-V1 —
   `[NECESSITA CLARIFICAÇÃO: ainda não decidido pelo usuário]`
 - **Questão:** integração de IA para análise de gastos futuros — sem
@@ -1229,3 +1311,9 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
 - **Risco:** sem testes automatizados, a lógica tributária (RF04/RF05) e de
   materialização (RF02/RF03) — a parte mais arriscada de errar em
   silêncio — depende de revisão manual cuidadosa a cada mudança.
+
+- **Reconciliação:** PRD atualizado por `/sdd-enhance` em 2026-07-24 —
+  ADR-003 revertida para permitir cadastro público (email/senha, verificação
+  de email obrigatória, sem convite/allowlist), com a Pâmela entrando como
+  segunda usuária real na V1 (conta própria, dados isolados por RLS). Ver
+  matriz de auditoria na sessão que gerou esta reconciliação.
