@@ -3,7 +3,6 @@
 import { useState } from "react";
 
 import { AcumuladoAnoCard } from "@/components/dashboard/acumulado-ano-card";
-import { AnaliseIACard } from "@/components/dashboard/analise-ia-card";
 import { ComposicaoDespesasChart } from "@/components/dashboard/composicao-despesas-chart";
 import { ComprometidoLivreCard } from "@/components/dashboard/comprometido-livre-card";
 import { DespesasPorCategoriaComposicao } from "@/components/dashboard/despesas-por-categoria-composicao";
@@ -29,6 +28,8 @@ const TABS = [
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
+
+const HORIZONTE_MESES = 12;
 
 function saudacaoPeriodo() {
   const hora = new Date().getHours();
@@ -65,51 +66,26 @@ function SectionCard({
 }
 
 export default function DashboardPage() {
-  const [meses, setMeses] = useState(6);
   const [tab, setTab] = useState<TabKey>("geral");
   const mesInicial = mesAtualSaoPaulo();
-  const { data, isLoading, isError } = useResumoMensal(mesInicial, meses);
+  const { data, isLoading, isError } = useResumoMensal(mesInicial, HORIZONTE_MESES);
   const { data: dividas } = useDividas();
   const { data: fluxoCaixa, isLoading: isLoadingFluxo, isError: isErrorFluxo } =
     useFluxoCaixa();
 
-  // Sempre o mês atual + o seguinte, independente do Horizonte selecionado
-  // acima (RF03/ADR-B, spec 015).
+  // Sempre o mês atual + o seguinte, independente da janela fixa de 12 meses
+  // do restante do Dashboard (RF05, spec 019; ADR-064 do PRD).
   const { data: dataProximoMes } = useResumoMensal(mesInicial, 2);
   const saldoProximoMes = dataProximoMes?.saldo_por_mes[1];
   const proximoMesVazio = mesSemProjecao(saldoProximoMes);
 
   return (
     <div className="flex flex-1 flex-col gap-7">
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <p className="mb-1 text-[13px] text-ink-muted-text">{saudacaoPeriodo()}</p>
-          <h1 className="font-serif text-[26px] font-semibold text-ink">
-            Aqui está como você está indo
-          </h1>
-        </div>
-        <div className="flex items-center gap-2 rounded-[10px] border border-border bg-card-bg px-2.5 py-1.5">
-          <span className="text-[13px] text-ink-muted-text">Horizonte</span>
-          <button
-            type="button"
-            onClick={() => setMeses((m) => Math.max(1, m - 1))}
-            aria-label="Diminuir horizonte"
-            className="flex size-6 items-center justify-center rounded-[6px] border border-border bg-bg text-sm text-ink hover:bg-muted"
-          >
-            −
-          </button>
-          <span className="min-w-[52px] text-center text-sm font-semibold text-ink">
-            {meses} meses
-          </span>
-          <button
-            type="button"
-            onClick={() => setMeses((m) => Math.min(12, m + 1))}
-            aria-label="Aumentar horizonte"
-            className="flex size-6 items-center justify-center rounded-[6px] border border-border bg-bg text-sm text-ink hover:bg-muted"
-          >
-            +
-          </button>
-        </div>
+      <div>
+        <p className="mb-1 text-[13px] text-ink-muted-text">{saudacaoPeriodo()}</p>
+        <h1 className="font-serif text-[26px] font-semibold text-ink">
+          Aqui está como você está indo
+        </h1>
       </div>
 
       {(isLoadingFluxo || isLoading) && (
@@ -128,8 +104,6 @@ export default function DashboardPage() {
           <ReservaDestaqueCard reserva={fluxoCaixa.reserva} />
         </div>
       )}
-
-      <AnaliseIACard mesInicial={mesInicial} meses={meses} />
 
       <div className="flex gap-6 border-b border-border">
         {TABS.map((t) => (

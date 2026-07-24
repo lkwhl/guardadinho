@@ -1176,6 +1176,42 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   exibir mensagens de estado vazio convidando explicitamente essa ação.
   _(origem: spec 018-remover-materializacao-automatica-dashboard)_
 
+### ADR-070 — Remoção completa da análise por IA, sem feature flag; reversão dos ADR-023 a ADR-026
+- **Contexto:** o ADR-023 a ADR-026 (spec 006) introduziram a análise de gastos
+  gerada por IA como a primeira integração paga do projeto (chamada única ao
+  Claude por clique, sem tools, sem persistência), sem limite de uso ou
+  estimativa de custo definidos. O usuário decidiu não usar essa capacidade por
+  enquanto, sem previsão de retomada.
+- **Decisão:** remover por completo o endpoint `POST /api/dashboard/analise`, a
+  lógica de chamada à Anthropic API, o componente de UI associado, a
+  dependência `@anthropic-ai/sdk` e a variável `ANTHROPIC_API_KEY` — não
+  esconder atrás de uma feature flag nem manter a rota respondendo erro fixo.
+  `ADR-023` a `ADR-026` passam a ser lidos como decisões históricas/revertidas
+  por esta.
+- **Motivo:** convenção do projeto de não usar feature flags nem shims de
+  compatibilidade para código não utilizado; reintroduzir a análise por IA no
+  futuro, se necessário, é uma nova spec com o contexto de então (modelo,
+  custo, UX), não uma reativação de flag.
+- **Consequências:** o projeto deixa de ter qualquer integração paga ativa;
+  nenhuma tabela precisou de limpeza, pois a análise nunca foi persistida
+  (ADR-025). _(origem: spec 019-remover-ia-fixar-horizonte-dashboard)_
+
+### ADR-071 — Horizonte do Dashboard fixado em 12 meses, sem estado configurável
+- **Contexto:** o Dashboard mantinha um seletor "Horizonte" (botões +/-,
+  1–12 meses, padrão 6) que controlava quantos meses eram buscados e
+  exibidos; o usuário quis eliminar essa decisão do dia a dia.
+- **Decisão:** fixar a busca do Dashboard sempre em 12 meses (o teto que o
+  próprio seletor já impunha), como constante no componente, sem UI de
+  ajuste. O campo "Quantos meses (1–12)" do diálogo "Gerar projeção" em
+  Transações (materialização, RF02 do PRD) não foi alterado — é uma feature
+  distinta, fora do escopo desta decisão.
+- **Motivo:** decisão explícita do usuário — reduz uma decisão do dia a dia
+  sem reduzir a informação disponível (12 já era o máximo permitido).
+- **Consequências:** se o usuário quiser ajustar o horizonte de visualização
+  no futuro, isso exige uma nova spec revisitando esta decisão; o card
+  "próximo mês" continua com busca independente (ADR-064, não afetado).
+  _(origem: spec 019-remover-ia-fixar-horizonte-dashboard)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** modelo de dados para a persona secundária (Pâmela) —
