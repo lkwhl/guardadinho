@@ -21,6 +21,10 @@ export interface SaldoMensal {
   saldo: number;
   despesas_fixas: number;
   despesas_variaveis: number;
+  despesas_dividas_pagas: number;
+  despesas_dividas_projetadas: number;
+  despesas_recorrentes_pagas: number;
+  despesas_recorrentes_projetadas: number;
   despesas_por_categoria: DespesaCategoria[];
 }
 
@@ -51,6 +55,7 @@ export interface ResumoMensal {
   variacao_por_categoria: VariacaoCategoria[];
   divergencias: DivergenciaOrigem[];
   acumulado_ano: AcumuladoAno;
+  total_dividas_horizonte: number;
 }
 
 interface LinhaTransacao {
@@ -58,6 +63,7 @@ interface LinhaTransacao {
   categoria_id: string;
   recurring_rule_id: string | null;
   income_source_id: string | null;
+  divida_id: string | null;
   valor: number;
   valor_liquido: number | null;
   tipo: "receita" | "despesa";
@@ -86,7 +92,7 @@ export async function buscarResumoMensal(
   const { data: linhasHorizonte, error: erroHorizonte } = await supabase
     .from("transactions")
     .select(
-      "mes_referencia, categoria_id, recurring_rule_id, income_source_id, valor, valor_liquido, tipo, pago"
+      "mes_referencia, categoria_id, recurring_rule_id, income_source_id, divida_id, valor, valor_liquido, tipo, pago"
     )
     .in("mes_referencia", mesesHorizonte);
 
@@ -95,7 +101,7 @@ export async function buscarResumoMensal(
   const { data: linhasHistorico, error: erroHistorico } = await supabase
     .from("transactions")
     .select(
-      "mes_referencia, categoria_id, recurring_rule_id, income_source_id, valor, valor_liquido, tipo, pago"
+      "mes_referencia, categoria_id, recurring_rule_id, income_source_id, divida_id, valor, valor_liquido, tipo, pago"
     )
     .in("mes_referencia", mesesHistorico)
     .eq("pago", true)
@@ -128,6 +134,22 @@ export async function buscarResumoMensal(
       .reduce((soma, l) => soma + l.valor, 0);
     const despesas_variaveis = despesaTotal - despesas_fixas;
 
+    const despesasDivida = linhasDespesa.filter((l) => l.divida_id !== null);
+    const despesas_dividas_pagas = despesasDivida
+      .filter((l) => l.pago)
+      .reduce((soma, l) => soma + l.valor, 0);
+    const despesas_dividas_projetadas = despesasDivida
+      .filter((l) => !l.pago)
+      .reduce((soma, l) => soma + l.valor, 0);
+
+    const despesasRecorrentes = linhasDespesa.filter((l) => l.recurring_rule_id !== null);
+    const despesas_recorrentes_pagas = despesasRecorrentes
+      .filter((l) => l.pago)
+      .reduce((soma, l) => soma + l.valor, 0);
+    const despesas_recorrentes_projetadas = despesasRecorrentes
+      .filter((l) => !l.pago)
+      .reduce((soma, l) => soma + l.valor, 0);
+
     const despesasPorCategoriaMap = new Map<string, number>();
     for (const linha of linhasDespesa) {
       despesasPorCategoriaMap.set(
@@ -151,6 +173,10 @@ export async function buscarResumoMensal(
       saldo,
       despesas_fixas,
       despesas_variaveis,
+      despesas_dividas_pagas,
+      despesas_dividas_projetadas,
+      despesas_recorrentes_pagas,
+      despesas_recorrentes_projetadas,
       despesas_por_categoria,
     };
   });
@@ -194,7 +220,18 @@ export async function buscarResumoMensal(
     buscarAcumuladoAno(supabase),
   ]);
 
-  return { saldo_por_mes, variacao_por_categoria, divergencias, acumulado_ano };
+  const total_dividas_horizonte = saldo_por_mes.reduce(
+    (soma, mes) => soma + mes.despesas_dividas_pagas + mes.despesas_dividas_projetadas,
+    0
+  );
+
+  return {
+    saldo_por_mes,
+    variacao_por_categoria,
+    divergencias,
+    acumulado_ano,
+    total_dividas_horizonte,
+  };
 }
 
 interface LinhaDivergencia {

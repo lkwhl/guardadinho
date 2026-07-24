@@ -1294,6 +1294,54 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   própria, diferente do restante do app. _(origem: spec
   020-cadastro-recuperacao-senha)_
 
+### ADR-076 — Dívidas vs. contas recorrentes por extensão de `buscarResumoMensal`, sem endpoint novo
+- **Contexto:** era preciso decidir se os novos valores de despesa por origem
+  (dívida vs. conta recorrente) por mês entram na mesma consulta já usada por
+  `buscarResumoMensal` ou num endpoint dedicado (padrão já usado no ADR-047
+  para métricas de reserva/fluxo de caixa).
+- **Decisão:** adicionar `divida_id` ao SELECT já existente de
+  `buscarResumoMensal` e derivar os quatro campos novos
+  (`despesas_dividas_pagas`, `despesas_dividas_projetadas`,
+  `despesas_recorrentes_pagas`, `despesas_recorrentes_projetadas`) por mês em
+  memória, sem nova consulta ao Supabase nem endpoint novo — os dados entram
+  na resposta já existente de `GET /api/projecao`.
+- **Motivo:** o horizonte (12 meses a partir do mês atual) e a fonte de dados
+  (`transactions`) já são exatamente os mesmos usados por `SaldoMensal`;
+  criar um endpoint novo duplicaria a mesma consulta cara já existente, ao
+  contrário do caso do ADR-047 (que usava uma janela/fonte diferente).
+- **Consequências:** `buscarResumoMensal` cresce mais uma responsabilidade —
+  mesmo trade-off já aceito no ADR-029. _(origem: spec
+  021-dashboard-dividas-vs-recorrentes)_
+
+### ADR-077 — Total de dívidas do ano como campo agregado na API, não calculado no componente
+- **Contexto:** era preciso decidir se a soma dos 12 meses de despesas de
+  dívida é feita no backend (novo campo em `ResumoMensal`) ou no componente
+  de UI (reduzindo sobre `saldo_por_mes` já recebido pelo client).
+- **Decisão:** novo campo `total_dividas_horizonte` em `ResumoMensal`,
+  calculado no mesmo lugar que já centraliza `acumulado_ano`
+  (`lib/queries/projecao.ts`).
+- **Motivo:** mantém a lógica de agregação centralizada na camada de
+  queries, mesmo padrão de `acumulado_ano`, evitando duplicar a soma em cada
+  componente que precisar do total.
+- **Consequências:** nenhuma relevante — cálculo trivial sobre dado já em
+  memória. _(origem: spec 021-dashboard-dividas-vs-recorrentes)_
+
+### ADR-078 — "Conta recorrente" inclui fixas e variáveis, critério mais amplo que "comprometido"
+- **Contexto:** o critério de "comprometido" já existente no dashboard
+  (ADR-002/ADR-043, spec 010) exclui despesas variáveis por serem
+  estimativa, não compromisso certo. Era preciso decidir se a comparação
+  dívida vs. conta recorrente usa o mesmo critério.
+- **Decisão:** para essa comparação (que mede gasto real por origem, não
+  compromisso garantido), "conta recorrente" = toda despesa com
+  `recurring_rule_id` preenchido, sem distinguir `tipo_valor`.
+- **Motivo:** decisão explícita do usuário — o objetivo é comparar dívida
+  vs. recorrente como categorias de origem do gasto, não medir compromisso
+  garantido do mês.
+- **Consequências:** este critério é intencionalmente mais amplo que o de
+  "comprometido" usado em outras partes do dashboard (spec 010) — os dois
+  números não são diretamente comparáveis entre si. _(origem: spec
+  021-dashboard-dividas-vs-recorrentes)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela

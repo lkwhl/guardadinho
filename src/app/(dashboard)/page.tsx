@@ -8,12 +8,15 @@ import { ComprometidoLivreCard } from "@/components/dashboard/comprometido-livre
 import { DespesasPorCategoriaComposicao } from "@/components/dashboard/despesas-por-categoria-composicao";
 import { DivergenciaProjecaoList } from "@/components/dashboard/divergencia-projecao-list";
 import { DividasQuitacaoList } from "@/components/dashboard/dividas-quitacao-list";
+import { DividasRecorrentesCard } from "@/components/dashboard/dividas-recorrentes-card";
+import { DividasRecorrentesChart } from "@/components/dashboard/dividas-recorrentes-chart";
 import { ReceitaDespesaChart } from "@/components/dashboard/receita-despesa-chart";
 import { ReceitaDespesaProximoMesCard } from "@/components/dashboard/receita-despesa-proximo-mes-card";
 import { ReservaDestaqueCard } from "@/components/dashboard/reserva-destaque-card";
 import { ReservaProjetadaChart } from "@/components/dashboard/reserva-projetada-chart";
 import { SaldoDestaqueCard } from "@/components/dashboard/saldo-destaque-card";
 import { SaldoProjetadoChart } from "@/components/dashboard/saldo-projetado-chart";
+import { TotalDividasAnoCard } from "@/components/dashboard/total-dividas-ano-card";
 import { VariacaoCategoriaList } from "@/components/dashboard/variacao-categoria-list";
 import { useDividas } from "@/hooks/use-dividas";
 import { useFluxoCaixa } from "@/hooks/use-fluxo-caixa";
@@ -137,6 +140,18 @@ export default function DashboardPage() {
             <ReceitaDespesaProximoMesCard
               saldoProximoMes={proximoMesVazio ? null : (saldoProximoMes ?? null)}
             />
+          </div>
+        </div>
+      )}
+
+      {data && fluxoCaixa && tab === "geral" && (
+        <div className="grid gap-5 min-[980px]:grid-cols-[1.4fr_1fr]">
+          <SectionCard title="Dívidas vs. contas recorrentes por mês">
+            <DividasRecorrentesChart dados={data.saldo_por_mes} />
+          </SectionCard>
+          <div className="flex flex-col gap-5">
+            <DividasRecorrentesCard mes={data.saldo_por_mes[0] ?? null} />
+            <TotalDividasAnoCard total={data.total_dividas_horizonte} />
           </div>
         </div>
       )}
