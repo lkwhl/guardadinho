@@ -1342,6 +1342,25 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   números não são diretamente comparáveis entre si. _(origem: spec
   021-dashboard-dividas-vs-recorrentes)_
 
+### ADR-079 — Card "Projetado" de dívidas/recorrentes passa a ser do mês seguinte, não do mês atual
+- **Contexto:** a spec 021 exibia o valor projetado do mês atual junto ao
+  pago do mês atual no mesmo card; o usuário pediu para separar em dois
+  cards e mudar o "projetado" para o mês que vem.
+- **Decisão:** o card de "Projetado" usa o mês seguinte ao atual
+  (`saldoProximoMes`/`dataProximoMes`, já buscado independentemente do
+  horizonte de 12 meses, ADR-064), num card separado do de "Pago" (mês
+  atual); o valor projetado do mês atual deixa de ser exibido em qualquer
+  lugar.
+- **Motivo:** decisão explícita do usuário — mais consistente com os demais
+  cards do dashboard que já mostram "próximo mês" como o horizonte
+  prospectivo mais próximo e relevante (`SaldoDestaqueCard`,
+  `ReceitaDespesaProximoMesCard`), em vez de projetado "residual" do mês
+  corrente.
+- **Consequências:** quem quiser ver o projetado do mês atual precisa olhar
+  o gráfico anual (`DividasRecorrentesChart`), que soma pago+projetado por
+  mês sem separar os dois. _(origem: spec
+  022-dashboard-dividas-pago-projetado-proximo-mes)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela
