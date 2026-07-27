@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { CategoriaSelect } from "@/components/categorias/categoria-select";
 import { Button } from "@/components/ui/button";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import {
@@ -16,9 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useCategorias } from "@/hooks/use-categorias";
 import { useAtualizarDivida, useCriarDivida } from "@/hooks/use-dividas";
 import type { DividaComStatus } from "@/lib/queries/dividas";
 import { DividaInputSchema, type DividaInput } from "@/lib/schemas/divida.schema";
@@ -40,7 +39,6 @@ const VALORES_PADRAO: DividaInput = {
 };
 
 export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialogProps) {
-  const { data: categorias } = useCategorias();
   const criar = useCriarDivida();
   const atualizar = useAtualizarDivida();
   const isEditing = !!divida;
@@ -108,18 +106,19 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
 
             <div className="space-y-2">
               <Label htmlFor="categoria_id">Categoria</Label>
-              <Select
-                id="categoria_id"
-                aria-invalid={!!errors.categoria_id}
-                {...register("categoria_id")}
-              >
-                <option value="">Selecione</option>
-                {categorias?.map((categoria) => (
-                  <option key={categoria.id} value={categoria.id}>
-                    {categoria.nome}
-                  </option>
-                ))}
-              </Select>
+              <Controller
+                control={control}
+                name="categoria_id"
+                render={({ field }) => (
+                  <CategoriaSelect
+                    id="categoria_id"
+                    tipo="despesa"
+                    aria-invalid={!!errors.categoria_id}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
               {errors.categoria_id && (
                 <p className="text-sm text-destructive">{errors.categoria_id.message}</p>
               )}

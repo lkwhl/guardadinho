@@ -1,13 +1,8 @@
-# Spec 025 — __TITLE__
+# Spec 025 — Simulador de cenários financeiros
 
 > Spec de feature (Spec-Driven Development). Descreve o **o quê** e o **porquê** antes
 > do código — nunca o **como** detalhado (stack, classes, algoritmos). Deriva do PRD
-> (`.spec/prd.md`) e o referencia. Ao preencher, substitua o título e remova todos os
-> placeholders `<...>` e `__...__` restantes.
->
-> **Não invente.** Onde faltar informação essencial, deixe um marcador explícito
-> `[NECESSITA CLARIFICAÇÃO: pergunta objetiva]` em vez de assumir um valor plausível.
-> Nenhum marcador deve sobreviver à conclusão da spec (ver checklist no fim).
+> (`.spec/prd.md`) e o referencia.
 
 | Campo | Valor |
 |-------|-------|
@@ -16,124 +11,501 @@
 | Status | Rascunho |
 | Criada em | 2026-07-27 |
 | Atualizada em | 2026-07-27 |
-| Responsável | <owner> |
+| Responsável | Lucas Kuhl |
 
 ## Objetivo
 
-<O que esta feature resolve e para quem. Uma a três frases. Relacione ao PRD. Foque no
-valor para o usuário — não na solução técnica.>
+O usuário PJ do Guardadinho já vê sua projeção financeira real até 12 meses (specs
+005-022), mas não tem como testar hipóteses de longo prazo — "e se eu pegasse mais uma
+dívida?", "e se eu quitasse essa outra?", "quando eu teria margem para um novo
+compromisso?" — sem alterar seus dados reais. Esta spec cria um **Simulador**: um espaço
+onde o usuário monta até 10 cenários hipotéticos, cada um partindo da sua situação real
+atual, para comparar o impacto de dívidas novas, quitações antecipadas e qualquer outra
+receita/despesa hipotética ao longo de até 10 anos, priorizando decisões financeiras
+antes de assumi-las de verdade.
 
 ## Contexto
 
-<Por que agora, qual problema/oportunidade, o que já existe no projeto que se conecta.>
+O produto já projeta a situação real por até 12 meses (`GET /api/projecao`, spec 005/007,
+horizonte fixo do Dashboard pelo ADR-071 do PRD) e já tem dois mecanismos de simulação
+pontual e efêmera, sem persistência: "Simulação de Compras" (spec 009, ADR-039/040/041 do
+PRD) e o "cenário" de renda hipotética embutido na materialização de projeção
+(ADR-017/055 do PRD). Nenhum dos dois permite salvar múltiplas hipóteses para comparar
+depois, nem projeta além do horizonte real de 12 meses. O Simulador é um módulo novo e
+independente desses dois — não os substitui nem os altera — voltado especificamente a
+comparar cenários de longo prazo (até 10 anos) sobre dívidas e qualquer outra alteração
+hipotética de receita/despesa, com persistência (reversão pontual de ADR-017/ADR-039,
+só para este módulo).
 
 ## Escopo
 
 **Dentro do escopo**
-- <incluído nesta feature>
+- Nova página de nível principal `/simulador`, com item próprio no menu de navegação.
+- CRUD de "cenário de simulação": nome, até 10 por usuário, editável (renomear,
+  adicionar/remover alterações) e excluível a qualquer momento.
+- Três tipos de alteração hipotética dentro de um cenário, cada uma com mês de início
+  escolhido pelo usuário:
+  1. **Nova dívida hipotética** — nome, valor da parcela, quantidade de parcelas.
+  2. **Quitação hipotética de uma dívida real ativa** — a dívida deixa de gerar despesa
+     no cenário a partir do mês escolhido.
+  3. **Item genérico** (qualquer receita ou despesa hipotética) — nome, valor líquido,
+     pontual ou recorrente (com mês de término opcional).
+- Motor de cálculo próprio do Simulador, 100% em memória: cada cenário parte da situação
+  real atual (dívidas, contas recorrentes e rendas ativas) e soma as alterações
+  hipotéticas, sem nunca gravar em `transactions`/`dividas` reais.
+- Horizonte de cálculo interno de até 120 meses (10 anos); horizonte de exibição
+  configurável de 1 a 10 anos por visualização.
+- Dashboard individual por cenário: saldo projetado mês a mês do cenário comparado à
+  projeção real (sem alterações), e despesas por dívida vs. por conta recorrente em cada
+  mês (mesma distinção da spec 021).
+- Visualização de comparação multi-cenário: até os 10 cenários salvos, lado a lado.
+- Bloqueio de criação ao atingir 10 cenários salvos, com mensagem explicando o limite.
 
 **Fora do escopo**
-- <explicitamente NÃO incluído — é aqui que mora o controle de escopo>
+- Qualquer alteração em "Simulação de Compras" (spec 009) ou no "cenário" efêmero de
+  renda da materialização de projeção (ADR-017/055 do PRD) — ambos continuam existindo
+  exatamente como estão.
+- Indicador automático de "a partir de que mês cabe uma nova dívida" — o simulador exibe
+  só os números brutos mês a mês; a leitura de quando há margem é do usuário.
+- Recálculo de parcelas uniformes na quitação hipotética (fórmula da quitação antecipada
+  real, ADR-081 do PRD) — no cenário, quitar só zera as parcelas futuras a partir do mês
+  escolhido.
+- Cálculo de imposto (Simples/INSS) para itens genéricos de receita — todo item genérico
+  é sempre informado em valor líquido direto, mesmo padrão de `income_sources` tipo
+  outro/clt (ADR-052 do PRD).
+- Extrapolação de contas/rendas reais do tipo variável por média móvel/tendência — elas
+  entram no cenário com a mesma média histórica atual (RF03 do PRD), congelada como valor
+  constante em todo o horizonte.
+- Histórico de versões de um cenário editado — editar sobrescreve; não há como voltar a
+  um estado anterior das alterações.
+- Qualquer efeito real: nenhuma alteração simulada cria, edita ou quita uma dívida real,
+  nem gera `transactions` reais.
+- Cálculo automático de juros em dívidas hipotéticas — mesma decisão de dívidas reais
+  (ADR-035 do PRD), sem juros em nenhum lugar do produto.
 
 ## Histórias de usuário
 
-> Formato: Como `<papel>`, quero `<capacidade>`, para `<benefício>`.
-
-- **HU01** — Como `<papel>`, quero `<capacidade>`, para `<benefício>`.
-- **HU02** — <...>
+- **HU01** — Como usuário, quero criar um cenário de simulação a partir da minha
+  situação financeira real, para testar hipóteses sem afetar meus dados reais.
+- **HU02** — Como usuário, quero adicionar ao cenário uma nova dívida hipotética, para
+  ver o quanto ela comprometeria minha renda futura.
+- **HU03** — Como usuário, quero simular a quitação de uma dívida real a partir de um
+  mês escolhido, para ver quanto sobra depois de me livrar dela.
+- **HU04** — Como usuário, quero adicionar qualquer outra receita ou despesa hipotética
+  ao cenário, para simular situações além de dívidas.
+- **HU05** — Como usuário, quero ver um dashboard com a projeção mês a mês de cada
+  cenário comparada à minha situação real, para entender o impacto das alterações.
+- **HU06** — Como usuário, quero comparar vários cenários salvos lado a lado, para
+  priorizar quais dívidas quitar e planejar quando poderei assumir novos compromissos.
+- **HU07** — Como usuário, quero editar um cenário salvo, para refinar minhas
+  simulações sem perder o que já montei.
+- **HU08** — Como usuário, quero um limite claro de cenários salvos, para não acumular
+  simulações esquecidas indefinidamente.
+- **HU09** — Como usuário, quero escolher o horizonte de exibição (1 a 10 anos), para
+  focar no prazo que me interessa em cada análise.
 
 ## Atores / Personas
 
 | Ator | Papel nesta feature |
 |------|---------------------|
-| <ex.: Usuário autenticado> | <o que faz> |
+| Usuário autenticado | Cria, edita, exclui e compara cenários de simulação; nenhum dado do simulador é compartilhado entre usuários (RLS por `user_id`, mesmo padrão do PRD) |
 
 ## Requisitos Funcionais (EARS)
 
-> Escreva cada requisito como **comportamento observável e testável**, usando um dos
-> cinco padrões EARS (ver `references/diretrizes-de-spec.md`). Cada RF deve rastrear-se
-> a uma história de usuário.
-
-- **RF01** (HU01) — O sistema DEVE <comportamento sempre verdadeiro>. _(ubíquo)_
-- **RF02** (HU01) — QUANDO <gatilho>, o sistema DEVE <resposta>. _(evento)_
-- **RF03** (HU02) — ENQUANTO <estado>, o sistema DEVE <comportamento>. _(estado)_
-- **RF04** (HU02) — SE <condição de erro>, ENTÃO o sistema DEVE <resposta>. _(indesejado)_
-- **RF05** — ONDE <recurso opcional habilitado>, o sistema DEVE <comportamento>. _(opcional)_
+- **RF01** (HU01) — QUANDO o usuário solicitar a criação de um cenário informando um
+  nome, o sistema DEVE criar um registro vazio (sem alterações), associado ao seu
+  `user_id`, pronto para receber alterações hipotéticas. _(evento)_
+- **RF02** (HU08) — SE o usuário já tiver 10 cenários salvos, ENTÃO o sistema DEVE
+  recusar a criação de um novo cenário, informando o limite atingido. _(indesejado)_
+- **RF03** (HU02) — O sistema DEVE permitir adicionar a um cenário uma alteração do tipo
+  "nova dívida hipotética", com nome, valor de parcela, quantidade de parcelas e mês de
+  início. _(ubíquo)_
+- **RF04** (HU03) — O sistema DEVE permitir adicionar a um cenário uma alteração do tipo
+  "quitação de dívida real", referenciando uma dívida ativa do usuário e um mês a partir
+  do qual as parcelas futuras dessa dívida deixam de ser consideradas no cenário.
+  _(ubíquo)_
+- **RF05** (HU04) — O sistema DEVE permitir adicionar a um cenário uma alteração do tipo
+  "item genérico", com nome, tipo (receita ou despesa), valor líquido, mês de início, e
+  se é pontual ou recorrente (com mês de término opcional quando recorrente). _(ubíquo)_
+- **RF06** (HU01) — QUANDO o usuário solicitar a projeção de um cenário, o sistema DEVE
+  calcular, inteiramente em memória e sem gravar em `transactions`/`dividas` reais, o
+  saldo mês a mês a partir da situação real atual (dívidas, contas recorrentes e rendas
+  ativas) somada às alterações hipotéticas do cenário, para o horizonte solicitado (1 a
+  120 meses). _(evento)_
+- **RF07** (HU01) — QUANDO calcular a projeção de um cenário, o sistema DEVE incluir
+  contas e rendas reais do tipo variável usando a média histórica atual (RF03 do PRD)
+  como valor constante ao longo de todo o horizonte, sem recalcular a média mês a mês.
+  _(evento)_
+- **RF08** (HU05) — O sistema DEVE exibir, para cada cenário, um dashboard com o saldo
+  projetado mês a mês do cenário lado a lado com o saldo projetado da situação real (sem
+  alterações), incluindo o total de despesas por dívidas e por contas recorrentes em
+  cada mês. _(ubíquo)_
+- **RF09** (HU06) — O sistema DEVE permitir selecionar até todos os cenários salvos (até
+  10) para uma visualização de comparação lado a lado, mostrando o saldo projetado mês a
+  mês de cada um. _(ubíquo)_
+- **RF10** (HU07) — O sistema DEVE permitir renomear um cenário salvo e adicionar ou
+  remover suas alterações hipotéticas a qualquer momento. _(ubíquo)_
+- **RF11** (HU07) — O sistema DEVE permitir excluir um cenário salvo, junto com todas as
+  suas alterações. _(ubíquo)_
+- **RF12** (HU09) — QUANDO o usuário visualizar a projeção individual ou a comparação de
+  cenários, o sistema DEVE permitir escolher um horizonte de exibição entre 1 e 10 anos
+  (12 a 120 meses). _(evento)_
+- **RF13** — SE uma alteração do tipo "quitação de dívida real" referenciar uma dívida
+  inativa ou de outro usuário, ENTÃO o sistema DEVE recusar a operação. _(indesejado)_
+- **RF14** — SE os valores informados em qualquer alteração hipotética (valor de
+  parcela, quantidade de parcelas, valor de item genérico) forem menores ou iguais a
+  zero, ENTÃO o sistema DEVE recusar a operação. _(indesejado)_
+- **RF15** — Todas as entidades do Simulador (cenários e suas alterações) DEVEM estar
+  associadas ao `user_id` do dono, protegidas por RLS, mesmo padrão do PRD RF01.
+  _(ubíquo)_
 
 ## Requisitos Não-Funcionais
 
-> Mensuráveis. Evite termos vagos ("rápido", "seguro") — use números e padrões.
-
-- **RNF01** — <ex.: P95 < 300ms no endpoint X sob 100 req/s>.
-- **RNF02** — <segurança, rate limiting, disponibilidade, observabilidade>.
+- **RNF01** — O cálculo da projeção de um cenário para o horizonte máximo (120 meses)
+  DEVE ser concluído dentro da mesma requisição HTTP (síncrono), sem job assíncrono nem
+  fila — mesmo espírito do RNF01 do PRD (sem alvo numérico formal, volume baixo, uso
+  pessoal).
+- **RNF02** — Toda validação de entrada de cenários e alterações DEVE usar zod, mesma
+  camada única de validação do projeto (PRD RNF02).
+- **RNF03** — Meses de início/término das alterações DEVEM usar o formato
+  `mes_referencia` (`"YYYY-MM"`) já padronizado no projeto, no timezone
+  `America/Sao_Paulo` (PRD RNF03).
+- **RNF04** — O limite de 10 cenários por usuário DEVE ser garantido no Route Handler de
+  criação (contagem antes do insert), sem depender de constraint de banco.
 
 ## Design técnico
 
-<Abordagem proposta: fluxo, componentes, camadas envolvidas, sequência. Alinhe aos
-padrões das skills de `.agents/skills/`. Mantenha em nível de arquitetura — sem código
-de produção.>
+- Nova página `app/(dashboard)/simulador/`: lista os cenários salvos do usuário (nome,
+  quantidade de alterações, atalho para abrir) com ação "Novo cenário"; ao abrir um
+  cenário, exibe o formulário de alterações hipotéticas e o dashboard individual
+  (RF08), reaproveitando os componentes de gráfico já existentes (Recharts, spec 008).
+  Uma visualização separada, dentro da mesma página, permite selecionar cenários salvos
+  e ver a comparação lado a lado (RF09).
+- Motor de cálculo novo (`lib/queries/simulador.ts`): para um cenário e um horizonte em
+  meses, busca as dívidas ativas, `recurring_rules` ativas e `income_sources` ativas do
+  usuário (mesmas fontes já lidas por `buscarResumoMensal`/`materializar-projecao.ts`),
+  monta a série mensal da situação real (baseline) tratando itens variáveis pela média
+  atual congelada (RF07), e depois aplica as alterações do cenário por cima: soma a
+  parcela de cada nova dívida hipotética a partir do seu mês de início até completar a
+  quantidade de parcelas; remove a despesa da dívida quitada a partir do mês escolhido;
+  soma ou subtrai cada item genérico conforme tipo/recorrência/mês de início/fim. Nada
+  desse cálculo é persistido — é recalculado a cada requisição (mesmo padrão on-demand
+  do ADR-001 do PRD).
+- Nenhuma função RPC de banco é necessária: ao contrário de dívidas/regras reais (specs
+  013/023), nenhuma escrita do Simulador precisa sincronizar `transactions` reais — CRUD
+  simples de cenário/alterações e leitura reaproveitando queries já existentes.
+- Item novo no menu de navegação lateral, apontando para `/simulador`.
 
 ### Contratos (API / dados)
 
-<Endpoints, payloads, eventos ou modelo de dados afetado. Use exemplos concretos.>
+Duas tabelas novas, ambas com `user_id` e RLS por dono (mesmo padrão do restante do
+schema):
+
+```
+simulador_cenarios
+- id uuid PK
+- user_id uuid not null references auth.users(id)
+- nome text not null
+- criado_em timestamptz not null default now()
+- atualizado_em timestamptz not null default now()
+
+simulador_alteracoes
+- id uuid PK
+- cenario_id uuid not null references simulador_cenarios(id) on delete cascade
+- user_id uuid not null references auth.users(id)
+- tipo text not null  -- 'nova_divida' | 'quitacao_divida' | 'item_generico'
+- mes_inicio text not null  -- "YYYY-MM"
+- nome text            -- obrigatório para nova_divida e item_generico
+- valor_parcela decimal -- obrigatório só para nova_divida
+- quantidade_parcelas int -- obrigatório só para nova_divida
+- divida_id uuid references dividas(id) -- obrigatório só para quitacao_divida
+- tipo_transacao text  -- 'receita' | 'despesa', obrigatório só para item_generico
+- valor decimal         -- obrigatório para item_generico (valor líquido direto)
+- recorrencia text      -- 'unico' | 'recorrente', obrigatório só para item_generico
+- mes_fim text          -- opcional, só quando item_generico + recorrencia='recorrente'
+```
+
+Endpoints (Route Handlers, não Server Actions — ADR-004 do PRD):
+
+```
+POST   /api/simulador/cenarios              — cria cenário { nome }
+GET    /api/simulador/cenarios              — lista cenários do usuário (resumo)
+GET    /api/simulador/cenarios/[id]?meses=120 — definição + projeção calculada
+PATCH  /api/simulador/cenarios/[id]          — atualiza nome e/ou substitui alterações
+DELETE /api/simulador/cenarios/[id]          — exclui cenário e suas alterações
+GET    /api/simulador/comparacao?ids=a,b,c&meses=60 — projeção de múltiplos cenários
+```
+
+```json
+// PATCH /api/simulador/cenarios/[id]
+{
+  "nome": "Quitar carro antes de financiar reforma",
+  "alteracoes": [
+    { "tipo": "quitacao_divida", "divida_id": "uuid-carro", "mes_inicio": "2027-03" },
+    {
+      "tipo": "nova_divida", "nome": "Financiamento reforma",
+      "valor_parcela": 850.00, "quantidade_parcelas": 36, "mes_inicio": "2027-04"
+    }
+  ]
+}
+
+// GET /api/simulador/cenarios/[id]?meses=60 (resposta)
+{
+  "cenario": { "id": "uuid", "nome": "Quitar carro antes de financiar reforma" },
+  "alteracoes": ["..."],
+  "projecao": [
+    {
+      "mes_referencia": "2027-03",
+      "saldo_real": 1200.00, "saldo_cenario": 1450.00,
+      "despesas_dividas_real": 900.00, "despesas_dividas_cenario": 650.00,
+      "despesas_recorrentes_real": 2100.00, "despesas_recorrentes_cenario": 2100.00
+    }
+  ]
+}
+```
 
 ### Integrações externas
 
-<Serviços de terceiros, escopos de permissão/OAuth, credenciais, ambientes
-(sandbox/produção), limites de uso.>
+Nenhuma — mesma superfície das demais specs (Supabase Postgres + Auth + RLS).
 
 ## Dependências
 
-- <Specs, serviços, libs ou features das quais esta depende.>
+- PRD (`RF02`/`RF03`, ADR-001) — mesma fonte de dados (dívidas, `recurring_rules`,
+  `income_sources`) e mesmo padrão de cálculo on-demand reaproveitados pelo motor do
+  Simulador.
+- Spec 009 (`009-dividas-compras.md`) — schema de `dividas` referenciado pela
+  "quitação de dívida real"; ADR-035/040/041 (sem juros, critério de recomendação,
+  parcelamento sem cartão) usados como referência de linguagem, não reaproveitados
+  diretamente.
+- Spec 021/022 (`021-dashboard-dividas-vs-recorrentes.md`,
+  `022-dashboard-dividas-pago-projetado-proximo-mes.md`) — mesmo critério de separação
+  despesas por dívida vs. por conta recorrente (ADR-076/078 do PRD), reaproveitado no
+  dashboard do cenário (RF08).
+- `.agents/skills/database/` — duas tabelas novas, criação manual (SQL Editor), RLS por
+  `user_id`.
+- `.agents/skills/projecao-financeira/` — motor de cálculo do Simulador replica parte da
+  lógica de projeção real; risco de divergência entre as duas implementações.
 
 ## Decisões técnicas (ADRs)
 
-> Cada ADR registra **contexto, decisão, motivo e alternativas descartadas**, e referencia
-> o(s) RF que a originou. O motivo é o que permite revisitar a decisão no futuro.
+### ADR-001 — Cenários passam a ser persistidos, revertendo parcialmente ADR-017/ADR-039 do PRD (atende: RF01)
+- **Contexto:** ADR-017 e ADR-039 do PRD decidiram explicitamente que qualquer
+  "cenário"/"simulação" no produto é efêmero, sem tabela própria, para evitar
+  complexidade de CRUD sem caso de uso comprovado de "consultar depois".
+- **Decisão:** só para este módulo (Simulador), cenários passam a ser persistidos em
+  tabela própria, até 10 por usuário — ADR-017/ADR-039 continuam valendo para os dois
+  mecanismos que motivaram cada uma (cenário de renda da materialização, Simulação de
+  Compras), que não são alterados por esta spec.
+- **Motivo:** decisão explícita do usuário — o próprio objetivo do Simulador é comparar
+  até 10 cenários lado a lado ao longo do tempo, o que só é possível salvando cada um.
+- **Consequências:** primeira feature do produto com esse tipo de persistência de
+  "hipótese salva"; se no futuro os outros dois mecanismos efêmeros também precisarem
+  de comparação salva, isso exige nova spec revisitando ADR-017/ADR-039 diretamente.
 
-### ADR-001 — <título da decisão> (atende: RF0x)
-- **Contexto:** <problema que motivou>
-- **Decisão:** <o que foi decidido>
-- **Motivo:** <por que; alternativas descartadas>
-- **Consequências:** <trade-offs aceitos>
+### ADR-002 — Motor de cálculo 100% em memória, nunca grava `transactions`/`dividas` reais (atende: RF06)
+- **Contexto:** o horizonte de 10 anos (120 meses) é muito maior que qualquer parte do
+  sistema hoje (Dashboard fixo em 12 meses, ADR-071 do PRD; materialização real limita
+  1-12 meses por chamada); gravar 120 meses de `transactions` hipotéticas por cenário
+  (até 10 cenários) poluiria a tabela real e exigiria lógica de limpeza.
+- **Decisão:** o Simulador tem um motor de cálculo próprio, que lê os dados reais
+  (dívidas/regras/rendas ativas) mas nunca escreve neles nem em `transactions` — o
+  resultado existe só na resposta da requisição.
+- **Motivo:** decisão explícita do usuário — evita misturar dado hipotético de longo
+  prazo com o histórico/projeção real já materializado, e evita lógica de limpeza de
+  120 meses × 10 cenários de transações fantasma.
+- **Consequências:** o motor de cálculo do Simulador duplica parte da lógica de
+  `buscarResumoMensal`/`materializar-projecao.ts` (fonte de dados e regras de
+  fixo/variável), sem reaproveitar código diretamente — risco de divergência entre as
+  duas implementações ao longo do tempo, mesmo trade-off já aceito no ADR-057 do PRD.
+
+### ADR-003 — Cenário nasce da situação real atual, não do zero (atende: RF06)
+- **Contexto:** era preciso decidir se cada cenário é construído puramente do zero pelo
+  usuário ou se herda automaticamente dívidas/contas/rendas já cadastradas.
+- **Decisão:** todo cenário parte da situação real ativa (dívidas, `recurring_rules`,
+  `income_sources`) como baseline; o usuário só cadastra as alterações (deltas) sobre
+  essa base, nunca recadastra o que já existe.
+- **Motivo:** decisão explícita do usuário — evita duplicar manualmente todas as contas
+  e rendas reais em cada um dos 10 cenários só para testar uma hipótese pontual.
+- **Consequências:** a baseline de um cenário muda automaticamente se o usuário editar
+  seus dados reais depois (ADR-006 do PRD desta spec reforça: nada é congelado) — o
+  cenário sempre reflete a situação real mais atual no momento em que é aberto.
+
+### ADR-004 — Contas/rendas variáveis entram com a média atual congelada (atende: RF07)
+- **Contexto:** `recurring_rules`/`income_sources` do tipo variável são estimadas pela
+  média das últimas transações reais (RF03 do PRD); projetar essa média por 10 anos
+  exigiria decidir como ela evolui no tempo, sem dado real para embasar a previsão.
+- **Decisão:** o valor médio atual de cada item variável é calculado uma única vez (mesma
+  fórmula do RF03 do PRD) e usado como valor constante em todos os meses do horizonte do
+  Simulador — sem tentativa de prever tendência.
+- **Motivo:** decisão explícita do usuário — evita estender a lógica de estimativa por
+  média para um horizonte muito além do que ela foi desenhada para cobrir.
+- **Consequências:** em horizontes longos, itens variáveis (ex.: luz, nota fiscal
+  variável) provavelmente divergem da realidade — aceito como limitação conhecida do
+  Simulador, sem indicador de incerteza na UI.
+
+### ADR-005 — Quitação hipotética simplificada, sem recalcular parcelas uniformes (atende: RF04)
+- **Contexto:** a quitação antecipada real (spec 023, ADR-081 do PRD) recalcula parcelas
+  restantes de forma uniforme entre duas estratégias (manter valor ou manter
+  quantidade); reaproveitar essa fórmula no cenário exigiria também simular o valor do
+  abatimento.
+- **Decisão:** no cenário, "quitar" uma dívida real significa apenas zerar suas parcelas
+  futuras a partir do mês escolhido — sem simular um valor de abatimento nem recalcular
+  parcelas uniformes.
+- **Motivo:** decisão explícita do usuário — o objetivo do cenário é responder "quanto
+  sobra se essa dívida deixar de pesar no orçamento a partir de tal mês", não simular o
+  mecanismo financeiro exato da quitação antecipada real.
+- **Consequências:** o valor "economizado" no cenário é sempre a parcela cheia
+  eliminada, mesmo que na vida real uma quitação antecipada raramente aconteça
+  exatamente no limite de uma parcela — simplificação aceita.
+
+### ADR-006 — Item genérico sempre em valor líquido direto, sem cálculo de imposto (atende: RF05)
+- **Contexto:** uma receita hipotética genérica poderia, em tese, ser tratada como nota
+  fiscal (bruto + `pj_tax_config`) ou como valor já líquido (padrão outro/clt, ADR-052
+  do PRD).
+- **Decisão:** todo item genérico de receita no Simulador é sempre informado em valor
+  líquido direto pelo usuário — nunca passa por `pj_tax_config`.
+- **Motivo:** decisão explícita do usuário — mantém o item genérico simples e evita
+  acoplar o Simulador à vigência tributária corrente para hipóteses que já são, por
+  natureza, imprecisas no longo prazo.
+- **Consequências:** simular uma nova nota fiscal PJ especificamente (com cálculo de
+  Simples/INSS) não é possível via item genérico — só via "nova dívida" (não se aplica)
+  ou fora do Simulador, cadastrando uma fonte de renda real.
+
+### ADR-007 — Limite de 10 cenários com bloqueio na criação do 11º (atende: RF02)
+- **Contexto:** era preciso decidir o comportamento ao atingir o limite: bloquear ou
+  substituir automaticamente o cenário mais antigo.
+- **Decisão:** a criação de um 11º cenário é recusada, com mensagem explicando o limite
+  — o usuário precisa excluir algum cenário existente antes.
+- **Motivo:** decisão explícita do usuário — evita perder silenciosamente um cenário
+  antigo que ainda podia ser relevante, mesmo que menos recente.
+- **Consequências:** a UI de criação precisa checar a contagem atual e desabilitar/
+  explicar a ação quando o limite for atingido (RNF04).
+
+### ADR-008 — Edição de cenário substitui a lista completa de alterações, sem CRUD granular por item (atende: RF10)
+- **Contexto:** era preciso decidir entre endpoints de CRUD individual por alteração
+  (`POST/PATCH/DELETE .../alteracoes/[id]`) ou um único `PATCH` no cenário que recebe a
+  lista completa de alterações desejada.
+- **Decisão:** `PATCH /api/simulador/cenarios/[id]` recebe a lista completa de
+  alterações e substitui o conjunto anterior inteiro (mesmo nome pode ou não mudar
+  junto).
+- **Motivo:** volume baixo por cenário (poucas alterações por hipótese) — múltiplos
+  endpoints granulares seriam complexidade não justificada frente a um único `PATCH`
+  que já resolve renomear e adicionar/remover ao mesmo tempo.
+- **Consequências:** o client sempre reenvia a lista completa de alterações a cada
+  edição, mesmo que só uma tenha mudado — aceitável dado o volume baixo (RNF01 do PRD).
+
+### ADR-009 — Sem função RPC — nenhuma escrita do Simulador exige atomicidade multi-tabela (atende: RNF04)
+- **Contexto:** outras features do domínio de dívidas (specs 013/023) precisaram de
+  função RPC porque a escrita precisava sincronizar a tabela de domínio com
+  `transactions` reais numa única transação de banco.
+- **Decisão:** CRUD de cenário/alterações usa o client Supabase normal, sem função RPC —
+  a exclusão de um cenário usa `on delete cascade` para remover suas alterações.
+- **Motivo:** o Simulador nunca escreve em `transactions`/`dividas` reais (ADR-002) —
+  não há necessidade de atomicidade entre tabelas de domínios diferentes, só entre
+  `simulador_cenarios` e `simulador_alteracoes`, já coberta pelo `cascade`.
+- **Consequências:** nenhuma ação manual de criação de função no Supabase é necessária
+  para esta spec, diferente das specs 013/023.
 
 ## Riscos e trade-offs
 
-- <Risco> → <mitigação>
+- Duplicação de lógica de projeção entre o motor do Simulador e
+  `buscarResumoMensal`/`materializar-projecao.ts` reais (ADR-002) → mitigação: nenhuma
+  automática (sem testes no projeto); revisão manual cuidadosa ao alterar qualquer uma
+  das duas implementações, sinalizada na skill `projecao-financeira`.
+- Média histórica congelada por até 10 anos (ADR-004) pode divergir muito da realidade
+  em horizontes longos → aceito pelo usuário como limitação conhecida, sem mitigação
+  automática.
+- Sem histórico de versões de um cenário editado → o usuário perde o estado anterior ao
+  editar alterações → mitigação: nenhuma automática; revisitar em spec futura se
+  necessário.
+- Cálculo de até 120 meses para até 10 cenários simultâneos na comparação pode ficar
+  perceptível em volume alto de dívidas/regras/rendas → aceito sem alvo numérico formal
+  (RNF01), mesmo critério do PRD para uso pessoal de baixo volume.
 
 ## Critérios de aceitação
 
-> Condições **verificáveis** que definem "pronto". Prefira o formato EARS para que cada
-> critério seja testável sem ambiguidade. Cada critério deve mapear a um RF.
-
-- [ ] (RF01) O sistema DEVE <condição verificável>.
-- [ ] (RF02) QUANDO <gatilho>, o sistema DEVE <resultado observável>.
-- [ ] (RF04) SE <condição de erro>, ENTÃO o sistema DEVE <resposta esperada>.
+- [ ] (RF01) QUANDO o usuário criar um cenário informando um nome, o sistema DEVE criar
+      um cenário vazio associado ao seu `user_id`.
+- [ ] (RF02) SE o usuário já tiver 10 cenários salvos, ENTÃO a criação de um novo DEVE
+      ser recusada com mensagem explicando o limite.
+- [ ] (RF03) O sistema DEVE aceitar uma alteração "nova dívida hipotética" com nome,
+      valor de parcela, quantidade de parcelas e mês de início.
+- [ ] (RF04) O sistema DEVE aceitar uma alteração "quitação de dívida real" referenciando
+      uma dívida ativa do usuário e um mês de início.
+- [ ] (RF05) O sistema DEVE aceitar uma alteração "item genérico" com nome, tipo, valor
+      líquido, mês de início e pontual/recorrente (com mês de término opcional).
+- [ ] (RF06) QUANDO solicitada a projeção de um cenário, o sistema DEVE calcular o saldo
+      mês a mês (situação real + alterações) em memória, sem gravar `transactions`/
+      `dividas` reais, para o horizonte solicitado (1-120 meses).
+- [ ] (RF07) A projeção DEVE usar a média histórica atual de itens variáveis como valor
+      constante em todo o horizonte, sem recalculá-la mês a mês.
+- [ ] (RF08) O dashboard de um cenário DEVE mostrar saldo do cenário e saldo real lado a
+      lado, com despesas por dívida e por conta recorrente em cada mês.
+- [ ] (RF09) O sistema DEVE permitir comparar até 10 cenários salvos simultaneamente,
+      mostrando o saldo projetado mês a mês de cada um.
+- [ ] (RF10) O sistema DEVE permitir renomear um cenário e adicionar/remover suas
+      alterações a qualquer momento.
+- [ ] (RF11) O sistema DEVE permitir excluir um cenário e todas as suas alterações.
+- [ ] (RF12) O sistema DEVE permitir escolher o horizonte de exibição entre 1 e 10 anos
+      em qualquer visualização de projeção/comparação.
+- [ ] (RF13) SE a dívida referenciada numa quitação hipotética estiver inativa ou for de
+      outro usuário, ENTÃO a operação DEVE ser recusada.
+- [ ] (RF14) SE algum valor de alteração hipotética for menor ou igual a zero, ENTÃO a
+      operação DEVE ser recusada.
+- [ ] (RF15) Todo cenário e alteração DEVEM estar associados ao `user_id` do dono e
+      protegidos por RLS.
 
 ## Plano de implementação
 
-> Tarefas de alto nível, não a implementação final. Cada tarefa deve ser pequena,
-> independente e verificável.
-
-1. <Passo 1>
-2. <Passo 2>
+1. Criar as tabelas `simulador_cenarios` e `simulador_alteracoes` no Supabase (SQL
+   Editor), com RLS por `user_id` e `on delete cascade` de alterações ao excluir o
+   cenário.
+2. `lib/schemas/simulador.schema.ts` (zod) — cenário (`nome`) e alteração (união
+   discriminada por `tipo`, com os campos obrigatórios de cada tipo).
+3. `lib/queries/simulador.ts` — motor de cálculo da projeção (baseline real + deltas do
+   cenário), reaproveitando as mesmas fontes de dados de `buscarResumoMensal`.
+4. `lib/actions/simulador.ts` — CRUD de cenários (criar, listar, atualizar, excluir),
+   com checagem do limite de 10 (RF02) antes de criar.
+5. Route Handlers: `app/api/simulador/cenarios/route.ts` (POST/GET),
+   `app/api/simulador/cenarios/[id]/route.ts` (GET/PATCH/DELETE),
+   `app/api/simulador/comparacao/route.ts` (GET).
+6. `hooks/use-simulador.ts` (TanStack Query) — listar cenários, projeção individual,
+   comparação multi-cenário, mutations de criar/editar/excluir.
+7. Nova página `app/(dashboard)/simulador/` — lista de cenários, formulário de
+   alterações hipotéticas por tipo, dashboard individual (Recharts) e visualização de
+   comparação multi-cenário com seletor de horizonte (1-10 anos).
+8. Novo item no menu lateral (`Sidebar`) apontando para `/simulador`.
+9. Verificação manual (sem testes automatizados, PRD → Restrições): criar cenário,
+   adicionar cada tipo de alteração, conferir saldo projetado vs. real, comparar
+   múltiplos cenários, editar/excluir cenário, atingir o limite de 10, validações de
+   erro (dívida inativa/de outro usuário, valores ≤ 0).
 
 ## Skills relacionadas
 
-- `.agents/skills/<dominio>/` — <por que se aplica>
-- `.agents/skills/tecnologias/<stack>/` — <por que se aplica>
+- `.agents/skills/arquitetura/` — nova página e Route Handlers seguindo a estrutura
+  já usada por dívidas/transações.
+- `.agents/skills/database/` — duas tabelas novas, criação manual (SQL Editor), RLS por
+  `user_id`.
+- `.agents/skills/seguranca/` — validação zod nos novos endpoints; RLS por `user_id`
+  sem policy especial.
+- `.agents/skills/projecao-financeira/` — motor de cálculo do Simulador replica lógica
+  de projeção real; é a lógica mais arriscada de errar em silêncio nesta spec.
+- `.agents/skills/convencoes/` — nomenclatura em português das tabelas/campos novos.
+- `.agents/skills/tecnologias/nextjs/` — Route Handlers, nova rota `/simulador`.
+- `.agents/skills/tecnologias/forms/` — formulário de alterações hipotéticas por tipo.
+- `.agents/skills/tecnologias/tanstack/` — hooks de query/mutation novos.
+- `.agents/skills/tecnologias/recharts/` — gráficos do dashboard individual e da
+  comparação multi-cenário.
 
 ## Checklist de autorrevisão da spec
 
-> "Testes unitários" da spec. Marque tudo antes de mudar o Status para além de
-> `Rascunho`. Se algum item falhar, refine a spec ou registre `[NECESSITA CLARIFICAÇÃO]`.
-
-- [ ] Nenhum marcador `[NECESSITA CLARIFICAÇÃO]` pendente.
-- [ ] Todo RF é observável, testável e usa um padrão EARS.
-- [ ] Todo RF rastreia a uma história de usuário; todo critério rastreia a um RF.
-- [ ] "Fora do escopo" está preenchido.
-- [ ] RNF são mensuráveis (sem termos vagos).
-- [ ] Critérios de aceitação são verificáveis.
-- [ ] Toda ADR tem motivo e alternativas descartadas.
-- [ ] A spec não contém código de produção (descreve o quê/porquê, não o como).
-- [ ] Sem complexidade não justificada (sem "pode vir a precisar").
+- [x] Nenhum marcador `[NECESSITA CLARIFICAÇÃO]` pendente.
+- [x] Todo RF é observável, testável e usa um padrão EARS.
+- [x] Todo RF rastreia a uma história de usuário; todo critério rastreia a um RF.
+- [x] "Fora do escopo" está preenchido.
+- [x] RNF são mensuráveis (sem termos vagos).
+- [x] Critérios de aceitação são verificáveis.
+- [x] Toda ADR tem motivo e alternativas descartadas.
+- [x] A spec não contém código de produção (descreve o quê/porquê, não o como).
+- [x] Sem complexidade não justificada (sem RPC onde não há atomicidade multi-tabela
+      real; sem CRUD granular de alteração onde um `PATCH` único resolve).

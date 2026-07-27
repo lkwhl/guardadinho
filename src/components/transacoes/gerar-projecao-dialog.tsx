@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { CategoriaSelect } from "@/components/categorias/categoria-select";
 import { Button } from "@/components/ui/button";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import {
@@ -18,7 +19,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { useCategorias } from "@/hooks/use-categorias";
 import { useGerarProjecao } from "@/hooks/use-projecao";
 import {
   MaterializarProjecaoInputSchema,
@@ -44,7 +44,6 @@ const VALORES_PADRAO: MaterializarProjecaoInput = {
 };
 
 export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogProps) {
-  const { data: categorias } = useCategorias();
   const gerar = useGerarProjecao();
   const [usarCenario, setUsarCenario] = useState(false);
 
@@ -102,8 +101,6 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
       }
     );
   }
-
-  const categoriasReceita = categorias?.filter((c) => c.tipo === "receita");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -176,18 +173,19 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
 
                 <div className="space-y-2">
                   <Label htmlFor="cenario_categoria_id">Categoria</Label>
-                  <Select
-                    id="cenario_categoria_id"
-                    aria-invalid={!!errors.cenario?.categoria_id}
-                    {...register("cenario.categoria_id")}
-                  >
-                    <option value="">Selecione</option>
-                    {categoriasReceita?.map((categoria) => (
-                      <option key={categoria.id} value={categoria.id}>
-                        {categoria.nome}
-                      </option>
-                    ))}
-                  </Select>
+                  <Controller
+                    control={control}
+                    name="cenario.categoria_id"
+                    render={({ field }) => (
+                      <CategoriaSelect
+                        id="cenario_categoria_id"
+                        tipo="receita"
+                        aria-invalid={!!errors.cenario?.categoria_id}
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                      />
+                    )}
+                  />
                   {errors.cenario?.categoria_id && (
                     <p className="text-sm text-destructive">
                       {errors.cenario.categoria_id.message}

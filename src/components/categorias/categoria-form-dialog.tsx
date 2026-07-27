@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -27,17 +27,23 @@ interface CategoriaFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   categoria?: Categoria | null;
+  tipoInicial?: CategoriaInput["tipo"];
+  onSaved?: (categoria: Categoria) => void;
 }
 
 export function CategoriaFormDialog({
   open,
   onOpenChange,
   categoria,
+  tipoInicial,
+  onSaved,
 }: CategoriaFormDialogProps) {
   const criar = useCriarCategoria();
   const atualizar = useAtualizarCategoria();
   const isEditing = !!categoria;
   const isPending = criar.isPending || atualizar.isPending;
+  const nomeId = useId();
+  const tipoId = useId();
 
   const {
     register,
@@ -50,13 +56,17 @@ export function CategoriaFormDialog({
 
   useEffect(() => {
     if (open) {
-      reset({ nome: categoria?.nome ?? "", tipo: categoria?.tipo ?? "despesa" });
+      reset({
+        nome: categoria?.nome ?? "",
+        tipo: categoria?.tipo ?? tipoInicial ?? "despesa",
+      });
     }
-  }, [open, categoria, reset]);
+  }, [open, categoria, tipoInicial, reset]);
 
   function onSubmit(data: CategoriaInput) {
-    const onSuccess = () => {
+    const onSuccess = (categoriaSalva: Categoria) => {
       toast.success(isEditing ? "Categoria atualizada" : "Categoria criada");
+      onSaved?.(categoriaSalva);
       onOpenChange(false);
     };
     const onError = (error: Error) => toast.error(error.message);
@@ -80,9 +90,9 @@ export function CategoriaFormDialog({
 
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="nome">Nome</Label>
+              <Label htmlFor={nomeId}>Nome</Label>
               <Input
-                id="nome"
+                id={nomeId}
                 aria-invalid={!!errors.nome}
                 {...register("nome")}
               />
@@ -92,8 +102,8 @@ export function CategoriaFormDialog({
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="tipo">Tipo</Label>
-              <Select id="tipo" aria-invalid={!!errors.tipo} {...register("tipo")}>
+              <Label htmlFor={tipoId}>Tipo</Label>
+              <Select id={tipoId} aria-invalid={!!errors.tipo} {...register("tipo")}>
                 <option value="receita">Receita</option>
                 <option value="despesa">Despesa</option>
               </Select>

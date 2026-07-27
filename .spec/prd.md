@@ -1545,6 +1545,65 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   corretos sem mudança, pois os dois campos passam a ser idênticos para esses
   tipos. _(origem: spec 024-modos-recebimento-salario)_
 
+### ADR-089 — Filtro por tipo aplicado nos 4 pontos de seleção de categoria, fechando uma inconsistência existente
+- **Contexto:** os campos de categoria de regra recorrente, dívida e fonte de
+  renda listavam categorias de qualquer tipo (sem filtro); só o campo de
+  cenário de projeção já filtrava para `receita`. Nenhuma spec anterior havia
+  definido esse comportamento como intencional.
+- **Decisão:** os 4 pontos passam a filtrar por tipo (`despesa` para regra
+  recorrente e dívida; `receita` para fonte de renda e cenário de projeção),
+  unificando o comportamento.
+- **Motivo:** decisão explícita do usuário — sem o filtro, seria possível criar
+  ou selecionar uma categoria de tipo incompatível com aquele cadastro.
+- **Consequências:** categorias já vinculadas hoje a um registro com tipo
+  "incoerente" (ex.: uma dívida referenciando uma categoria de tipo `receita`)
+  ficam ausentes da lista ao reabrir o formulário de edição — sem migração de
+  dados. _(origem: spec 026-categorias-on-demand)_
+
+### ADR-090 — Seleção de categoria customizada com `@radix-ui/react-popover`, não `<select>` nativo
+- **Contexto:** o `<select>` nativo usado no projeto não suporta conteúdo
+  interativo (um botão de editar) dentro de uma opção em nenhum navegador. Era
+  preciso escolher entre construir um popover 100% próprio (padrão já usado
+  para `CurrencyInput`, ADR-011) ou adotar uma lib headless para
+  posicionamento, foco e fechamento por clique fora/Esc.
+- **Decisão:** adotado `@radix-ui/react-popover` (confirmado compatível com
+  `react@19.2.4` via `peerDependencies`, sem `--legacy-peer-deps`) para o
+  container do dropdown de categoria; a lista e os botões de ação
+  (selecionar/editar) são markup próprio dentro do popover, sem usar um
+  componente de listbox/select da Radix.
+- **Motivo:** decisão explícita do usuário — reimplementar foco/Esc/clique-fora
+  à mão é mais risco de acessibilidade do que adotar uma lib madura já
+  validada como compatível com a stack; Popover (em vez de Select) evita
+  quebrar a semântica ARIA de um listbox nativo, já que um botão de editar
+  dentro do papel de "opção" não é um padrão válido de listbox.
+- **Consequências:** primeira dependência de UI headless do projeto — abre
+  precedente para reaproveitar primitivos Radix em vez de sempre construir do
+  zero. O painel do popover renderiza sem `Popover.Portal`: como o formulário
+  de categoria aberto por cima é um `<dialog>` nativo (`showModal`), que torna
+  inerte tudo fora de si, conteúdo portalizado para o `body` ficaria
+  inacessível — sem Portal, o painel permanece descendente do `<dialog>` que o
+  envolve. _(origem: spec 026-categorias-on-demand)_
+
+### ADR-091 — "Nova categoria" e edição inline reaproveitam o `CategoriaFormDialog` existente
+- **Contexto:** era preciso decidir entre um formulário de categoria
+  simplificado embutido no popover de seleção ou reabrir o `Dialog` já usado na
+  tela de Categorias (spec 002).
+- **Decisão:** reaproveitado o `CategoriaFormDialog` existente, aberto por
+  cima do popover; em modo de criação, ele recebe o tipo esperado do contexto
+  como valor inicial (editável) do campo Tipo. O componente passou a gerar seus
+  ids de campo via `useId()` em vez de ids fixos, já que agora pode ser
+  montado simultaneamente com outros formulários que também têm campos "Nome"
+  na mesma página.
+- **Motivo:** evita duplicar validação (zod), mensagens de erro (nome
+  duplicado) e estilo visual — o componente já existente cobria exatamente o
+  caso de uso; o ajuste de ids evita colisão de `id`/`htmlFor` ao ser aninhado
+  dentro de outro formulário.
+- **Consequências:** o `CategoriaFormDialog` ganhou um prop opcional novo
+  (tipo inicial) e um prop opcional `onSaved`, usado pelo seletor de categoria
+  para selecionar automaticamente a categoria recém-criada ou limpar a seleção
+  quando a categoria editada muda de tipo; seu contrato de edição não muda.
+  _(origem: spec 026-categorias-on-demand)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela
