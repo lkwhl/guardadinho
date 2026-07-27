@@ -2,8 +2,12 @@ import { z } from "zod";
 
 export const CenarioSchema = z
   .object({
-    tipo: z.enum(["nota_fiscal", "outro", "clt"]).optional(),
-    valor_bruto: z.number("Informe o valor bruto").positive("Informe um valor maior que zero"),
+    tipo: z.enum(["nota_fiscal", "mei", "outro", "clt"]).optional(),
+    valor_bruto: z
+      .number("Informe o valor bruto")
+      .positive("Informe um valor maior que zero")
+      .nullable()
+      .optional(),
     valor_liquido: z
       .number("Informe o valor líquido")
       .positive("Informe um valor maior que zero")
@@ -12,9 +16,16 @@ export const CenarioSchema = z
     categoria_id: z.string().min(1, "Selecione a categoria"),
   })
   .refine(
+    (data) => (data.tipo ?? "nota_fiscal") !== "nota_fiscal" || (data.valor_bruto ?? null) !== null,
+    {
+      message: "Informe o valor bruto para um cenário de PJ (ME)",
+      path: ["valor_bruto"],
+    }
+  )
+  .refine(
     (data) => (data.tipo ?? "nota_fiscal") === "nota_fiscal" || (data.valor_liquido ?? null) !== null,
     {
-      message: "Informe o valor líquido para um cenário do tipo CLT ou Outro",
+      message: "Informe o valor líquido para um cenário de MEI, CLT ou Outros",
       path: ["valor_liquido"],
     }
   );

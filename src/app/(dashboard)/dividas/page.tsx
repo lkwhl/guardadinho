@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 
 import { DividaFormDialog } from "@/components/dividas/divida-form-dialog";
 import { DividasTable } from "@/components/dividas/dividas-table";
+import { QuitacaoAntecipadaDialog } from "@/components/dividas/quitacao-antecipada-dialog";
 import { Button } from "@/components/ui/button";
 import { useDividas } from "@/hooks/use-dividas";
 import type { DividaComStatus } from "@/lib/queries/dividas";
@@ -15,6 +16,9 @@ export default function DividasPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [dividaEmEdicao, setDividaEmEdicao] = useState<DividaComStatus | null>(null);
 
+  const [quitacaoDialogOpen, setQuitacaoDialogOpen] = useState(false);
+  const [dividaParaQuitar, setDividaParaQuitar] = useState<DividaComStatus | null>(null);
+
   function abrirNova() {
     setDividaEmEdicao(null);
     setDialogOpen(true);
@@ -23,6 +27,11 @@ export default function DividasPage() {
   function abrirEdicao(divida: DividaComStatus) {
     setDividaEmEdicao(divida);
     setDialogOpen(true);
+  }
+
+  function abrirQuitacaoAntecipada(divida: DividaComStatus) {
+    setDividaParaQuitar(divida);
+    setQuitacaoDialogOpen(true);
   }
 
   return (
@@ -52,13 +61,23 @@ export default function DividasPage() {
       )}
 
       {dividas && dividas.length > 0 && (
-        <DividasTable dividas={dividas} onEditar={abrirEdicao} />
+        <DividasTable
+          dividas={dividas}
+          onEditar={abrirEdicao}
+          onQuitarAntecipadamente={abrirQuitacaoAntecipada}
+        />
       )}
 
       <DividaFormDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         divida={dividaEmEdicao}
+      />
+
+      <QuitacaoAntecipadaDialog
+        open={quitacaoDialogOpen}
+        onOpenChange={setQuitacaoDialogOpen}
+        divida={dividaParaQuitar}
       />
     </div>
   );

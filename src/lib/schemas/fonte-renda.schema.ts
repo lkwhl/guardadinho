@@ -5,7 +5,7 @@ export const IncomeSourceInputSchema = z
     nome: z.string().trim().min(1, "Informe o nome da fonte de renda"),
     categoria_id: z.string().min(1, "Selecione a categoria"),
     tipo: z.enum(
-      ["nota_fiscal", "outro", "clt"],
+      ["nota_fiscal", "mei", "outro", "clt"],
       "Selecione o tipo da fonte de renda"
     ),
     tipo_valor: z.enum(["fixo", "variavel"], "Selecione o tipo de valor"),
@@ -24,22 +24,38 @@ export const IncomeSourceInputSchema = z
       .max(31, "Informe um dia entre 1 e 31"),
     ativo: z.boolean(),
   })
-  .refine((data) => data.tipo_valor !== "fixo" || data.valor_bruto !== null, {
-    message: "Informe o valor bruto para uma fonte de renda de valor fixo",
+  .refine((data) => data.tipo === "nota_fiscal" || data.valor_bruto === null, {
+    message: "Valor bruto é exclusivo de fontes do tipo PJ (ME)",
     path: ["valor_bruto"],
   })
-  .refine((data) => data.tipo === "nota_fiscal" || data.tipo_valor === "fixo", {
-    message: "Fontes do tipo CLT ou Outro só aceitam valor fixo",
-    path: ["tipo_valor"],
-  })
-  .refine((data) => data.tipo === "nota_fiscal" || data.valor_liquido !== null, {
-    message: "Informe o valor líquido para fontes do tipo CLT ou Outro",
-    path: ["valor_liquido"],
-  })
-  .refine((data) => data.tipo !== "nota_fiscal" || data.valor_liquido === null, {
-    message: "Fontes do tipo Nota fiscal não devem informar valor líquido",
-    path: ["valor_liquido"],
-  });
+  .refine(
+    (data) => data.tipo !== "nota_fiscal" || data.tipo_valor !== "fixo" || data.valor_bruto !== null,
+    {
+      message: "Informe o valor bruto para uma fonte de renda de valor fixo",
+      path: ["valor_bruto"],
+    }
+  )
+  .refine(
+    (data) => data.tipo === "nota_fiscal" || data.tipo === "mei" || data.tipo_valor === "fixo",
+    {
+      message: "Fontes do tipo CLT ou Outros só aceitam valor fixo",
+      path: ["tipo_valor"],
+    }
+  )
+  .refine(
+    (data) => data.tipo === "nota_fiscal" || data.tipo_valor !== "fixo" || data.valor_liquido !== null,
+    {
+      message: "Informe o valor líquido para fontes de valor fixo do tipo MEI, CLT ou Outros",
+      path: ["valor_liquido"],
+    }
+  )
+  .refine(
+    (data) => (data.tipo !== "nota_fiscal" && data.tipo_valor === "fixo") || data.valor_liquido === null,
+    {
+      message: "Valor líquido só pode ser informado para fontes fixas de MEI, CLT ou Outros",
+      path: ["valor_liquido"],
+    }
+  );
 
 export type IncomeSourceInput = z.infer<typeof IncomeSourceInputSchema>;
 
@@ -47,7 +63,7 @@ export const IncomeSourceSchema = z.object({
   id: z.string(),
   nome: z.string(),
   categoria_id: z.string(),
-  tipo: z.enum(["nota_fiscal", "outro", "clt"]),
+  tipo: z.enum(["nota_fiscal", "mei", "outro", "clt"]),
   tipo_valor: z.enum(["fixo", "variavel"]),
   valor_bruto: z.number().nullable(),
   valor_liquido: z.number().nullable(),

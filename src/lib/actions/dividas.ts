@@ -1,7 +1,10 @@
 import { DividaSchema, type DividaInput } from "@/lib/schemas/divida.schema";
+import type { QuitacaoAntecipadaInput } from "@/lib/schemas/quitacao-antecipada.schema";
 import { createClient } from "@/lib/supabase/server";
 
 const ERRO_GENERICO_MSG = "Não foi possível salvar a dívida. Tente novamente.";
+const ERRO_QUITACAO_MSG =
+  "Não foi possível processar a quitação antecipada. Tente novamente.";
 
 export class DividaError extends Error {
   status: number;
@@ -58,6 +61,36 @@ export async function atualizarDivida(id: string, input: DividaInput) {
 
   if (error) {
     throw new DividaError(ERRO_GENERICO_MSG, 503);
+  }
+
+  return DividaSchema.parse(data);
+}
+
+/**
+ * Chama a função RPC `fn_quitar_antecipadamente_divida` (spec 023, ADR-001):
+ * abate o valor declarado do saldo restante e, dentro da mesma transação de
+ * banco, quita a dívida (RF03) ou recalcula parcela/quantidade conforme a
+ * estratégia (RF05-RF09) — atomicamente, incluindo a confirmação da
+ * transação quando `transacao_id` é informado (RF13).
+ */
+export async function quitarAntecipadamente(id: string, input: QuitacaoAntecipadaInput) {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase.rpc("fn_quitar_antecipadamente_divida", {
+    p_divida_id: id,
+    p_valor_abatido: input.valor,
+    p_estrategia: input.estrategia ?? null,
+    p_transacao_id: input.transacao_id ?? null,
+  });
+
+  if (error) {
+    if (error.code === "P0002") {
+      throw new DividaError(error.message, 404);
+    }
+    if (error.code === "22023") {
+      throw new DividaError(error.message, 409);
+    }
+    throw new DividaError(ERRO_QUITACAO_MSG, 503);
   }
 
   return DividaSchema.parse(data);

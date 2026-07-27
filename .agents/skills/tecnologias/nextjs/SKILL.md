@@ -31,7 +31,7 @@ que esta versão tem breaking changes vs. o que está no treinamento da IA.
   versões do App Router).
 - Use Server Components por padrão para páginas; marque `"use client"`
   apenas nos componentes que realmente precisam de estado/interatividade
-  (forms, gráficos Tremor, tabelas TanStack Table).
+  (forms, gráficos Recharts, tabelas TanStack Table).
 - Use `src/proxy.ts` (não `middleware.ts`) para lógica que roda antes da
   rota, com a função exportada chamada `proxy` (não `middleware`). Confirme
   qualquer rota nova que precise de proteção de sessão contra o `matcher`

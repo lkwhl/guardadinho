@@ -14,7 +14,7 @@ export const TransacaoSchema = z.object({
   tipo: z.enum(["receita", "despesa"]),
   pago: z.boolean(),
   origem: z.enum(["manual", "gerado"]),
-  fonte_tipo: z.enum(["nota_fiscal", "outro", "clt"]).nullable(),
+  fonte_tipo: z.enum(["nota_fiscal", "mei", "outro", "clt"]).nullable(),
   created_at: z.string(),
 });
 

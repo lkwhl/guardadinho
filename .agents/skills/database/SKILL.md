@@ -4,19 +4,22 @@ description: >-
   Schema Supabase/Postgres do Guardadinho — tabelas, relacionamentos, RLS e
   migrations. Use ao criar ou alterar tabelas, ao escrever queries que
   cruzam categories/recurring_rules/income_sources/pj_tax_config/
-  transactions, ou ao decidir índices/constraints. Para as policies de RLS
-  em si, ver skill seguranca; para a lógica de projeção, ver skill
-  projecao-financeira.
+  transactions/dividas/configuracao_reserva, ou ao decidir
+  índices/constraints. Para as policies de RLS em si, ver skill seguranca;
+  para a lógica de projeção, ver skill projecao-financeira.
 ---
 
 # Database
 
 ## Visão geral
 
-Cinco tabelas compõem o domínio: `categories`, `recurring_rules`,
-`income_sources`, `pj_tax_config` e `transactions` — todas com `user_id`
-desde o início. O schema completo, com tipos e regras de negócio, está em
-`.spec/prd.md` → Modelo de dados; esta skill cobre como trabalhar com ele.
+Sete tabelas compõem o domínio: `categories`, `recurring_rules`,
+`income_sources`, `pj_tax_config`, `transactions`, `dividas` e
+`configuracao_reserva` — todas com `user_id` desde o início. O schema
+completo, com tipos e regras de negócio, está em `.spec/prd.md` → Modelo de
+dados; esta skill cobre como trabalhar com ele. Não há diretório de
+migrations no repo — alterações de schema são aplicadas manualmente no
+painel do Supabase (`ALTER TABLE`), documentadas como ADR no PRD.
 
 ## Regras (faça)
 
@@ -47,6 +50,15 @@ desde o início. O schema completo, com tipos e regras de negócio, está em
   timezone).
 - Prefira `select` explícito de colunas em queries que alimentam o
   dashboard, evitando `select("*")` quando só um subconjunto é usado.
+- Quando uma escrita precisar de atomicidade real entre a tabela de
+  domínio e `transactions` (ex.: criar/editar `recurring_rules`/`dividas`
+  materializa parcelas futuras na mesma operação), crie uma função RPC no
+  Postgres (`fn_upsert_recurring_rule`, `fn_upsert_divida`,
+  `fn_editar_receita_em_massa`, `fn_quitar_antecipadamente_divida`),
+  chamada explicitamente via `supabase.rpc(...)` a partir do Route
+  Handler — nunca como trigger automático. O client Supabase (JS) não
+  garante transação atômica multi-tabela sem uma função de banco (ver
+  ADR-057 em `.spec/prd.md`).
 
 ## Anti-padrões (não faça)
 

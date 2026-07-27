@@ -29,7 +29,7 @@ Skills vivem em `.agents/skills/` (expostas ao Claude Code via symlinks em
 | `tecnologias/supabase` | Client Supabase, Auth, RLS |
 | `tecnologias/tanstack` | TanStack Query + Table |
 | `tecnologias/forms` | react-hook-form + zod |
-| `tecnologias/tremor` | Componentes de gráfico do dashboard |
+| `tecnologias/recharts` | Componentes de gráfico do dashboard |
 | `tecnologias/pwa-serwist` | Configuração PWA via Serwist |
 
 ## Comandos úteis

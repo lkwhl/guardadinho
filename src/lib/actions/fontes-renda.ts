@@ -24,8 +24,10 @@ function linhaParaGravar(input: IncomeSourceInput) {
     categoria_id: input.categoria_id,
     tipo: input.tipo,
     tipo_valor: input.tipo_valor,
-    valor_bruto: input.tipo_valor === "fixo" ? input.valor_bruto : null,
-    valor_liquido: input.tipo === "nota_fiscal" ? null : input.valor_liquido,
+    valor_bruto:
+      input.tipo === "nota_fiscal" && input.tipo_valor === "fixo" ? input.valor_bruto : null,
+    valor_liquido:
+      input.tipo !== "nota_fiscal" && input.tipo_valor === "fixo" ? input.valor_liquido : null,
     dia_recebimento: input.dia_recebimento,
     ativo: input.ativo,
   };

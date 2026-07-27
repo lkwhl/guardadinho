@@ -73,6 +73,7 @@ export function EditarReceitaEmMassaDialog({
       ? (fontesRenda?.find((f) => f.id === fonte) ?? null)
       : null;
   const exigeValorLiquido = fonte === CENARIO_VALOR || fonteSelecionada?.tipo !== "nota_fiscal";
+  const ocultarValorBruto = !!fonteSelecionada && fonteSelecionada.tipo !== "nota_fiscal";
 
   const previewHabilitado = !!fonte && !!mesInicio && !!mesFim && mesFim >= mesInicio;
   const preview = usePreviewReceitaEmMassa(
@@ -83,7 +84,8 @@ export function EditarReceitaEmMassaDialog({
   );
 
   function onSubmit(data: FormValues) {
-    if (!data.fonte || data.valor === null) return;
+    const valorFinal = ocultarValorBruto ? data.valor_liquido : data.valor;
+    if (!data.fonte || valorFinal === null) return;
     setErro(null);
 
     editar.mutate(
@@ -91,7 +93,7 @@ export function EditarReceitaEmMassaDialog({
         income_source_id: data.fonte === CENARIO_VALOR ? null : data.fonte,
         mes_inicio: data.mes_inicio,
         mes_fim: data.mes_fim,
-        valor: data.valor,
+        valor: valorFinal,
         valor_liquido: exigeValorLiquido ? (data.valor_liquido ?? undefined) : undefined,
       },
       {
@@ -114,8 +116,9 @@ export function EditarReceitaEmMassaDialog({
     !!mesInicio &&
     !!mesFim &&
     mesFim >= mesInicio &&
-    !!watch("valor") &&
-    (!exigeValorLiquido || !!watch("valor_liquido"));
+    (ocultarValorBruto
+      ? !!watch("valor_liquido")
+      : !!watch("valor") && (!exigeValorLiquido || !!watch("valor_liquido")));
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -151,16 +154,18 @@ export function EditarReceitaEmMassaDialog({
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="valor">Novo valor bruto</Label>
-                <Controller
-                  control={control}
-                  name="valor"
-                  render={({ field }) => (
-                    <CurrencyInput id="valor" value={field.value} onChange={field.onChange} />
-                  )}
-                />
-              </div>
+              {!ocultarValorBruto && (
+                <div className="space-y-2">
+                  <Label htmlFor="valor">Novo valor bruto</Label>
+                  <Controller
+                    control={control}
+                    name="valor"
+                    render={({ field }) => (
+                      <CurrencyInput id="valor" value={field.value} onChange={field.onChange} />
+                    )}
+                  />
+                </div>
+              )}
 
               {exigeValorLiquido && (
                 <div className="space-y-2">

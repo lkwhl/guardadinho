@@ -16,6 +16,12 @@ export interface DividaComStatus extends Divida {
   quitada: boolean;
 }
 
+/** Resposta de `POST /api/dividas/[id]/quitacao-antecipada` (spec 023). */
+export interface QuitacaoAntecipadaResultado {
+  divida: DividaComStatus;
+  plano: { quantidade_parcelas_restantes: number; valor_parcela: number } | null;
+}
+
 export async function listarDividas(): Promise<Divida[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

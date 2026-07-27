@@ -3,8 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getJson, patchJson, postJson } from "@/lib/http-error";
-import type { DividaComStatus } from "@/lib/queries/dividas";
+import type { DividaComStatus, QuitacaoAntecipadaResultado } from "@/lib/queries/dividas";
 import type { Divida, DividaInput } from "@/lib/schemas/divida.schema";
+import type { QuitacaoAntecipadaInput } from "@/lib/schemas/quitacao-antecipada.schema";
 
 export const dividasKeys = {
   all: ["dividas"] as const,
@@ -43,6 +44,24 @@ export function useAtualizarDivida() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: DividaInput }) =>
       patchJson<Divida>(`/api/dividas/${id}`, input),
+    onSuccess: () => invalidarTudo(queryClient),
+  });
+}
+
+/**
+ * Quitação antecipada de uma dívida (spec 023) — abate o valor informado e
+ * recalcula parcela/quantidade (ou quita totalmente); pode marcar uma
+ * transação como paga junto, quando `transacao_id` é informado.
+ */
+export function useQuitarAntecipadamente() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: QuitacaoAntecipadaInput }) =>
+      postJson<QuitacaoAntecipadaResultado>(
+        `/api/dividas/${id}/quitacao-antecipada`,
+        input
+      ),
     onSuccess: () => invalidarTudo(queryClient),
   });
 }

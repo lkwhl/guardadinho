@@ -90,7 +90,10 @@ estão variando mês a mês, em vez de só um livro-caixa do passado.
 - **Banco de dados:** Supabase (PostgreSQL + Auth + RLS), projeto criado na
   nuvem, plano free tier.
 - **UI:** Tailwind CSS, shadcn/ui
-- **Gráficos:** Tremor
+- **Gráficos:** Recharts — substituiu Tremor (ver
+  [ADR-032](#adr-032--recharts-como-biblioteca-de-gráficos-revertendo-adr-006-spec-005--adr-004-spec-006--adr-022));
+  `@tremor/react` exige `react@^18`, incompatível com `react@19.2.4` usado
+  no projeto
 - **Forms:** react-hook-form + zod (schema compartilhado form ↔ Route Handler)
 - **Tabelas:** TanStack Table
 - **Data fetching:** TanStack Query
@@ -122,29 +125,78 @@ usa valor fixo — estima pela média das últimas N transações reais associad
 à regra (ver RF03).
 
 ### `income_sources`
-Fontes de renda PJ.
-- `id` uuid PK · `nome` string
-- `tipo` string (`prolabore` \| `nota_fiscal` \| `outro`)
-- `valor_bruto` decimal · `dia_recebimento` int · `ativo` boolean
+Fontes de renda PJ. `tipo = prolabore` foi removido do enum sem migração de
+dados — pró-labore hoje é derivado da nota fiscal + `pj_tax_config`, não uma
+fonte de renda independente (ver
+[ADR-013](#adr-013--pró-labore-é-um-valor-fixo-em-r-não-um-percentual-da-nota-fiscal)
+e
+[ADR-015](#adr-015--remoção-do-tipo-prolabore-de-income_sources-sem-migração-de-dados)).
+- `id` uuid PK · `nome` string · `categoria_id` FK → categories
+  ([ADR-021](#adr-021--income_sources-ganha-categoria_id-obrigatória-mesmo-padrão-de-recurring_rules))
+- `tipo` string (`nota_fiscal` \| `outro` \| `clt`)
+- `tipo_valor` string (`fixo` \| `variavel`) — só `nota_fiscal` aceita
+  `variavel`, estimado pela média das últimas transações reais
+  ([ADR-012](#adr-012--fontes-de-renda-variáveis-seguem-o-mesmo-padrão-fixovariável-de-recurring_rules))
+- `valor_bruto` decimal, nullable — obrigatório quando `tipo_valor = fixo`
+- `valor_liquido` decimal, nullable — obrigatório para `tipo != nota_fiscal`
+  (renda já líquida, sem cálculo via `pj_tax_config`;
+  [ADR-052](#adr-052--income_sources-ganha-valor_liquido-obrigatório-só-fora-de-nota-fiscal))
+- `dia_recebimento` int · `ativo` boolean
 
 ### `pj_tax_config`
 Percentuais tributários informados manualmente (sem cálculo automático de
 teto/piso do INSS), versionados por vigência.
 - `id` uuid PK · `vigencia_inicio` date · `vigencia_fim` date, nullable
   (nulo = vigência atual)
-- `inss_percentual` decimal — aplicado sobre `income_sources` do tipo
-  `prolabore`
+- `inss_percentual` decimal — aplicado sobre a parte de `pró-labore` da
+  receita `nota_fiscal`
 - `simples_percentual` decimal — aplicado sobre `income_sources` do tipo
   `nota_fiscal`
+- `valor_prolabore` decimal — valor fixo em R$ do pró-labore, independente
+  do valor da nota fiscal em cada mês, versionado na mesma vigência
+  ([ADR-013](#adr-013--pró-labore-é-um-valor-fixo-em-r-não-um-percentual-da-nota-fiscal),
+  [ADR-014](#adr-014--valor_prolabore-versionado-na-mesma-vigência-de-pj_tax_config))
+
+### `dividas`
+Empréstimo/financiamento com parcela fixa e quantidade total de parcelas,
+sem cálculo de juros (ver
+[ADR-035](#adr-035--dívida-sem-cálculo-de-juros)). Materializa
+`transactions` via `divida_id`, mesmo padrão de `recurring_rules`
+([ADR-036](#adr-036--dívida-materializa-transactions-via-divida_id-mesmo-padrão-de-recurring_rules)).
+- `id` uuid PK · `categoria_id` FK → categories · `nome` string
+- `valor_parcela` decimal · `quantidade_parcelas` int · `dia_vencimento` int
+- `data_inicio` date · `ativo` boolean
+- "Parcelas pagas"/quitação não são colunas persistidas — sempre contadas a
+  partir de `transactions` com `divida_id` correspondente e `pago = true`
+  ([ADR-037](#adr-037--quitação-de-dívida-derivada-por-contagem-de-transactions-confirmadas-sem-coluna-parcelas-pagas)).
+
+### `configuracao_reserva`
+Meta de reserva percentual configurável pelo usuário — uma linha por
+usuário, sem vigência histórica (diferente de `pj_tax_config`, pois é um
+alvo de exibição prospectivo, não um dado que afeta `valor_liquido` já
+materializado;
+[ADR-042](#adr-042--nova-tabela-configuracao_reserva-sem-vigência-histórica)).
+- `meta_percentual` decimal
 
 ### `transactions`
 Fato consumado ou projetado (`pago = false` para projeções materializadas).
 - `id` uuid PK · `categoria_id` FK → categories
 - `recurring_rule_id` FK → recurring_rules, nullable
 - `income_source_id` FK → income_sources, nullable
+- `divida_id` FK → dividas, nullable
+  ([ADR-036](#adr-036--dívida-materializa-transactions-via-divida_id-mesmo-padrão-de-recurring_rules))
 - `data` date · `mes_referencia` string (ex: "2026-08")
 - `valor` decimal (bruto) · `valor_liquido` decimal, nullable (calculado
   quando origem é `income_sources`, cruzando com `pj_tax_config` vigente)
+- `valor_projetado` decimal, nullable — estimativa original guardada na
+  geração de transação de regra/fonte `tipo_valor = variavel`, nunca
+  sobrescrita depois, usada para medir divergência estimativa vs. real
+  ([ADR-027](#adr-027--nova-coluna-valor_projetado-sem-tabela-de-histórico-separada),
+  [ADR-028](#adr-028--valor_projetado-fica-null-para-regrasfontes-de-tipo-fixo))
+- `fonte_tipo` string, nullable (`nota_fiscal` \| `outro` \| `clt`) —
+  método de cálculo do valor líquido da receita; `null` tratado como
+  `nota_fiscal` para transações anteriores a esta coluna
+  ([ADR-054](#adr-054--transactions-ganha-fonte_tipo-para-registrar-o-método-de-cálculo-do-valor-líquido))
 - `tipo` string (`receita` \| `despesa`) · `pago` boolean
 - `origem` string (`manual` \| `gerado`)
 
@@ -1360,6 +1412,138 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   o gráfico anual (`DividasRecorrentesChart`), que soma pago+projetado por
   mês sem separar os dois. _(origem: spec
   022-dashboard-dividas-pago-projetado-proximo-mes)_
+
+### ADR-080 — Função RPC dedicada para quitação antecipada de dívida
+- **Contexto:** a quitação antecipada toca a dívida e potencialmente várias
+  `transactions` (atualização e exclusão) e, quando aplicável, a própria
+  confirmação de pagamento — exige atomicidade real entre múltiplas tabelas.
+- **Decisão:** criar `fn_quitar_antecipadamente_divida`, chamada
+  explicitamente via `supabase.rpc(...)`, nunca como trigger — mesmo padrão
+  do ADR-057.
+- **Motivo:** reaproveita um padrão já validado no projeto; o client
+  Supabase não garante transação atômica multi-tabela sem uma função de
+  banco.
+- **Consequências:** mais uma função PL/pgSQL no domínio de dívidas, ao
+  lado de `fn_upsert_divida`. _(origem: spec
+  023-quitacao-antecipada-dividas)_
+
+### ADR-081 — Parcelas recalculadas na quitação antecipada sempre uniformes, sem parcela residual
+- **Contexto:** era preciso decidir como tratar o resto de arredondamento
+  ao dividir o saldo restante entre as parcelas recalculadas após uma
+  quitação antecipada.
+- **Decisão:** em ambas as estratégias de recálculo (manter valor da
+  parcela ou manter quantidade de parcelas), todas as parcelas restantes
+  recebem o mesmo valor uniforme, aceitando uma pequena diferença de
+  centavos entre a soma das parcelas e o saldo restante exato.
+- **Motivo:** decisão explícita do usuário — evita introduzir o conceito de
+  "parcela final diferente" e mantém compatibilidade com o campo único
+  `valor_parcela` já existente em `dividas`, sem exigir valor individual
+  por transação.
+- **Consequências:** a soma exata das parcelas recalculadas pode divergir
+  do saldo restante em poucos centavos; aceito como simplificação.
+  _(origem: spec 023-quitacao-antecipada-dividas)_
+
+### ADR-082 — Sem histórico de quitações antecipadas de dívida
+- **Contexto:** era preciso decidir se cada quitação antecipada vira um
+  registro consultável depois (quando/quanto foi abatido).
+- **Decisão:** nenhuma tabela/coluna nova para esse histórico — só o
+  estado atual recalculado (`valor_parcela`, `quantidade_parcelas`,
+  `transactions` ajustadas) é mantido.
+- **Motivo:** decisão explícita do usuário, mesmo espírito do critério já
+  usado para "parcelas pagas" de dívidas — evita duplicar dados/fontes de
+  verdade sem um caso de uso definido de "consultar depois".
+- **Consequências:** não é possível auditar depois quanto foi abatido
+  antecipadamente em cada operação; só o estado final é visível. _(origem:
+  spec 023-quitacao-antecipada-dividas)_
+
+### ADR-083 — Quitação antecipada restrita a dívidas ativas
+- **Contexto:** dívidas inativas (`ativo = false`) podem ter parcelas
+  futuras já materializadas.
+- **Decisão:** quitação antecipada só é permitida para dívidas com
+  `ativo = true`; a ação fica indisponível para dívidas inativas.
+- **Motivo:** decisão explícita do usuário — simplifica o caso de uso e
+  evita ambiguidade sobre reativar implicitamente uma dívida pausada ao
+  tentar quitá-la.
+- **Consequências:** o usuário precisa reativar a dívida (catch-up do
+  ADR-058) antes de poder quitá-la antecipadamente. _(origem: spec
+  023-quitacao-antecipada-dividas)_
+
+### ADR-084 — Prévia da quitação antecipada calculada no client, reaproveitando a fórmula do RPC
+- **Contexto:** era preciso decidir onde calcular a prévia do novo plano
+  de parcelas — no client (TypeScript) ou via uma chamada prévia de
+  "simulação" ao backend.
+- **Decisão:** a prévia é calculada inteiramente no client, com a mesma
+  fórmula aritmética simples aplicada pelo RPC, sem endpoint de simulação
+  adicional.
+- **Motivo:** a fórmula é trivial (poucas linhas); evita um endpoint extra
+  só para prévia. Mesmo trade-off já aceito no ADR-057 (lógica duplicada
+  entre TypeScript e PL/pgSQL).
+- **Consequências:** qualquer mudança futura na fórmula de recálculo
+  precisa ser replicada em dois lugares (client e RPC) — mesmo risco já
+  aceito anteriormente. _(origem: spec 023-quitacao-antecipada-dividas)_
+
+### ADR-085 — Relabel de "Nota fiscal" para "PJ (ME)" sem renomear o valor do enum
+- **Contexto:** o rótulo "Nota fiscal" não deixa claro que se trata do regime PJ
+  Microempresa/Simples Nacional, mas o valor interno `nota_fiscal` já é usado em
+  várias camadas (schema, `fonte_tipo` de transações, lógica de materialização).
+- **Decisão:** mudar apenas o texto exibido na UI para "PJ (ME)"; manter
+  `nota_fiscal` como valor interno do enum em `income_sources.tipo` e
+  `transactions.fonte_tipo`.
+- **Motivo:** decisão explícita do usuário — renomear o valor do enum exigiria
+  migração de dados e atualização de constraints sem nenhum ganho funcional, já que
+  o valor interno nunca é exposto diretamente ao usuário fora dos rótulos mapeados.
+- **Consequências:** todo texto de UI que usa o rótulo de `nota_fiscal` foi
+  atualizado; código e nomes de coluna continuam usando `nota_fiscal` como
+  identificador técnico, uma pequena divergência entre nome de código e nome de
+  produto, aceita pelo usuário. _(origem: spec 024-modos-recebimento-salario)_
+
+### ADR-086 — MEI aceita valor variável, diferente de CLT/Outros
+- **Contexto:** CLT/Outros (spec 012, ADR-053) foram restritos a
+  `tipo_valor = fixo` por representarem salário/renda fixa mensal. MEI, por outro
+  lado, pode ter faturamento variável mês a mês, mesmo sem tributação calculada.
+- **Decisão:** `mei` é adicionado ao mesmo grupo de `nota_fiscal` para fins de
+  `tipo_valor = variavel`; `outro`/`clt` continuam restritos a `fixo`, sem mudança.
+- **Motivo:** decisão explícita do usuário — MEI variável é um caso de uso real
+  identificado na clarificação da spec 024, enquanto CLT/Outros seguem
+  representando renda fixa por definição de produto.
+- **Consequências:** a materialização precisa de um caminho de estimativa por
+  média histórica que não existia para tipos não-tributados (ADR-087), aumentando
+  levemente a complexidade do branch de fontes não-PJ(ME) em
+  `materializar-projecao.ts`. _(origem: spec 024-modos-recebimento-salario)_
+
+### ADR-087 — Estimativa de MEI variável usa média do valor líquido histórico, não do bruto
+- **Contexto:** a estimativa por média já existente (`buscarUltimasTransacoesReais`)
+  lia apenas a coluna `valor` (bruto) das últimas transações reais, pensada para
+  fontes tributadas onde bruto→líquido é recalculado via `pj_tax_config`. MEI
+  variável não tem esse cálculo.
+- **Decisão:** para fontes `mei` com `tipo_valor = variavel`, a estimativa do mês
+  usa a média do `valor_liquido` das últimas transações reais confirmadas, não a
+  média do `valor` bruto.
+- **Motivo:** decisão explícita do usuário — como não há `pj_tax_config` para MEI, a
+  única grandeza que faz sentido projetar é o líquido histórico realmente recebido.
+- **Consequências:** `buscarUltimasTransacoesReais` ganhou um parâmetro opcional de
+  coluna (`valor` ou `valor_liquido`), extensão aditiva sem impacto nas demais
+  chamadas (regras recorrentes, PJ (ME)). _(origem: spec
+  024-modos-recebimento-salario)_
+
+### ADR-088 — `valor_bruto` exclusivo de PJ (ME); MEI/CLT/Outros só têm `valor_liquido`
+- **Contexto:** o cadastro de fonte de renda exigia `valor_bruto` para qualquer
+  tipo de valor fixo, inclusive `outro`/`clt`, mas nenhum cálculo em
+  `materializar-projecao.ts` ou `marcarComoPaga` usava esse bruto para tipos
+  não-tributados — um campo coletado sem propósito, herdado do schema anterior à
+  spec 012.
+- **Decisão:** `valor_bruto` passa a ser exigido/exibido apenas quando
+  `tipo = 'nota_fiscal'`. Para `mei`/`outro`/`clt`, o cadastro pede só
+  `valor_liquido`; ao gerar ou editar a transação, `transactions.valor` recebe o
+  mesmo valor de `valor_liquido` para esses três tipos.
+- **Motivo:** decisão explícita do usuário, alinhada ao objetivo original da spec
+  012 ("o valor que ele recebe já é líquido") — o bruto nunca foi usado nesses
+  casos e só duplicava a entrada de dados do usuário.
+- **Consequências:** a tela de transações mostra o mesmo número nas colunas
+  "Valor" e "Valor líquido" para receitas MEI/CLT/Outros. Somatórios de saldo que
+  já usam o padrão `valor_liquido ?? valor` (`queries/projecao.ts`) continuam
+  corretos sem mudança, pois os dois campos passam a ser idênticos para esses
+  tipos. _(origem: spec 024-modos-recebimento-salario)_
 
 ## Questões em aberto e riscos
 

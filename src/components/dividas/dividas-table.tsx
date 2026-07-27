@@ -9,7 +9,7 @@ import {
   useReactTable,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, Pencil } from "lucide-react";
+import { ArrowUpDown, HandCoins, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
@@ -33,11 +33,16 @@ const formatterMoeda = new Intl.NumberFormat("pt-BR", {
 interface DividasTableProps {
   dividas: DividaComStatus[];
   onEditar: (divida: DividaComStatus) => void;
+  onQuitarAntecipadamente: (divida: DividaComStatus) => void;
 }
 
 const columnHelper = createColumnHelper<DividaComStatus>();
 
-export function DividasTable({ dividas, onEditar }: DividasTableProps) {
+export function DividasTable({
+  dividas,
+  onEditar,
+  onQuitarAntecipadamente,
+}: DividasTableProps) {
   const { data: categorias } = useCategorias();
   const atualizar = useAtualizarDivida();
   const [sorting, setSorting] = useState<SortingState>([]);
@@ -114,14 +119,26 @@ export function DividasTable({ dividas, onEditar }: DividasTableProps) {
       id: "acoes",
       header: "",
       cell: (info) => (
-        <button
-          type="button"
-          onClick={() => onEditar(info.row.original)}
-          aria-label={`Editar ${info.row.original.nome}`}
-          className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Pencil className="size-4" />
-        </button>
+        <div className="flex gap-1">
+          {info.row.original.ativo && !info.row.original.quitada && (
+            <button
+              type="button"
+              onClick={() => onQuitarAntecipadamente(info.row.original)}
+              aria-label={`Quitar antecipadamente ${info.row.original.nome}`}
+              className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <HandCoins className="size-4" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onEditar(info.row.original)}
+            aria-label={`Editar ${info.row.original.nome}`}
+            className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Pencil className="size-4" />
+          </button>
+        </div>
       ),
     }),
   ];

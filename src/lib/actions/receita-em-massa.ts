@@ -26,7 +26,8 @@ export class ReceitaEmMassaError extends Error {
  * `fn_editar_receita_em_massa` — grava todas as transações elegíveis numa
  * única transação de banco (RF07/RNF-A: tudo ou nada), recalculando
  * `valor_liquido` por vigência para fontes `nota_fiscal` (ou `fonte_tipo`
- * nulo) e usando o líquido informado para fontes `outro`/`clt` (RF04/RF05).
+ * nulo) e usando o líquido informado para fontes `mei`/`outro`/`clt`
+ * (RF04/RF05, spec 024).
  */
 export async function editarReceitaEmMassa(
   input: ReceitaEmMassaInput

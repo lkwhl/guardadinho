@@ -2,6 +2,8 @@ import { addDays, addMonths, format, subMonths } from "date-fns";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import type { EstrategiaQuitacaoAntecipada } from "@/lib/schemas/quitacao-antecipada.schema";
+
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -87,4 +89,55 @@ const MESES_ABREVIADOS = [
 export function formatarMesLabel(mesReferencia: string): string {
   const [ano, mes] = mesReferencia.split("-");
   return `${MESES_ABREVIADOS[Number(mes) - 1]} de ${ano}`;
+}
+
+export interface PlanoQuitacaoAntecipada {
+  quitada: boolean;
+  quantidade_parcelas_restantes: number;
+  valor_parcela: number;
+}
+
+/**
+ * Prévia do plano de quitação antecipada (RF07, spec 023), calculada no
+ * client com a mesma fórmula aplicada por `fn_quitar_antecipadamente_divida`
+ * (ADR-005) — sem chamada de rede extra de simulação. `incluiTransacaoAtual`
+ * indica se o abatimento acontece junto da confirmação de uma parcela do mês
+ * (que sai do total de parcelas restantes antes de recalcular as demais).
+ */
+export function calcularPlanoQuitacaoAntecipada(params: {
+  parcelasRestantesAntes: number;
+  valorParcelaAtual: number;
+  valorAbatido: number;
+  incluiTransacaoAtual: boolean;
+  estrategia: EstrategiaQuitacaoAntecipada;
+}): PlanoQuitacaoAntecipada {
+  const {
+    parcelasRestantesAntes,
+    valorParcelaAtual,
+    valorAbatido,
+    incluiTransacaoAtual,
+    estrategia,
+  } = params;
+
+  const saldoRestanteAtual = parcelasRestantesAntes * valorParcelaAtual;
+  const saldoApos = saldoRestanteAtual - valorAbatido;
+
+  if (saldoApos <= 0) {
+    return { quitada: true, quantidade_parcelas_restantes: 0, valor_parcela: 0 };
+  }
+
+  const parcelasConsideradas = parcelasRestantesAntes - (incluiTransacaoAtual ? 1 : 0);
+
+  const novaQuantidade =
+    estrategia === "manter_valor_parcela"
+      ? Math.ceil(saldoApos / valorParcelaAtual)
+      : Math.max(1, parcelasConsideradas);
+
+  const novoValor = Math.round((saldoApos / novaQuantidade) * 100) / 100;
+
+  return {
+    quitada: false,
+    quantidade_parcelas_restantes: novaQuantidade,
+    valor_parcela: novoValor,
+  };
 }

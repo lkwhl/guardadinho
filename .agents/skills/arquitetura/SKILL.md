@@ -86,6 +86,14 @@ src/
   o client Supabase direto de um componente (ver skill `tecnologias/tanstack`).
 - Schemas zod em `lib/schemas/` são a única fonte de validação, usados tanto
   no `react-hook-form` (client) quanto no Route Handler (server).
+- Quando uma mutation em `lib/actions/` precisa de atomicidade real entre
+  mais de uma tabela (ex.: gravar uma `recurring_rule`/`divida` e
+  materializar/propagar `transactions` na mesma operação), chame uma
+  função RPC do Postgres via `supabase.rpc(...)` a partir do Route
+  Handler, em vez de múltiplas chamadas `insert`/`update` sequenciais no
+  client Supabase (JS) — que não garante rollback entre elas. Padrão
+  detalhado na skill `database` (ADR-057, ADR-060, ADR-080 em
+  `.spec/prd.md`).
 
 ## Anti-padrões (não faça)
 

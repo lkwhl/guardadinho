@@ -30,9 +30,10 @@ import {
 } from "@/lib/schemas/fonte-renda.schema";
 
 const TIPO_LABEL: Record<IncomeSourceInput["tipo"], string> = {
-  nota_fiscal: "Nota fiscal",
-  outro: "Outro",
+  nota_fiscal: "PJ (ME)",
+  mei: "MEI",
   clt: "CLT",
+  outro: "Outros",
 };
 
 interface FonteRendaFormDialogProps {
@@ -78,8 +79,9 @@ export function FonteRendaFormDialog({
 
   const tipo = watch("tipo");
   const tipoValor = watch("tipo_valor");
-  const permiteVariavel = tipo === "nota_fiscal";
-  const exigeValorLiquido = tipo !== "nota_fiscal";
+  const permiteVariavel = tipo === "nota_fiscal" || tipo === "mei";
+  const mostrarValorBruto = tipo === "nota_fiscal" && tipoValor === "fixo";
+  const mostrarValorLiquido = tipo !== "nota_fiscal" && tipoValor === "fixo";
 
   useEffect(() => {
     if (open) {
@@ -104,10 +106,15 @@ export function FonteRendaFormDialog({
     if (!permiteVariavel && tipoValor === "variavel") {
       setValue("tipo_valor", "fixo");
     }
-    if (permiteVariavel) {
-      setValue("valor_liquido", null);
-    }
   }, [permiteVariavel, tipoValor, setValue]);
+
+  useEffect(() => {
+    if (!mostrarValorBruto) setValue("valor_bruto", null);
+  }, [mostrarValorBruto, setValue]);
+
+  useEffect(() => {
+    if (!mostrarValorLiquido) setValue("valor_liquido", null);
+  }, [mostrarValorLiquido, setValue]);
 
   function onSubmit(data: IncomeSourceInput) {
     const onSuccess = () => {
@@ -201,7 +208,7 @@ export function FonteRendaFormDialog({
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {tipoValor === "fixo" && (
+              {mostrarValorBruto && (
                 <div className="space-y-2">
                   <Label htmlFor="valor_bruto">Valor bruto</Label>
                   <Controller
@@ -224,7 +231,7 @@ export function FonteRendaFormDialog({
                 </div>
               )}
 
-              {exigeValorLiquido && (
+              {mostrarValorLiquido && (
                 <div className="space-y-2">
                   <Label htmlFor="valor_liquido">Valor líquido</Label>
                   <Controller

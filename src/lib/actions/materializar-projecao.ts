@@ -96,18 +96,21 @@ async function buscarUltimasTransacoesReais(
   supabase: SupabaseClient,
   campo: "recurring_rule_id" | "income_source_id",
   id: string,
-  n: number
+  n: number,
+  campoValor: "valor" | "valor_liquido" = "valor"
 ): Promise<number[]> {
   const { data, error } = await supabase
     .from("transactions")
-    .select("valor")
+    .select(campoValor)
     .eq(campo, id)
     .eq("pago", true)
     .order("data", { ascending: false })
     .limit(n);
 
   if (error) throw new ProjecaoError("Não foi possível buscar o histórico real.", 503);
-  return (data ?? []).map((t) => t.valor as number);
+  return (data ?? [])
+    .map((t) => (t as Record<string, number | null>)[campoValor])
+    .filter((v): v is number => v !== null);
 }
 
 interface NovaTransacao {
@@ -123,7 +126,7 @@ interface NovaTransacao {
   tipo: "receita" | "despesa";
   pago: boolean;
   origem: "manual" | "gerado";
-  fonte_tipo: "nota_fiscal" | "outro" | "clt" | null;
+  fonte_tipo: "nota_fiscal" | "mei" | "outro" | "clt" | null;
   user_id: string;
 }
 
@@ -244,7 +247,7 @@ export async function materializarProjecao(
           if (!config) {
             avisos.push(`Nenhuma configuração tributária vigente em ${mes} — receita do cenário pulada`);
           } else {
-            const resultado = calcularReceitaLiquida(cenario.valor_bruto, config);
+            const resultado = calcularReceitaLiquida(cenario.valor_bruto!, config);
             await inserirTransacao(supabase, {
               categoria_id: cenario.categoria_id,
               recurring_rule_id: null,
@@ -252,7 +255,7 @@ export async function materializarProjecao(
               divida_id: null,
               data: `${mes}-01`,
               mes_referencia: mes,
-              valor: cenario.valor_bruto,
+              valor: cenario.valor_bruto!,
               valor_liquido: resultado.valor_liquido,
               valor_projetado: null,
               tipo: "receita",
@@ -264,6 +267,7 @@ export async function materializarProjecao(
             criadas++;
           }
         } else {
+          const valorLiquidoCenario = cenario.valor_liquido!;
           await inserirTransacao(supabase, {
             categoria_id: cenario.categoria_id,
             recurring_rule_id: null,
@@ -271,8 +275,8 @@ export async function materializarProjecao(
             divida_id: null,
             data: `${mes}-01`,
             mes_referencia: mes,
-            valor: cenario.valor_bruto,
-            valor_liquido: cenario.valor_liquido!,
+            valor: valorLiquidoCenario,
+            valor_liquido: valorLiquidoCenario,
             valor_projetado: null,
             tipo: "receita",
             pago: false,
@@ -290,24 +294,25 @@ export async function materializarProjecao(
         }
 
         let valorBruto: number;
-        if (fonte.tipo_valor === "fixo") {
-          valorBruto = fonte.valor_bruto!;
-        } else {
-          const ultimas = await buscarUltimasTransacoesReais(
-            supabase,
-            "income_source_id",
-            fonte.id,
-            N_TRANSACOES_MEDIA
-          );
-          if (ultimas.length === 0) {
-            avisos.push(`Fonte de renda "${fonte.nome}" sem histórico real — pulada em ${mes}`);
-            continue;
-          }
-          valorBruto = media(ultimas);
-        }
-
         let valorLiquido: number;
+
         if (fonte.tipo === "nota_fiscal") {
+          if (fonte.tipo_valor === "fixo") {
+            valorBruto = fonte.valor_bruto!;
+          } else {
+            const ultimas = await buscarUltimasTransacoesReais(
+              supabase,
+              "income_source_id",
+              fonte.id,
+              N_TRANSACOES_MEDIA
+            );
+            if (ultimas.length === 0) {
+              avisos.push(`Fonte de renda "${fonte.nome}" sem histórico real — pulada em ${mes}`);
+              continue;
+            }
+            valorBruto = media(ultimas);
+          }
+
           const config = await buscarVigenciaPara(mes);
           if (!config) {
             avisos.push(
@@ -317,7 +322,23 @@ export async function materializarProjecao(
           }
           valorLiquido = calcularReceitaLiquida(valorBruto, config).valor_liquido;
         } else {
-          valorLiquido = fonte.valor_liquido!;
+          if (fonte.tipo_valor === "fixo") {
+            valorLiquido = fonte.valor_liquido!;
+          } else {
+            const ultimas = await buscarUltimasTransacoesReais(
+              supabase,
+              "income_source_id",
+              fonte.id,
+              N_TRANSACOES_MEDIA,
+              "valor_liquido"
+            );
+            if (ultimas.length === 0) {
+              avisos.push(`Fonte de renda "${fonte.nome}" sem histórico real — pulada em ${mes}`);
+              continue;
+            }
+            valorLiquido = media(ultimas);
+          }
+          valorBruto = valorLiquido;
         }
 
         await inserirTransacao(supabase, {

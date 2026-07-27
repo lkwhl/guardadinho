@@ -26,9 +26,10 @@ import { useAtualizarFonteRenda } from "@/hooks/use-fontes-renda";
 import type { IncomeSource } from "@/lib/schemas/fonte-renda.schema";
 
 const TIPO_LABEL: Record<IncomeSource["tipo"], string> = {
-  nota_fiscal: "Nota fiscal",
-  outro: "Outro",
+  nota_fiscal: "PJ (ME)",
+  mei: "MEI",
   clt: "CLT",
+  outro: "Outros",
 };
 
 const TIPO_VALOR_LABEL: Record<IncomeSource["tipo_valor"], string> = {
@@ -92,10 +93,12 @@ export function FontesRendaTable({ fontesRenda, onEditar }: FontesRendaTableProp
     }),
     columnHelper.accessor("valor_bruto", {
       header: "Valor bruto",
-      cell: (info) =>
-        info.getValue() !== null
+      cell: (info) => {
+        if (info.row.original.tipo !== "nota_fiscal") return "—";
+        return info.getValue() !== null
           ? formatterMoeda.format(info.getValue()!)
-          : "Estimado pela média",
+          : "Estimado pela média";
+      },
     }),
     columnHelper.accessor("valor_liquido", {
       header: "Valor líquido",

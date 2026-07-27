@@ -26,8 +26,8 @@ export class TransacaoError extends Error {
  * `nota_fiscal` (ou `fonte_tipo` nulo, transação anterior a esta regra),
  * recalcula `valor_liquido` com a `pj_tax_config` vigente no
  * `mes_referencia` (nunca a vigência atual). Para receita de fonte
- * `outro`/`clt`, não há tributação a recalcular — `valorLiquido` precisa
- * ser informado manualmente (spec 012).
+ * `mei`/`outro`/`clt`, não há tributação a recalcular — `valorLiquido`
+ * precisa ser informado manualmente (spec 012, spec 024).
  */
 export async function marcarComoPaga(
   id: string,
