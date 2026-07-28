@@ -12,6 +12,7 @@ import {
   Repeat,
   ShoppingCart,
   Tags,
+  TrendingUp,
   User,
   Wallet,
 } from "lucide-react";
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { href: "/fontes-renda", label: "Fontes de renda", icon: Wallet },
   { href: "/dividas", label: "Dívidas", icon: Landmark },
   { href: "/compras", label: "Compras", icon: ShoppingCart },
+  { href: "/simulador", label: "Simulador", icon: TrendingUp },
   { href: "/configuracao-tributaria", label: "Configuração tributária", icon: Percent },
   { href: "/auditoria", label: "Auditoria", icon: History },
 ];

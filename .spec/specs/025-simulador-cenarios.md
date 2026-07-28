@@ -8,7 +8,7 @@
 |-------|-------|
 | ID | 025 |
 | Slug | `simulador-cenarios` |
-| Status | Rascunho |
+| Status | Concluída |
 | Criada em | 2026-07-27 |
 | Atualizada em | 2026-07-27 |
 | Responsável | Lucas Kuhl |

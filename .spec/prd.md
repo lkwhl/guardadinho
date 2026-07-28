@@ -1604,6 +1604,121 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   quando a categoria editada muda de tipo; seu contrato de edição não muda.
   _(origem: spec 026-categorias-on-demand)_
 
+### ADR-092 — Cenários do Simulador passam a ser persistidos, revertendo parcialmente ADR-017/ADR-039
+- **Contexto:** ADR-017 e ADR-039 decidiram que qualquer "cenário"/"simulação" no
+  produto é efêmero, sem tabela própria, por falta de caso de uso comprovado de
+  "consultar depois".
+- **Decisão:** só para o novo módulo Simulador, cenários passam a ser persistidos
+  (tabelas `simulador_cenarios`/`simulador_alteracoes`), até 10 por usuário —
+  ADR-017/ADR-039 continuam valendo, inalteradas, para os dois mecanismos que as
+  motivaram (cenário de renda da materialização, Simulação de Compras).
+- **Motivo:** decisão explícita do usuário — o objetivo do Simulador é comparar até
+  10 cenários lado a lado ao longo do tempo, o que só é possível salvando cada um.
+- **Consequências:** primeira feature do produto com esse tipo de persistência de
+  "hipótese salva"; os outros dois mecanismos efêmeros não foram tocados por esta
+  spec. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-093 — Motor de cálculo do Simulador 100% em memória, nunca grava `transactions`/`dividas` reais
+- **Contexto:** o horizonte de 10 anos (120 meses) é muito maior que qualquer parte
+  do sistema hoje (Dashboard fixo em 12 meses, ADR-071; materialização real limita
+  1-12 meses por chamada).
+- **Decisão:** o Simulador lê os dados reais (dívidas/regras/rendas ativas) mas
+  nunca escreve neles nem em `transactions` — o resultado existe só na resposta da
+  requisição, recalculado a cada chamada.
+- **Motivo:** decisão explícita do usuário — evita misturar dado hipotético de
+  longo prazo com o histórico/projeção real, e evita lógica de limpeza de 120
+  meses × 10 cenários de transações fantasma.
+- **Consequências:** o motor de cálculo do Simulador duplica parte da lógica de
+  `buscarResumoMensal`/`materializar-projecao.ts`, sem reaproveitar código
+  diretamente — risco de divergência entre as duas implementações, mesmo trade-off
+  já aceito no ADR-057. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-094 — Cenário nasce da situação real atual, não do zero
+- **Contexto:** era preciso decidir se cada cenário é construído do zero pelo
+  usuário ou herda automaticamente dívidas/contas/rendas já cadastradas.
+- **Decisão:** todo cenário parte da situação real ativa (dívidas,
+  `recurring_rules`, `income_sources`) como baseline; o usuário só cadastra as
+  alterações (deltas) sobre essa base.
+- **Motivo:** decisão explícita do usuário — evita duplicar manualmente todas as
+  contas e rendas reais em cada um dos 10 cenários só para testar uma hipótese
+  pontual.
+- **Consequências:** a baseline de um cenário muda automaticamente se o usuário
+  editar seus dados reais depois — o cenário sempre reflete a situação real mais
+  atual no momento em que é aberto. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-095 — Contas/rendas variáveis entram no Simulador com a média atual congelada
+- **Contexto:** `recurring_rules`/`income_sources` do tipo variável são estimadas
+  pela média das últimas transações reais (RF03); projetar essa média por 10 anos
+  exigiria prever sua evolução, sem dado real para embasar a previsão.
+- **Decisão:** o valor médio atual de cada item variável é calculado uma única vez
+  (mesma fórmula do RF03) e usado como valor constante em todos os meses do
+  horizonte do Simulador.
+- **Motivo:** decisão explícita do usuário — evita estender a lógica de estimativa
+  por média para um horizonte muito além do que ela foi desenhada para cobrir.
+- **Consequências:** em horizontes longos, itens variáveis provavelmente divergem
+  da realidade — aceito como limitação conhecida do Simulador, sem indicador de
+  incerteza na UI. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-096 — Quitação hipotética simplificada, sem recalcular parcelas uniformes
+- **Contexto:** a quitação antecipada real (spec 023, ADR-081) recalcula parcelas
+  restantes de forma uniforme entre duas estratégias; reaproveitar essa fórmula no
+  cenário exigiria também simular um valor de abatimento.
+- **Decisão:** no cenário, "quitar" uma dívida real significa apenas zerar suas
+  parcelas futuras a partir do mês escolhido — sem simular abatimento nem
+  recalcular parcelas uniformes.
+- **Motivo:** decisão explícita do usuário — o objetivo é responder "quanto sobra
+  se essa dívida deixar de pesar a partir de tal mês", não simular o mecanismo
+  financeiro exato da quitação antecipada real.
+- **Consequências:** o valor "economizado" no cenário é sempre a parcela cheia
+  eliminada, simplificação aceita. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-097 — Item genérico do Simulador sempre em valor líquido direto, sem cálculo de imposto
+- **Contexto:** uma receita hipotética genérica poderia ser tratada como nota
+  fiscal (bruto + `pj_tax_config`) ou como valor já líquido (padrão outro/clt,
+  ADR-052).
+- **Decisão:** todo item genérico de receita no Simulador é sempre informado em
+  valor líquido direto pelo usuário — nunca passa por `pj_tax_config`.
+- **Motivo:** decisão explícita do usuário — mantém o item genérico simples e
+  evita acoplar o Simulador à vigência tributária corrente para hipóteses já
+  imprecisas no longo prazo.
+- **Consequências:** simular uma nova nota fiscal PJ especificamente (com cálculo
+  de Simples/INSS) não é possível via item genérico. _(origem: spec
+  025-simulador-cenarios)_
+
+### ADR-098 — Limite de 10 cenários com bloqueio na criação do 11º
+- **Contexto:** era preciso decidir o comportamento ao atingir o limite: bloquear
+  ou substituir automaticamente o cenário mais antigo.
+- **Decisão:** a criação de um 11º cenário é recusada, com mensagem explicando o
+  limite — o usuário precisa excluir algum cenário existente antes.
+- **Motivo:** decisão explícita do usuário — evita perder silenciosamente um
+  cenário antigo que ainda podia ser relevante.
+- **Consequências:** a UI de criação checa a contagem atual e desabilita/explica a
+  ação quando o limite é atingido. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-099 — Edição de cenário substitui a lista completa de alterações, sem CRUD granular por item
+- **Contexto:** era preciso decidir entre endpoints de CRUD individual por
+  alteração ou um único `PATCH` que recebe a lista completa desejada.
+- **Decisão:** `PATCH /api/simulador/cenarios/[id]` recebe a lista completa de
+  alterações e substitui o conjunto anterior inteiro.
+- **Motivo:** volume baixo por cenário — múltiplos endpoints granulares seriam
+  complexidade não justificada frente a um único `PATCH`.
+- **Consequências:** o client sempre reenvia a lista completa de alterações a cada
+  edição, aceitável dado o volume baixo. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-100 — Sem função RPC no Simulador — nenhuma escrita exige atomicidade multi-tabela
+- **Contexto:** outras features do domínio de dívidas (specs 013/023) precisaram
+  de função RPC porque a escrita precisava sincronizar a tabela de domínio com
+  `transactions` reais numa única transação de banco.
+- **Decisão:** CRUD de cenário/alterações usa o client Supabase normal, sem
+  função RPC — a exclusão de um cenário usa `on delete cascade` para remover
+  suas alterações.
+- **Motivo:** o Simulador nunca escreve em `transactions`/`dividas` reais
+  (ADR-093) — não há necessidade de atomicidade entre tabelas de domínios
+  diferentes, só entre `simulador_cenarios` e `simulador_alteracoes`, já coberta
+  pelo `cascade`.
+- **Consequências:** nenhuma função nova precisou ser criada no Supabase para
+  esta spec, diferente das specs 013/023. _(origem: spec 025-simulador-cenarios)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela
