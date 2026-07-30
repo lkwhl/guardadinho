@@ -133,14 +133,23 @@ e
 [ADR-015](#adr-015--remoção-do-tipo-prolabore-de-income_sources-sem-migração-de-dados)).
 - `id` uuid PK · `nome` string · `categoria_id` FK → categories
   ([ADR-021](#adr-021--income_sources-ganha-categoria_id-obrigatória-mesmo-padrão-de-recurring_rules))
-- `tipo` string (`nota_fiscal` \| `outro` \| `clt`)
-- `tipo_valor` string (`fixo` \| `variavel`) — só `nota_fiscal` aceita
-  `variavel`, estimado pela média das últimas transações reais
-  ([ADR-012](#adr-012--fontes-de-renda-variáveis-seguem-o-mesmo-padrão-fixovariável-de-recurring_rules))
-- `valor_bruto` decimal, nullable — obrigatório quando `tipo_valor = fixo`
+- `tipo` string (`nota_fiscal` \| `mei` \| `outro` \| `clt`) — rótulo de UI de
+  `nota_fiscal` é "PJ (ME)", valor interno do enum inalterado
+  ([ADR-085](#adr-085--relabel-de-nota-fiscal-para-pj-me-sem-renomear-o-valor-do-enum))
+- `tipo_valor` string (`fixo` \| `variavel`) — `nota_fiscal` e `mei` aceitam
+  `variavel` (estimado pela média das últimas transações reais);
+  `outro`/`clt` só aceitam `fixo`, por representarem renda fixa mensal
+  ([ADR-012](#adr-012--fontes-de-renda-variáveis-seguem-o-mesmo-padrão-fixovariável-de-recurring_rules),
+  [ADR-086](#adr-086--mei-aceita-valor-variável-diferente-de-cltoutros))
+- `valor_bruto` decimal, nullable — exclusivo de `tipo = nota_fiscal`
+  (`mei`/`outro`/`clt` não têm bruto, só líquido;
+  [ADR-088](#adr-088--valor_bruto-exclusivo-de-pj-me-meicltoutros-só-têm-valor_liquido))
 - `valor_liquido` decimal, nullable — obrigatório para `tipo != nota_fiscal`
-  (renda já líquida, sem cálculo via `pj_tax_config`;
-  [ADR-052](#adr-052--income_sources-ganha-valor_liquido-obrigatório-só-fora-de-nota-fiscal))
+  quando `tipo_valor = fixo` (renda já líquida, sem cálculo via
+  `pj_tax_config`); para `mei` variável, é estimado pela média do
+  `valor_liquido` histórico, não do bruto
+  ([ADR-052](#adr-052--income_sources-ganha-valor_liquido-obrigatório-só-fora-de-nota-fiscal),
+  [ADR-087](#adr-087--estimativa-de-mei-variável-usa-média-do-valor_liquido-histórico-não-do-bruto))
 - `dia_recebimento` int · `ativo` boolean
 
 ### `pj_tax_config`
@@ -193,12 +202,47 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   sobrescrita depois, usada para medir divergência estimativa vs. real
   ([ADR-027](#adr-027--nova-coluna-valor_projetado-sem-tabela-de-histórico-separada),
   [ADR-028](#adr-028--valor_projetado-fica-null-para-regrasfontes-de-tipo-fixo))
-- `fonte_tipo` string, nullable (`nota_fiscal` \| `outro` \| `clt`) —
+- `fonte_tipo` string, nullable (`nota_fiscal` \| `mei` \| `outro` \| `clt`) —
   método de cálculo do valor líquido da receita; `null` tratado como
   `nota_fiscal` para transações anteriores a esta coluna
-  ([ADR-054](#adr-054--transactions-ganha-fonte_tipo-para-registrar-o-método-de-cálculo-do-valor-líquido))
+  ([ADR-054](#adr-054--transactions-ganha-fonte_tipo-para-registrar-o-método-de-cálculo-do-valor-líquido),
+  [ADR-086](#adr-086--mei-aceita-valor-variável-diferente-de-cltoutros))
 - `tipo` string (`receita` \| `despesa`) · `pago` boolean
 - `origem` string (`manual` \| `gerado`)
+
+### `simulador_cenarios`
+Cenário hipotético salvo pelo usuário no Simulador (até 10 por usuário), reversão
+pontual de ADR-017/ADR-039 (cenário/simulação deixam de ser sempre efêmeros só para
+este módulo;
+[ADR-092](#adr-092--cenários-do-simulador-passam-a-ser-persistidos-revertendo-parcialmente-adr-017adr-039)).
+- `id` uuid PK · `user_id` uuid FK → auth.users · `nome` string
+- `criado_em` timestamptz · `atualizado_em` timestamptz
+
+### `simulador_alteracoes`
+Alterações hipotéticas de um `simulador_cenario` — quatro tipos possíveis via coluna
+`tipo`, cada um com seu próprio subconjunto de colunas obrigatórias (nenhuma coluna é
+obrigatória para todos os tipos, exceto `tipo`/`mes_inicio`).
+- `id` uuid PK · `cenario_id` FK → simulador_cenarios, `on delete cascade`
+  · `user_id` uuid FK → auth.users
+- `tipo` string (`nova_divida` \| `quitacao_divida` \| `informar_renda` \|
+  `item_generico`)
+- `mes_inicio` string (`"YYYY-MM"`) — sempre obrigatório, mês em que a alteração
+  passa a valer
+- `nome` string, nullable — obrigatório para `nova_divida` e `item_generico`
+- `valor_parcela` decimal, `quantidade_parcelas` int, nullable — obrigatórios só
+  para `nova_divida`
+- `divida_id` FK → dividas, nullable — obrigatório só para `quitacao_divida`;
+  valida-se que a dívida referenciada esteja ativa e pertença ao usuário
+- `fonte_id` FK → income_sources, nullable — obrigatório só para `informar_renda`;
+  valida-se que a fonte referenciada esteja ativa e pertença ao usuário
+- `tipo_transacao` string (`receita` \| `despesa`), nullable — obrigatório só para
+  `item_generico`
+- `valor` decimal, nullable — obrigatório para `item_generico` (sempre líquido
+  direto) e para `informar_renda` (bruto se a fonte referenciada for
+  `nota_fiscal`, líquido nos demais tipos — mesma regra de `income_sources`;
+  [ADR-101](#adr-101--quarto-tipo-de-alteração-informar_renda-afeta-a-baseline-real-e-cenário-não-é-um-delta))
+- `recorrencia` string (`unico` \| `recorrente`), `mes_fim` string, nullable —
+  só para `item_generico`
 
 ## Restrições
 
@@ -1718,6 +1762,71 @@ Fato consumado ou projetado (`pago = false` para projeções materializadas).
   pelo `cascade`.
 - **Consequências:** nenhuma função nova precisou ser criada no Supabase para
   esta spec, diferente das specs 013/023. _(origem: spec 025-simulador-cenarios)_
+
+### ADR-101 — Quarto tipo de alteração "informar_renda" afeta a baseline (real e cenário), não é um delta
+- **Contexto:** o motor do Simulador (ADR-093) estima contas/rendas variáveis pela
+  média histórica congelada (ADR-095); quando uma fonte de renda variável não tem
+  nenhuma transação confirmada ainda, essa média não existe e a fonte entrava com
+  valor zero na baseline, sem nenhum aviso — descoberto quando um usuário relatou
+  saldo negativo porque sua renda mensal "não era importada" no Simulador.
+- **Decisão:** novo tipo de alteração `informar_renda`, que referencia uma fonte de
+  renda real ativa e informa um valor manualmente, seguindo a mesma regra
+  bruto/líquido de `income_sources` (bruto + cálculo via `pj_tax_config` vigente
+  para `tipo = nota_fiscal`; líquido direto para os demais tipos). Diferente dos
+  outros três tipos de alteração (deltas que só valem dentro do cenário), esta
+  soma diretamente na baseline usada tanto para `saldo_real` quanto para
+  `saldo_cenario` — corrige uma lacuna de dado real, não propõe uma hipótese.
+- **Motivo:** decisão explícita do usuário, feita reativamente a um bug reportado
+  em produção — sem essa opção, uma fonte de renda variável sem histórico
+  confirmado ficava permanentemente invisível ao Simulador, sem qualquer forma de
+  contorno pelo usuário.
+- **Consequências:** o Simulador ganha uma alteração que não é puramente
+  hipotética, uma exceção ao modelo "cenário = real + deltas" do restante da
+  spec — documentada explicitamente para não confundir extensões futuras; RF13
+  (validação de referência ativa/do usuário) precisou de um equivalente para
+  `fonte_id`, análogo ao já existente para `divida_id`. _(origem: bugfix pós-spec
+  025-simulador-cenarios, sem spec de feature própria)_
+
+### ADR-102 — Avisos de dado ausente no Simulador, em vez de descarte silencioso
+- **Contexto:** o mesmo bug do ADR-101 expôs que, além de fontes de renda
+  variáveis sem histórico, contas recorrentes variáveis sem histórico e meses sem
+  `pj_tax_config` vigente também eram descartados em silêncio pelo motor do
+  Simulador — o usuário via um número errado sem nenhuma pista do motivo.
+- **Decisão:** `calcularProjecaoCenario` passa a retornar um array `avisos:
+  string[]` (mesmo conceito de `avisos` já usado pela materialização real,
+  ADR-019), populado sempre que um item variável sem histórico, ou um mês sem
+  vigência tributária, é excluído do cálculo. A UI exibe os avisos como banner
+  persistente + toast ao carregar o cenário.
+- **Motivo:** decisão explícita do usuário — mesmo princípio de transparência já
+  aplicado à materialização real (ADR-019): falha parcial visível é preferível a
+  um número incompleto sem explicação.
+- **Consequências:** `ProjecaoCenarioResultado` ganha o campo `avisos`, propagado
+  por toda a cadeia (Route Handlers, hook, página). _(origem: bugfix pós-spec
+  025-simulador-cenarios, sem spec de feature própria)_
+
+### ADR-103 — Prévia da projeção via endpoint dedicado, desacoplada da persistência do cenário
+- **Contexto:** a página de detalhe só recalculava a projeção a partir das
+  alterações já salvas (`GET /api/simulador/cenarios/[id]`) — adicionar ou
+  remover uma alteração no formulário não refletia nos gráficos até o usuário
+  clicar em "Salvar cenário", contrariando a expectativa de um simulador
+  interativo (reportado como "o gráfico não muda conforme eu altero").
+- **Decisão:** novo endpoint `POST /api/simulador/projecao`, que recebe uma lista
+  de alterações e um horizonte diretamente no corpo da requisição (sem depender
+  de um cenário persistido) e retorna a mesma projeção calculada por
+  `calcularProjecaoCenario`. A página de detalhe passa a usar esse endpoint para
+  os gráficos e avisos, alimentado pelo estado local do formulário — "Salvar
+  cenário" continua existindo só para persistir as alterações para depois.
+- **Motivo:** decisão explícita do usuário — o valor central de um simulador é
+  feedback imediato; exigir salvar antes de ver o impacto de uma hipótese
+  contraria o próprio objetivo da feature (HU01 desta spec).
+- **Consequências:** primeiro endpoint `POST` do projeto que não persiste nada
+  (calcula e responde) — uma exceção deliberada à convenção geral "Route Handler
+  de escrita chama uma `lib/actions/`" (skill `arquitetura`); `GET
+  /api/simulador/cenarios/[id]` continua calculando e retornando sua própria
+  projeção também, agora redundante com o preview para o caso salvo, mas mantido
+  por simplicidade (sem consumidor próprio no momento além da carga inicial de
+  alterações). _(origem: bugfix pós-spec 025-simulador-cenarios, sem spec de
+  feature própria)_
 
 ## Questões em aberto e riscos
 

@@ -77,6 +77,33 @@ gastos.
   dedicada para atomicidade real (`fn_upsert_recurring_rule`,
   `fn_upsert_divida`) — ver skill `database` para o padrão RPC completo.
 
+## Motor paralelo do Simulador (lib/queries/simulador-projecao.ts)
+
+O Simulador (spec 025) tem seu **próprio** motor de cálculo
+(`calcularProjecaoCenario`), deliberadamente separado deste
+(`materializar-projecao.ts`) — não reaproveita a mesma função, porque o
+Simulador nunca grava em `transactions`/`dividas` reais e projeta um
+horizonte (até 120 meses) muito maior que a materialização real (ADR-002 e
+ADR-093 em `.spec/prd.md`). Na prática, ele **duplica** a mesma regra de
+negócio central desta skill: `tipo_valor = fixo` usa o valor direto,
+`variavel` usa a média das últimas transações reais confirmadas (RF03), e
+receita `nota_fiscal` usa `pj_tax_config` vigente no mês (RF04). A
+diferença é que o Simulador calcula a média **uma única vez** por
+requisição e a trata como constante em todo o horizonte (ADR-095), em vez
+de recalcular por mês.
+
+- Se mudar a fórmula de estimativa por média histórica (RF03) ou o cálculo
+  de `valor_liquido` (RF04) aqui, replique a mudança em
+  `lib/queries/simulador-projecao.ts` — as duas implementações **podem
+  divergir silenciosamente** se só uma for atualizada; risco aceito e
+  registrado no ADR-002 da spec 025, mas exige atenção manual a cada
+  alteração (sem testes automatizados no projeto).
+- O Simulador também retorna `avisos: string[]` quando uma regra/fonte
+  variável não tem histórico confirmado, ou quando falta `pj_tax_config`
+  vigente para um mês — mesmo espírito do padrão de avisos desta skill
+  (ADR-019), mas em uma função e um array de avisos **separados** do
+  endpoint real de projeção (ADR-102 em `.spec/prd.md`).
+
 ## Anti-padrões (não faça)
 
 - Não lance um erro que aborta a materialização inteira por causa de uma
@@ -95,6 +122,7 @@ gastos.
 ## Referências
 
 - PRD: `.spec/prd.md` → RF02, RF03, RF04, RF05, RF06, ADR-001, ADR-019,
-  ADR-036, ADR-052, Questões em aberto (risco de duplicidade)
+  ADR-036, ADR-052, ADR-093, ADR-095, ADR-101, ADR-102, Questões em aberto
+  (risco de duplicidade)
 - Skills relacionadas: `.agents/skills/database/`,
   `.agents/skills/arquitetura/`

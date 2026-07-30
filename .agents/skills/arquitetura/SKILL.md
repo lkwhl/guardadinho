@@ -94,6 +94,13 @@ src/
   client Supabase (JS) — que não garante rollback entre elas. Padrão
   detalhado na skill `database` (ADR-057, ADR-060, ADR-080 em
   `.spec/prd.md`).
+- Exceção deliberada ao padrão "POST = mutation": `POST
+  /api/simulador/projecao` não grava nada — recebe uma lista de alterações
+  hipotéticas e um horizonte no corpo (grande/estruturado demais para query
+  string) e responde com o cálculo, sem tocar em `lib/actions/` (ADR-103 em
+  `.spec/prd.md`). Use `POST` sem `actions/` só quando o motivo for
+  exatamente esse (payload complexo de um cálculo sem persistência) — não
+  como atalho geral para evitar a separação `queries/`/`actions/`.
 
 ## Anti-padrões (não faça)
 
@@ -108,6 +115,6 @@ src/
 
 ## Referências
 
-- PRD: `.spec/prd.md` → ADR-004
+- PRD: `.spec/prd.md` → ADR-004, ADR-103
 - Skills relacionadas: `.agents/skills/convencoes/`,
   `.agents/skills/tecnologias/nextjs/`, `.agents/skills/tecnologias/tanstack/`

@@ -10,7 +10,7 @@
 | Slug | `simulador-cenarios` |
 | Status | Concluída |
 | Criada em | 2026-07-27 |
-| Atualizada em | 2026-07-27 |
+| Atualizada em | 2026-07-30 |
 | Responsável | Lucas Kuhl |
 
 ## Objetivo
@@ -43,13 +43,30 @@ só para este módulo).
 - Nova página de nível principal `/simulador`, com item próprio no menu de navegação.
 - CRUD de "cenário de simulação": nome, até 10 por usuário, editável (renomear,
   adicionar/remover alterações) e excluível a qualquer momento.
-- Três tipos de alteração hipotética dentro de um cenário, cada uma com mês de início
-  escolhido pelo usuário:
+- Quatro tipos de alteração dentro de um cenário, cada uma com mês de início escolhido
+  pelo usuário — três hipotéticas e uma corretiva de dado real:
   1. **Nova dívida hipotética** — nome, valor da parcela, quantidade de parcelas.
   2. **Quitação hipotética de uma dívida real ativa** — a dívida deixa de gerar despesa
      no cenário a partir do mês escolhido.
   3. **Item genérico** (qualquer receita ou despesa hipotética) — nome, valor líquido,
      pontual ou recorrente (com mês de término opcional).
+  4. **Informar renda de uma fonte real** — referencia uma fonte de renda ativa e
+     informa um valor manualmente (bruto, com cálculo tributário, para `nota_fiscal`;
+     líquido direto para os demais tipos), a partir do mês escolhido. Ao contrário das
+     três anteriores, não é uma hipótese: corrige a baseline (real e cenário) quando a
+     fonte é do tipo variável e ainda não tem histórico confirmado suficiente para a
+     média de RF07 — sem isso, ela entra com valor zero, sem aviso, distorcendo o saldo
+     ([ADR-101](../prd.md#adr-101--quarto-tipo-de-alteração-informar_renda-afeta-a-baseline-real-e-cenário-não-é-um-delta)
+     do PRD).
+- Avisos ao usuário quando uma conta/fonte do tipo variável não tem histórico
+  confirmado suficiente para a média de RF07, ou quando falta configuração tributária
+  vigente para algum mês do horizonte — em vez de excluir o valor do cálculo em
+  silêncio ([ADR-102](../prd.md#adr-102--avisos-de-dado-ausente-no-simulador-em-vez-de-descarte-silencioso)
+  do PRD).
+- Prévia da projeção recalculada ao vivo a cada alteração adicionada/removida no
+  formulário, sem exigir que o cenário seja salvo antes
+  ([ADR-103](../prd.md#adr-103--prévia-da-projeção-via-endpoint-dedicado-desacoplada-da-persistência-do-cenário)
+  do PRD).
 - Motor de cálculo próprio do Simulador, 100% em memória: cada cenário parte da situação
   real atual (dívidas, contas recorrentes e rendas ativas) e soma as alterações
   hipotéticas, sem nunca gravar em `transactions`/`dividas` reais.
@@ -72,7 +89,9 @@ só para este módulo).
   escolhido.
 - Cálculo de imposto (Simples/INSS) para itens genéricos de receita — todo item genérico
   é sempre informado em valor líquido direto, mesmo padrão de `income_sources` tipo
-  outro/clt (ADR-052 do PRD).
+  outro/clt (ADR-052 do PRD). Não se aplica à alteração "informar renda" (item 4 acima),
+  que segue a regra bruto/líquido da fonte real referenciada, não a regra do item
+  genérico.
 - Extrapolação de contas/rendas reais do tipo variável por média móvel/tendência — elas
   entram no cenário com a mesma média histórica atual (RF03 do PRD), congelada como valor
   constante em todo o horizonte.
@@ -103,6 +122,12 @@ só para este módulo).
   simulações esquecidas indefinidamente.
 - **HU09** — Como usuário, quero escolher o horizonte de exibição (1 a 10 anos), para
   focar no prazo que me interessa em cada análise.
+- **HU10** — Como usuário, quero informar manualmente o valor de uma fonte de renda
+  variável que ainda não tem histórico confirmado, para que ela deixe de entrar
+  zerada no cálculo do cenário.
+- **HU11** — Como usuário, quero ver o impacto de cada alteração no gráfico
+  imediatamente, sem precisar salvar o cenário antes, para explorar hipóteses com
+  rapidez.
 
 ## Atores / Personas
 
@@ -158,6 +183,23 @@ só para este módulo).
 - **RF15** — Todas as entidades do Simulador (cenários e suas alterações) DEVEM estar
   associadas ao `user_id` do dono, protegidas por RLS, mesmo padrão do PRD RF01.
   _(ubíquo)_
+- **RF16** (HU10) — O sistema DEVE permitir adicionar a um cenário uma alteração do tipo
+  "informar renda", referenciando uma fonte de renda ativa do usuário, um valor (bruto
+  se a fonte for do tipo PJ/nota fiscal, líquido nos demais tipos — mesma regra de
+  `income_sources`) e um mês de início. _(ubíquo)_
+- **RF17** (HU10) — QUANDO calcular a projeção, o sistema DEVE aplicar toda alteração
+  "informar renda" à baseline usada tanto no saldo real quanto no saldo do cenário — ao
+  contrário das demais alterações, que só valem no cenário. _(evento)_
+- **RF18** — SE uma alteração do tipo "informar renda" referenciar uma fonte de renda
+  inativa ou de outro usuário, ENTÃO o sistema DEVE recusar a operação. _(indesejado)_
+- **RF19** — SE uma conta recorrente ou fonte de renda do tipo variável não tiver
+  histórico real confirmado suficiente para a média de RF07, ou se faltar configuração
+  tributária vigente para algum mês do horizonte, ENTÃO o sistema DEVE excluir esse
+  item do cálculo daquele mês e reportar um aviso, em vez de contá-lo como zero em
+  silêncio. _(indesejado)_
+- **RF20** (HU11) — QUANDO o usuário adicionar ou remover uma alteração no formulário,
+  o sistema DEVE recalcular e exibir a projeção atualizada imediatamente, sem exigir
+  que o cenário seja salvo antes. _(evento)_
 
 ## Requisitos Não-Funcionais
 
@@ -181,16 +223,29 @@ só para este módulo).
   (RF08), reaproveitando os componentes de gráfico já existentes (Recharts, spec 008).
   Uma visualização separada, dentro da mesma página, permite selecionar cenários salvos
   e ver a comparação lado a lado (RF09).
-- Motor de cálculo novo (`lib/queries/simulador.ts`): para um cenário e um horizonte em
-  meses, busca as dívidas ativas, `recurring_rules` ativas e `income_sources` ativas do
+- Motor de cálculo novo (`lib/queries/simulador-projecao.ts`, função
+  `calcularProjecaoCenario`): para uma lista de alterações e um horizonte em meses,
+  busca as dívidas ativas, `recurring_rules` ativas e `income_sources` ativas do
   usuário (mesmas fontes já lidas por `buscarResumoMensal`/`materializar-projecao.ts`),
   monta a série mensal da situação real (baseline) tratando itens variáveis pela média
-  atual congelada (RF07), e depois aplica as alterações do cenário por cima: soma a
-  parcela de cada nova dívida hipotética a partir do seu mês de início até completar a
-  quantidade de parcelas; remove a despesa da dívida quitada a partir do mês escolhido;
-  soma ou subtrai cada item genérico conforme tipo/recorrência/mês de início/fim. Nada
-  desse cálculo é persistido — é recalculado a cada requisição (mesmo padrão on-demand
-  do ADR-001 do PRD).
+  atual congelada (RF07), e depois aplica as alterações por cima: soma a parcela de
+  cada nova dívida hipotética a partir do seu mês de início até completar a quantidade
+  de parcelas; remove a despesa da dívida quitada a partir do mês escolhido; soma ou
+  subtrai cada item genérico conforme tipo/recorrência/mês de início/fim; substitui o
+  valor de uma fonte na baseline quando há uma alteração "informar renda" para ela
+  (RF16/RF17). Quando um item variável não tem histórico suficiente ou falta vigência
+  tributária, é excluído do mês e reportado em `avisos: string[]` (RF19). Nada desse
+  cálculo é persistido — é recalculado a cada chamada (mesmo padrão on-demand do
+  ADR-001 do PRD). Recebe a lista de alterações como parâmetro (não busca do banco
+  internamente), então serve tanto para um cenário salvo quanto para uma lista ainda
+  não salva (RF20).
+- Endpoint de prévia ao vivo (`POST /api/simulador/projecao`, RF20): recebe
+  `{ alteracoes, meses }` direto no corpo (sem `cenario_id`) e chama
+  `calcularProjecaoCenario` com o que for enviado — permite à página de detalhe
+  recalcular a projeção a cada alteração adicionada/removida no formulário, antes de
+  qualquer `PATCH` de persistência. Não passa por `lib/actions/` (não há mutação):
+  exceção documentada ao padrão geral de Route Handler → `actions/` (skill
+  `arquitetura`).
 - Nenhuma função RPC de banco é necessária: ao contrário de dívidas/regras reais (specs
   013/023), nenhuma escrita do Simulador precisa sincronizar `transactions` reais — CRUD
   simples de cenário/alterações e leitura reaproveitando queries já existentes.
@@ -213,14 +268,17 @@ simulador_alteracoes
 - id uuid PK
 - cenario_id uuid not null references simulador_cenarios(id) on delete cascade
 - user_id uuid not null references auth.users(id)
-- tipo text not null  -- 'nova_divida' | 'quitacao_divida' | 'item_generico'
+- tipo text not null  -- 'nova_divida' | 'quitacao_divida' | 'informar_renda' | 'item_generico'
 - mes_inicio text not null  -- "YYYY-MM"
 - nome text            -- obrigatório para nova_divida e item_generico
 - valor_parcela decimal -- obrigatório só para nova_divida
 - quantidade_parcelas int -- obrigatório só para nova_divida
 - divida_id uuid references dividas(id) -- obrigatório só para quitacao_divida
+- fonte_id uuid references income_sources(id) -- obrigatório só para informar_renda
 - tipo_transacao text  -- 'receita' | 'despesa', obrigatório só para item_generico
-- valor decimal         -- obrigatório para item_generico (valor líquido direto)
+- valor decimal         -- obrigatório para item_generico (líquido direto) e para
+                        -- informar_renda (bruto se a fonte for nota_fiscal, líquido
+                        -- nos demais tipos)
 - recorrencia text      -- 'unico' | 'recorrente', obrigatório só para item_generico
 - mes_fim text          -- opcional, só quando item_generico + recorrencia='recorrente'
 ```
@@ -234,6 +292,8 @@ GET    /api/simulador/cenarios/[id]?meses=120 — definição + projeção calcu
 PATCH  /api/simulador/cenarios/[id]          — atualiza nome e/ou substitui alterações
 DELETE /api/simulador/cenarios/[id]          — exclui cenário e suas alterações
 GET    /api/simulador/comparacao?ids=a,b,c&meses=60 — projeção de múltiplos cenários
+POST   /api/simulador/projecao               — prévia ao vivo { alteracoes, meses },
+                                                sem depender de cenário salvo (RF20)
 ```
 
 ```json
@@ -250,6 +310,7 @@ GET    /api/simulador/comparacao?ids=a,b,c&meses=60 — projeção de múltiplos
 }
 
 // GET /api/simulador/cenarios/[id]?meses=60 (resposta)
+// POST /api/simulador/projecao devolve só "projecao" + "avisos" (sem "cenario"/"alteracoes")
 {
   "cenario": { "id": "uuid", "nome": "Quitar carro antes de financiar reforma" },
   "alteracoes": ["..."],
@@ -260,6 +321,9 @@ GET    /api/simulador/comparacao?ids=a,b,c&meses=60 — projeção de múltiplos
       "despesas_dividas_real": 900.00, "despesas_dividas_cenario": 650.00,
       "despesas_recorrentes_real": 2100.00, "despesas_recorrentes_cenario": 2100.00
     }
+  ],
+  "avisos": [
+    "Fonte de renda \"Freela X\" ainda não tem nenhuma transação confirmada — não entrou no cálculo do cenário. Adicione uma alteração \"Informar renda\" para esta fonte."
   ]
 }
 ```
@@ -406,6 +470,56 @@ Nenhuma — mesma superfície das demais specs (Supabase Postgres + Auth + RLS).
 - **Consequências:** nenhuma ação manual de criação de função no Supabase é necessária
   para esta spec, diferente das specs 013/023.
 
+### ADR-010 — "Informar renda" afeta a baseline (real e cenário), não é um delta (atende: RF16, RF17)
+- **Contexto:** descoberto em produção (relato de usuário: "não importa minha renda
+  mensal"): uma fonte de renda variável sem histórico confirmado entrava com valor
+  zero na baseline, sem nenhuma forma de contorno — as outras três alterações são
+  hipóteses que só valem dentro do cenário, o que não resolveria uma lacuna de dado
+  real.
+- **Decisão:** "informar renda" é aplicada à baseline usada tanto para `saldo_real`
+  quanto para `saldo_cenario`, seguindo a mesma regra bruto/líquido de
+  `income_sources` conforme o tipo da fonte referenciada.
+- **Motivo:** decisão explícita do usuário — o problema não é uma hipótese a testar,
+  é um dado real que falta; tratar como delta de cenário deixaria o "saldo real"
+  incorreto mesmo assim.
+- **Consequências:** o Simulador passa a ter uma alteração fora do modelo "cenário =
+  real + deltas" das outras três, documentado aqui para não confundir extensões
+  futuras (ver ADR-101 do PRD para o histórico completo da decisão).
+
+### ADR-011 — Avisos de dado ausente, em vez de descarte silencioso (atende: RF19)
+- **Contexto:** o mesmo caso que motivou o ADR-010 revelou que contas recorrentes
+  variáveis sem histórico e meses sem `pj_tax_config` vigente também eram excluídos
+  do cálculo sem nenhuma indicação ao usuário.
+- **Decisão:** `calcularProjecaoCenario` retorna `avisos: string[]`, populado sempre
+  que um item variável sem histórico ou um mês sem vigência tributária é excluído —
+  mesmo conceito já usado pela materialização real (ADR-019 do PRD), aplicado aqui
+  num array próprio do Simulador.
+- **Motivo:** decisão explícita do usuário — mesmo princípio de transparência já
+  validado no restante do produto: falha parcial visível é preferível a um número
+  incompleto sem explicação.
+- **Consequências:** a UI precisa de um lugar para exibir os avisos (banner + toast
+  na página de detalhe); nenhuma tabela nova — os avisos são computados a cada
+  chamada, nunca persistidos (ver ADR-101/ADR-102 do PRD).
+
+### ADR-012 — Prévia ao vivo via endpoint dedicado, desacoplada da persistência (atende: RF20)
+- **Contexto:** a página de detalhe só recalculava a projeção a partir de alterações
+  já salvas — adicionar/remover uma alteração no formulário não mudava o gráfico até
+  o usuário clicar em "Salvar cenário", relatado como "o gráfico não muda conforme eu
+  altero".
+- **Decisão:** novo endpoint `POST /api/simulador/projecao`, que recebe a lista de
+  alterações e o horizonte direto no corpo (sem depender de um `cenario_id`
+  persistido) e devolve a mesma projeção; a página de detalhe passa a alimentar os
+  gráficos com esse endpoint a partir do estado local do formulário, não mais do
+  `GET /api/simulador/cenarios/[id]`.
+- **Motivo:** decisão explícita do usuário — feedback imediato é o valor central de
+  um simulador; exigir salvar antes de ver o impacto de uma hipótese contraria o
+  objetivo da feature (HU01).
+- **Consequências:** primeiro `POST` do projeto que não persiste nada (ver ADR-103 do
+  PRD e a exceção documentada na skill `arquitetura`); `GET
+  /api/simulador/cenarios/[id]` continua calculando sua própria projeção também,
+  agora redundante com o preview para esse caso — mantido por simplicidade, sem
+  consumidor próprio além da carga inicial das alterações salvas.
+
 ## Riscos e trade-offs
 
 - Duplicação de lógica de projeção entre o motor do Simulador e
@@ -421,6 +535,14 @@ Nenhuma — mesma superfície das demais specs (Supabase Postgres + Auth + RLS).
 - Cálculo de até 120 meses para até 10 cenários simultâneos na comparação pode ficar
   perceptível em volume alto de dívidas/regras/rendas → aceito sem alvo numérico formal
   (RNF01), mesmo critério do PRD para uso pessoal de baixo volume.
+- Enum novo (`informar_renda`) exige lembrar de atualizar o `CHECK` constraint da
+  coluna `tipo` em `simulador_alteracoes` no Supabase, não só o código/schema zod —
+  já aconteceu de esquecer isso em produção (`insert` falhando com erro genérico) →
+  mitigação: lição registrada na skill `database` como anti-padrão.
+- `GET /api/simulador/cenarios/[id]` e `POST /api/simulador/projecao` calculam a
+  mesma coisa por caminhos parcialmente redundantes → mitigação: nenhuma automática;
+  aceito por simplicidade (ADR-012), revisar se um consumidor futuro expuser
+  divergência entre os dois.
 
 ## Critérios de aceitação
 
@@ -454,6 +576,19 @@ Nenhuma — mesma superfície das demais specs (Supabase Postgres + Auth + RLS).
       operação DEVE ser recusada.
 - [ ] (RF15) Todo cenário e alteração DEVEM estar associados ao `user_id` do dono e
       protegidos por RLS.
+- [ ] (RF16) O sistema DEVE aceitar uma alteração "informar renda" referenciando uma
+      fonte de renda ativa, com valor (bruto ou líquido conforme o tipo da fonte) e
+      mês de início.
+- [ ] (RF17) A alteração "informar renda" DEVE afetar tanto `saldo_real` quanto
+      `saldo_cenario` na projeção.
+- [ ] (RF18) SE a fonte de renda referenciada em "informar renda" estiver inativa ou
+      for de outro usuário, ENTÃO a operação DEVE ser recusada.
+- [ ] (RF19) SE uma conta/fonte variável não tiver histórico suficiente, ou faltar
+      vigência tributária para um mês, ENTÃO o sistema DEVE excluir o item daquele
+      mês e reportar um aviso em `avisos`.
+- [ ] (RF20) QUANDO uma alteração for adicionada ou removida no formulário, o
+      sistema DEVE recalcular e exibir a projeção sem exigir que o cenário seja
+      salvo antes.
 
 ## Plano de implementação
 
@@ -462,8 +597,10 @@ Nenhuma — mesma superfície das demais specs (Supabase Postgres + Auth + RLS).
    cenário.
 2. `lib/schemas/simulador.schema.ts` (zod) — cenário (`nome`) e alteração (união
    discriminada por `tipo`, com os campos obrigatórios de cada tipo).
-3. `lib/queries/simulador.ts` — motor de cálculo da projeção (baseline real + deltas do
-   cenário), reaproveitando as mesmas fontes de dados de `buscarResumoMensal`.
+3. `lib/queries/simulador-projecao.ts` — motor de cálculo da projeção (baseline real +
+   deltas do cenário), reaproveitando as mesmas fontes de dados de
+   `buscarResumoMensal`; `lib/queries/simulador.ts` fica só com CRUD de leitura
+   (cenários/alterações salvos).
 4. `lib/actions/simulador.ts` — CRUD de cenários (criar, listar, atualizar, excluir),
    com checagem do limite de 10 (RF02) antes de criar.
 5. Route Handlers: `app/api/simulador/cenarios/route.ts` (POST/GET),
@@ -479,6 +616,15 @@ Nenhuma — mesma superfície das demais specs (Supabase Postgres + Auth + RLS).
    adicionar cada tipo de alteração, conferir saldo projetado vs. real, comparar
    múltiplos cenários, editar/excluir cenário, atingir o limite de 10, validações de
    erro (dívida inativa/de outro usuário, valores ≤ 0).
+10. (Pós-lançamento, bugfix) Adicionar coluna `fonte_id` e o valor `'informar_renda'`
+    ao `CHECK` de `tipo` em `simulador_alteracoes` (ALTER TABLE manual); novo tipo de
+    alteração "informar renda" no schema/motor/UI (RF16-RF18, ADR-010).
+11. (Pós-lançamento, bugfix) `avisos: string[]` no motor de cálculo e na UI (banner +
+    toast), para itens variáveis sem histórico ou meses sem vigência tributária
+    (RF19, ADR-011).
+12. (Pós-lançamento, bugfix) `POST /api/simulador/projecao` + `useProjecaoPreview` —
+    prévia ao vivo consumida pela página de detalhe a partir do estado local do
+    formulário (RF20, ADR-012).
 
 ## Skills relacionadas
 

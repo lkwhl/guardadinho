@@ -4,22 +4,24 @@ description: >-
   Schema Supabase/Postgres do Guardadinho — tabelas, relacionamentos, RLS e
   migrations. Use ao criar ou alterar tabelas, ao escrever queries que
   cruzam categories/recurring_rules/income_sources/pj_tax_config/
-  transactions/dividas/configuracao_reserva, ou ao decidir
-  índices/constraints. Para as policies de RLS em si, ver skill seguranca;
-  para a lógica de projeção, ver skill projecao-financeira.
+  transactions/dividas/configuracao_reserva/simulador_cenarios/
+  simulador_alteracoes, ou ao decidir índices/constraints. Para as policies
+  de RLS em si, ver skill seguranca; para a lógica de projeção, ver skill
+  projecao-financeira.
 ---
 
 # Database
 
 ## Visão geral
 
-Sete tabelas compõem o domínio: `categories`, `recurring_rules`,
-`income_sources`, `pj_tax_config`, `transactions`, `dividas` e
-`configuracao_reserva` — todas com `user_id` desde o início. O schema
-completo, com tipos e regras de negócio, está em `.spec/prd.md` → Modelo de
-dados; esta skill cobre como trabalhar com ele. Não há diretório de
-migrations no repo — alterações de schema são aplicadas manualmente no
-painel do Supabase (`ALTER TABLE`), documentadas como ADR no PRD.
+Nove tabelas compõem o domínio: `categories`, `recurring_rules`,
+`income_sources`, `pj_tax_config`, `transactions`, `dividas`,
+`configuracao_reserva`, `simulador_cenarios` e `simulador_alteracoes` —
+todas com `user_id` desde o início. O schema completo, com tipos e regras
+de negócio, está em `.spec/prd.md` → Modelo de dados; esta skill cobre
+como trabalhar com ele. Não há diretório de migrations no repo —
+alterações de schema são aplicadas manualmente no painel do Supabase
+(`ALTER TABLE`), documentadas como ADR no PRD.
 
 ## Regras (faça)
 
@@ -70,6 +72,15 @@ painel do Supabase (`ALTER TABLE`), documentadas como ADR no PRD.
 - Não crie uma nova tabela para "histórico" de transações geradas — o
   próprio `transactions.origem = 'gerado'` + `pago = false` já representa
   isso (ver skill `projecao-financeira`).
+- Não adicione um novo valor válido a uma coluna do tipo "enum de texto"
+  (`tipo`, `fonte_tipo`, `recorrencia` etc.) só no código/schema zod sem
+  também atualizar o `CHECK` constraint da coluna no Supabase — como não
+  há migrations automatizadas, é fácil esquecer o `ALTER TABLE ... DROP/ADD
+  CONSTRAINT` e só descobrir em produção quando o `insert` falhar com um
+  erro genérico (aconteceu ao adicionar `informar_renda` a
+  `simulador_alteracoes.tipo`, ver ADR-101 em `.spec/prd.md`). Sempre que
+  um enum ganhar um valor novo, procure o `CHECK` correspondente e
+  atualize-o na mesma tarefa.
 
 ## Referências
 
