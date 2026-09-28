@@ -10,7 +10,9 @@ import { useRegras } from "@/hooks/use-regras";
 import type { RecurringRule } from "@/lib/schemas/regra.schema";
 
 export default function RegrasPage() {
-  const { data: regras, isLoading, isError } = useRegras();
+  const { data, isLoading, isError } = useRegras();
+  // Inativas vivem em /arquivo (RF01, spec 028).
+  const regras = data?.filter((regra) => regra.ativo);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [regraEmEdicao, setRegraEmEdicao] = useState<RecurringRule | null>(null);
@@ -49,7 +51,7 @@ export default function RegrasPage() {
 
       {regras && regras.length === 0 && (
         <p className="text-sm text-ink-muted-text">
-          Nenhuma regra recorrente cadastrada ainda.
+          Nenhuma regra recorrente ativa. As inativas ficam no Arquivo.
         </p>
       )}
 

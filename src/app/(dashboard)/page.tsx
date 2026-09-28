@@ -5,6 +5,8 @@ import { useState } from "react";
 import { AcumuladoAnoCard } from "@/components/dashboard/acumulado-ano-card";
 import { ComposicaoDespesasChart } from "@/components/dashboard/composicao-despesas-chart";
 import { ComprometidoLivreCard } from "@/components/dashboard/comprometido-livre-card";
+import { ContasRankingChart } from "@/components/dashboard/contas-ranking-chart";
+import { DespesasCategoriaPizza } from "@/components/dashboard/despesas-categoria-pizza";
 import { DespesasPorCategoriaComposicao } from "@/components/dashboard/despesas-por-categoria-composicao";
 import { DivergenciaProjecaoList } from "@/components/dashboard/divergencia-projecao-list";
 import { DividasQuitacaoList } from "@/components/dashboard/dividas-quitacao-list";
@@ -23,12 +25,13 @@ import { useDividas } from "@/hooks/use-dividas";
 import { useFluxoCaixa } from "@/hooks/use-fluxo-caixa";
 import { useResumoMensal } from "@/hooks/use-projecao";
 import type { SaldoMensal } from "@/lib/queries/projecao";
-import { cn, mesAtualSaoPaulo } from "@/lib/utils";
+import { cn, formatarMesLabel, mesAtualSaoPaulo } from "@/lib/utils";
 
 const TABS = [
   { key: "geral", label: "Visão geral" },
   { key: "projecao", label: "Projeção" },
   { key: "listas", label: "Categorias & dívidas" },
+  { key: "contas", label: "Contas" },
 ] as const;
 
 type TabKey = (typeof TABS)[number]["key"];
@@ -197,6 +200,19 @@ export default function DashboardPage() {
           </div>
           <SectionCard title="Estimativa vs. valor real confirmado">
             <DivergenciaProjecaoList divergencias={data.divergencias} />
+          </SectionCard>
+        </div>
+      )}
+
+      {data && tab === "contas" && (
+        <div className="grid gap-5 min-[980px]:grid-cols-[1.4fr_1fr]">
+          <SectionCard title={`Contas que mais custam — ${formatarMesLabel(mesInicial)}`}>
+            <ContasRankingChart contas={data.saldo_por_mes[0]?.despesas_por_conta ?? []} />
+          </SectionCard>
+          <SectionCard title={`Despesa por categoria — ${formatarMesLabel(mesInicial)}`}>
+            <DespesasCategoriaPizza
+              categorias={data.saldo_por_mes[0]?.despesas_por_categoria ?? []}
+            />
           </SectionCard>
         </div>
       )}

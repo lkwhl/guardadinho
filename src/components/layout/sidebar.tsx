@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Archive,
   ArrowLeftRight,
+  CalendarDays,
   History,
   Landmark,
   LayoutDashboard,
@@ -23,6 +25,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/dia-a-dia", label: "Dia a dia", icon: CalendarDays },
   { href: "/transacoes", label: "Transações", icon: ArrowLeftRight },
   { href: "/categorias", label: "Categorias", icon: Tags },
   { href: "/regras", label: "Regras recorrentes", icon: Repeat },
@@ -31,6 +34,7 @@ const NAV_ITEMS = [
   { href: "/compras", label: "Compras", icon: ShoppingCart },
   { href: "/simulador", label: "Simulador", icon: TrendingUp },
   { href: "/configuracao-tributaria", label: "Configuração tributária", icon: Percent },
+  { href: "/arquivo", label: "Arquivo", icon: Archive },
   { href: "/auditoria", label: "Auditoria", icon: History },
 ];
 

@@ -1,4 +1,5 @@
 import { listarCategorias } from "@/lib/queries/categorias";
+import { listarDividas } from "@/lib/queries/dividas";
 import { listarFontesRenda } from "@/lib/queries/fontes-renda";
 import { listarRegras } from "@/lib/queries/regras";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,14 @@ export interface DespesaCategoria {
   percentual: number;
 }
 
+/** Despesa do mês agrupada pela conta de origem (RF01, spec 029). */
+export interface DespesaConta {
+  origem_id: string;
+  origem_tipo: "regra" | "divida" | "avulsa";
+  nome: string;
+  valor: number;
+}
+
 export interface SaldoMensal {
   mes_referencia: string;
   receita: number;
@@ -26,6 +35,7 @@ export interface SaldoMensal {
   despesas_recorrentes_pagas: number;
   despesas_recorrentes_projetadas: number;
   despesas_por_categoria: DespesaCategoria[];
+  despesas_por_conta: DespesaConta[];
 }
 
 export interface VariacaoCategoria {
@@ -109,9 +119,15 @@ export async function buscarResumoMensal(
 
   if (erroHistorico) throw erroHistorico;
 
-  const [categorias, regras] = await Promise.all([listarCategorias(), listarRegras()]);
+  const [categorias, regras, dividas] = await Promise.all([
+    listarCategorias(),
+    listarRegras(),
+    listarDividas(),
+  ]);
   const nomePorCategoria = new Map(categorias.map((c) => [c.id, c.nome]));
   const tipoValorPorRegra = new Map(regras.map((r) => [r.id, r.tipo_valor]));
+  const nomePorRegra = new Map(regras.map((r) => [r.id, r.nome]));
+  const nomePorDivida = new Map(dividas.map((d) => [d.id, d.nome]));
 
   const saldo_por_mes: SaldoMensal[] = mesesHorizonte.map((mes) => {
     const linhasDoMes = (linhasHorizonte ?? []).filter(
@@ -166,6 +182,39 @@ export async function buscarResumoMensal(
       percentual: despesaTotal > 0 ? valor / despesaTotal : 0,
     }));
 
+    // Ranking por conta individual (spec 029): regra ou dívida de origem;
+    // despesa sem origem cai no nome da categoria.
+    const despesasPorContaMap = new Map<string, DespesaConta>();
+    for (const linha of linhasDespesa) {
+      const conta: DespesaConta = linha.recurring_rule_id
+        ? {
+            origem_id: linha.recurring_rule_id,
+            origem_tipo: "regra",
+            nome: nomePorRegra.get(linha.recurring_rule_id) ?? "—",
+            valor: 0,
+          }
+        : linha.divida_id
+          ? {
+              origem_id: linha.divida_id,
+              origem_tipo: "divida",
+              nome: nomePorDivida.get(linha.divida_id) ?? "—",
+              valor: 0,
+            }
+          : {
+              origem_id: linha.categoria_id,
+              origem_tipo: "avulsa",
+              nome: nomePorCategoria.get(linha.categoria_id) ?? "—",
+              valor: 0,
+            };
+      const chave = `${conta.origem_tipo}:${conta.origem_id}`;
+      const existente = despesasPorContaMap.get(chave) ?? conta;
+      existente.valor += linha.valor;
+      despesasPorContaMap.set(chave, existente);
+    }
+    const despesas_por_conta = Array.from(despesasPorContaMap.values()).sort(
+      (a, b) => b.valor - a.valor
+    );
+
     return {
       mes_referencia: mes,
       receita: receitaLiquida,
@@ -178,6 +227,7 @@ export async function buscarResumoMensal(
       despesas_recorrentes_pagas,
       despesas_recorrentes_projetadas,
       despesas_por_categoria,
+      despesas_por_conta,
     };
   });
 

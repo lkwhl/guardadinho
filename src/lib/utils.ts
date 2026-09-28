@@ -64,6 +64,13 @@ export function hojeSaoPaulo(): string {
   return `${ano}-${mes}-${dia}`;
 }
 
+/** Monta "YYYY-MM-DD" clampando o dia ao último dia do mês (ex: 31 em fevereiro → 28/29). */
+export function construirDataNoMes(mesReferencia: string, dia: number): string {
+  const [ano, mes] = mesReferencia.split("-").map(Number);
+  const ultimoDia = new Date(ano, mes, 0).getDate();
+  return `${mesReferencia}-${String(Math.min(dia, ultimoDia)).padStart(2, "0")}`;
+}
+
 /** Soma `dias` a uma data "YYYY-MM-DD" (Postgres `date`), retornando "YYYY-MM-DD". */
 export function adicionarDias(dataIso: string, dias: number): string {
   const [ano, mes, dia] = dataIso.split("-").map(Number);

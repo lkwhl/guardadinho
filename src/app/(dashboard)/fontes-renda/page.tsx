@@ -10,7 +10,9 @@ import { useFontesRenda } from "@/hooks/use-fontes-renda";
 import type { IncomeSource } from "@/lib/schemas/fonte-renda.schema";
 
 export default function FontesRendaPage() {
-  const { data: fontesRenda, isLoading, isError } = useFontesRenda();
+  const { data, isLoading, isError } = useFontesRenda();
+  // Inativas vivem em /arquivo (RF01, spec 028).
+  const fontesRenda = data?.filter((fonte) => fonte.ativo);
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [fonteEmEdicao, setFonteEmEdicao] = useState<IncomeSource | null>(null);
@@ -51,7 +53,7 @@ export default function FontesRendaPage() {
 
       {fontesRenda && fontesRenda.length === 0 && (
         <p className="text-sm text-ink-muted-text">
-          Nenhuma fonte de renda cadastrada ainda.
+          Nenhuma fonte de renda ativa. As inativas ficam no Arquivo.
         </p>
       )}
 

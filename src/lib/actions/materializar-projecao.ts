@@ -8,7 +8,7 @@ import type {
   MaterializarProjecaoResultado,
 } from "@/lib/schemas/projecao.schema";
 import { createClient } from "@/lib/supabase/server";
-import { gerarMesesReferencia, mesAtualSaoPaulo } from "@/lib/utils";
+import { construirDataNoMes, gerarMesesReferencia, mesAtualSaoPaulo } from "@/lib/utils";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const N_TRANSACOES_MEDIA = 3;
@@ -21,14 +21,6 @@ export class ProjecaoError extends Error {
     this.name = "ProjecaoError";
     this.status = status;
   }
-}
-
-/** Clampa o dia ao último dia do mês (ex: dia 31 em fevereiro → 28/29). */
-function construirData(mesReferencia: string, dia: number): string {
-  const [ano, mes] = mesReferencia.split("-").map(Number);
-  const ultimoDia = new Date(ano, mes, 0).getDate();
-  const diaClamped = Math.min(dia, ultimoDia);
-  return `${mesReferencia}-${String(diaClamped).padStart(2, "0")}`;
 }
 
 function media(valores: number[]): number {
@@ -198,7 +190,7 @@ export async function materializarProjecao(
         recurring_rule_id: regra.id,
         income_source_id: null,
         divida_id: null,
-        data: construirData(mes, regra.dia_vencimento),
+        data: construirDataNoMes(mes, regra.dia_vencimento),
         mes_referencia: mes,
         valor,
         valor_liquido: null,
@@ -223,7 +215,7 @@ export async function materializarProjecao(
         recurring_rule_id: null,
         income_source_id: null,
         divida_id: divida.id,
-        data: construirData(mes, divida.dia_vencimento),
+        data: construirDataNoMes(mes, divida.dia_vencimento),
         mes_referencia: mes,
         valor: divida.valor_parcela,
         valor_liquido: null,
@@ -346,7 +338,7 @@ export async function materializarProjecao(
           recurring_rule_id: null,
           income_source_id: fonte.id,
           divida_id: null,
-          data: construirData(mes, fonte.dia_recebimento),
+          data: construirDataNoMes(mes, fonte.dia_recebimento),
           mes_referencia: mes,
           valor: valorBruto,
           valor_liquido: valorLiquido,

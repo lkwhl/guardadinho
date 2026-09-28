@@ -1828,6 +1828,62 @@ obrigatória para todos os tipos, exceto `tipo`/`mes_inicio`).
   alterações). _(origem: bugfix pós-spec 025-simulador-cenarios, sem spec de
   feature própria)_
 
+### ADR-104 — "Arquivado" derivado de `ativo`/`quitada`, sem coluna nova
+- **Contexto:** regras, fontes e dívidas inativas (ADR-009/ADR-038) e dívidas
+  quitadas (ADR-037) se acumulavam nas telas principais.
+- **Decisão:** telas `/regras`, `/fontes-renda` e `/dividas` listam só ativos
+  (dívidas: ativas e não quitadas); tudo o mais aparece na tela `/arquivo`, com
+  reativação pelo mesmo switch. Filtro no client sobre o cache já existente,
+  sem parâmetro novo nos endpoints nem coluna `arquivado`.
+- **Motivo:** decisão do usuário — evita `ALTER TABLE` e uma segunda fonte de
+  verdade sobre "está em uso".
+- **Consequências:** não há como manter um registro inativo visível na tela
+  original. _(origem: spec 028-arquivo-inativos)_
+
+### ADR-105 — Ranking por conta individual calculado em `buscarResumoMensal`
+- **Contexto:** o dashboard só agregava despesa por categoria.
+- **Decisão:** `SaldoMensal` ganha `despesas_por_conta` (regra ou dívida de
+  origem; sem origem, nomeada pela categoria), na mesma passada em memória —
+  mesmo padrão da ADR-076.
+- **Motivo:** as linhas já estão carregadas; endpoint novo duplicaria a leitura.
+- **Consequências:** `SaldoMensal` cresce mais um campo (aceito, ADR-029).
+  _(origem: spec 029-dashboard-contas-categorias)_
+
+### ADR-106 — Pizza por categoria com teto de 6 fatias e paleta categórica validada
+- **Contexto:** o usuário pediu pizza; a `PALETA` de tokens de UI reprova nos
+  checks de lightness/separação de cor para série categórica.
+- **Decisão:** donut com no máximo 6 fatias (menores viram "Outras") e constante
+  própria de 6 cores derivadas de `accent`/`gold`/`warn`, validada (CVD ΔE ≥ 8).
+- **Motivo:** teto evita ciclar cores; tokens de UI não foram desenhados para
+  categorias.
+- **Consequências:** dois conjuntos de cores no dashboard até a composição
+  empilhada antiga migrar. _(origem: spec 029-dashboard-contas-categorias)_
+
+### ADR-107 — Estratégia de dívidas simulada no client, três ordens fixas, sem juros
+- **Contexto:** dívidas não têm juros (ADR-035), então "avalanche" não se aplica
+  e o total pago é igual em qualquer ordem.
+- **Decisão:** função pura no client sobre `GET /api/dividas` (precedente
+  ADR-084) compara menor saldo, maior parcela e menos parcelas restantes com um
+  aporte extra mensal; a parcela de dívida quitada rola para o aporte (só quando
+  há aporte); recomendação pelo caixa liberado acumulado, empate → bola de neve.
+- **Motivo:** decisão do usuário; todos os dados já chegam no payload de dívidas.
+  Alternativa descartada: coluna de juros (schema + cadastro).
+- **Consequências:** métrica de recomendação é heurística; a tela mostra os
+  meses por dívida para o usuário decidir diferente. _(origem: spec
+  030-estrategia-pagamento-dividas)_
+
+### ADR-108 — Gasto diário derivado da receita do ciclo, ciclo delimitado por `dia_recebimento`
+- **Contexto:** o app não guarda saldo bancário nem gasto avulso; o usuário vive
+  por ciclo de salário.
+- **Decisão:** `GET /api/dashboard/dia-a-dia` calcula, para o ciclo atual e o
+  próximo, receita líquida − contas com `data` no ciclo (pagas ou projetadas),
+  sobre os dias restantes (atual) ou totais (próximo). O ciclo vai de um dia de
+  recebimento das fontes ativas ao seguinte.
+- **Motivo:** decisão do usuário — zero input e coerente com a projeção; saldo
+  manual exigiria tabela nova; reserva acumulada diverge do saldo real.
+- **Consequências:** é orçamento planejado, não saldo — gastos do dia a dia não
+  registrados não reduzem o número. _(origem: spec 031-gasto-diario-ate-salario)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela
