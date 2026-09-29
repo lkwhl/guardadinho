@@ -19,6 +19,8 @@ export class DiaADiaError extends Error {
   }
 }
 
+const TAMANHO_PAGINA = 1000;
+
 export interface CicloGasto {
   rotulo: "atual" | "proximo" | "futuro";
   /** "YYYY-MM-DD", inclusivo. */
@@ -59,8 +61,8 @@ function diasEntre(inicio: string, fim: string): number {
  * líquida do ciclo − contas do ciclo (pagas ou projetadas, ADR-001), sobre os
  * dias restantes (ciclo atual) ou todos os dias (demais ciclos). O ciclo é
  * delimitado pelos dias de recebimento das fontes ativas (ADR-002) — é um
- * orçamento planejado, não saldo bancário. Retorna o ciclo atual, o próximo
- * e os demais que começam até dezembro do ano corrente.
+ * orçamento planejado, não saldo bancário. Retorna os ciclos que começam nos
+ * 12 meses a partir do início do ciclo atual.
  */
 export async function calcularGastoDiario(): Promise<GastoDiarioResultado> {
   const fontesAtivas = (await listarFontesRenda()).filter((f) => f.ativo);
@@ -74,11 +76,10 @@ export async function calcularGastoDiario(): Promise<GastoDiarioResultado> {
   const hoje = hojeSaoPaulo();
   const mesAtual = hoje.slice(0, 7);
   const dias = Array.from(new Set(fontesAtivas.map((f) => f.dia_recebimento)));
-  // Até fevereiro do ano seguinte: fecha o ciclo iniciado em dezembro e o
-  // "próximo" quando hoje já está no último ciclo do ano.
+  // O mês de hoje + 12 sempre contém o fim do último ciclo da janela.
   const meses = [
     ...mesesAnteriores(mesAtual, 1),
-    ...gerarMesesReferencia(mesAtual, 15 - Number(mesAtual.slice(5))),
+    ...gerarMesesReferencia(mesAtual, 13),
   ];
   // Set: dias 30 e 31 clampam para a mesma data em meses curtos.
   const recebimentos = Array.from(
@@ -86,26 +87,32 @@ export async function calcularGastoDiario(): Promise<GastoDiarioResultado> {
   ).sort();
 
   const indiceAtual = recebimentos.indexOf(recebimentos.filter((d) => d <= hoje).at(-1)!);
-  const fimDoAno = `${hoje.slice(0, 4)}-12-31`;
-  // Ciclo atual, próximo e os demais que começam até dezembro.
-  const inicios = recebimentos.filter(
-    (d, i) => i >= indiceAtual && (i <= indiceAtual + 1 || d <= fimDoAno)
+  const inicioAtual = recebimentos[indiceAtual];
+  // Mesma data do início do ciclo atual, 12 meses depois — clampada, porque
+  // 29/02 não existe no ano seguinte.
+  const limite = construirDataNoMes(
+    `${Number(inicioAtual.slice(0, 4)) + 1}${inicioAtual.slice(4, 7)}`,
+    Number(inicioAtual.slice(8))
   );
+  const inicios = recebimentos.filter((d, i) => i >= indiceAtual && d < limite);
   const fimUltimo = recebimentos[indiceAtual + inicios.length];
 
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("data, tipo, valor, valor_liquido")
-    .gte("data", inicios[0])
-    .lt("data", fimUltimo);
+  const linhas: LinhaCiclo[] = [];
+  // O PostgREST devolve no máximo 1000 linhas por requisição — 12 meses podem passar disso.
+  for (let de = 0; ; de += TAMANHO_PAGINA) {
+    const { data, error } = await supabase
+      .from("transactions")
+      .select("data, tipo, valor, valor_liquido")
+      .gte("data", inicioAtual)
+      .lt("data", fimUltimo)
+      .order("data", { ascending: true })
+      .order("id", { ascending: true })
+      .range(de, de + TAMANHO_PAGINA - 1);
 
-  if (error) throw error;
-  const linhas = (data ?? []) as LinhaCiclo[];
-  // ponytail: consulta única sem paginação; o teto de linhas do PostgREST (1000)
-  // truncaria em silêncio — paginar com .range() se o volume chegar lá.
-  if (linhas.length >= 1000) {
-    throw new DiaADiaError("Há transações demais no período para calcular o gasto diário.", 500);
+    if (error) throw error;
+    linhas.push(...((data ?? []) as LinhaCiclo[]));
+    if ((data ?? []).length < TAMANHO_PAGINA) break;
   }
 
   function ciclo(rotulo: CicloGasto["rotulo"], a: string, b: string): CicloGasto {

@@ -88,15 +88,14 @@ function CicloCard({ ciclo, guardar, onGuardar }: CicloCardProps) {
   );
 }
 
-/** Quanto dá para gastar por dia em cada ciclo de salário, do atual até dezembro (spec 031). */
+/** Quanto dá para gastar por dia em cada ciclo de salário dos próximos 12 meses (spec 031). */
 export default function DiaADiaPage() {
   const { data, isLoading, error } = useDiaADia();
   /** Quanto guardar em cada ciclo, por `inicio` do ciclo. */
   const [guardar, setGuardar] = useState<Record<string, number>>({});
 
-  const ano = data?.hoje.slice(0, 4);
-  const ciclosDoAno = data?.ciclos.filter((c) => c.inicio.slice(0, 4) <= ano!) ?? [];
-  const guardadoNoAno = ciclosDoAno.reduce((s, c) => s + (guardar[c.inicio] ?? 0), 0);
+  const ciclos = data?.ciclos ?? [];
+  const guardadoTotal = ciclos.reduce((s, c) => s + (guardar[c.inicio] ?? 0), 0);
 
   function renderCiclo(ciclo: CicloGasto) {
     return (
@@ -126,24 +125,26 @@ export default function DiaADiaPage() {
       {data && (
         <>
           <div className="rounded-2xl bg-accent-soft-bg px-7 py-8">
-            <p className="text-[13px] text-accent-soft-text">Guardado até dezembro de {ano}</p>
+            <p className="text-[13px] text-accent-soft-text">
+              Guardado em 12 meses — até {formatarDataIso(ciclos.at(-1)!.fim)}
+            </p>
             <p className="font-serif text-[56px] font-semibold leading-tight text-accent-soft-text">
-              {formatterMoeda.format(guardadoNoAno)}
+              {formatterMoeda.format(guardadoTotal)}
             </p>
             <p className="mt-1 text-sm text-accent-soft-text">
-              Soma do que você escolheu guardar nos {ciclosDoAno.length} ciclo(s) até o fim do ano.
+              Soma do que você escolheu guardar nos {ciclos.length} ciclo(s) dos próximos 12 meses.
             </p>
           </div>
 
           <div className="grid gap-4 min-[980px]:grid-cols-[1.3fr_1fr]">
-            {data.ciclos.slice(0, 2).map(renderCiclo)}
+            {ciclos.slice(0, 2).map(renderCiclo)}
           </div>
 
-          {data.ciclos.length > 2 && (
+          {ciclos.length > 2 && (
             <div>
-              <h2 className="font-serif text-lg font-semibold text-ink">Até o fim do ano</h2>
+              <h2 className="font-serif text-lg font-semibold text-ink">Próximos 12 meses</h2>
               <div className="mt-3 grid gap-4 min-[980px]:grid-cols-2">
-                {data.ciclos.slice(2).map(renderCiclo)}
+                {ciclos.slice(2).map(renderCiclo)}
               </div>
             </div>
           )}
