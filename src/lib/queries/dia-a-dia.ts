@@ -20,7 +20,7 @@ export class DiaADiaError extends Error {
 }
 
 export interface CicloGasto {
-  rotulo: "atual" | "proximo";
+  rotulo: "atual" | "proximo" | "futuro";
   /** "YYYY-MM-DD", inclusivo. */
   inicio: string;
   /** "YYYY-MM-DD", exclusivo — o próximo dia de recebimento. */
@@ -57,9 +57,10 @@ function diasEntre(inicio: string, fim: string): number {
 /**
  * Quanto sobra para o dia a dia por ciclo de salário (spec 031): receita
  * líquida do ciclo − contas do ciclo (pagas ou projetadas, ADR-001), sobre os
- * dias restantes (ciclo atual) ou todos os dias (próximo ciclo). O ciclo é
+ * dias restantes (ciclo atual) ou todos os dias (demais ciclos). O ciclo é
  * delimitado pelos dias de recebimento das fontes ativas (ADR-002) — é um
- * orçamento planejado, não saldo bancário.
+ * orçamento planejado, não saldo bancário. Retorna o ciclo atual, o próximo
+ * e os demais que começam até dezembro do ano corrente.
  */
 export async function calcularGastoDiario(): Promise<GastoDiarioResultado> {
   const fontesAtivas = (await listarFontesRenda()).filter((f) => f.ativo);
@@ -71,25 +72,41 @@ export async function calcularGastoDiario(): Promise<GastoDiarioResultado> {
   }
 
   const hoje = hojeSaoPaulo();
+  const mesAtual = hoje.slice(0, 7);
   const dias = Array.from(new Set(fontesAtivas.map((f) => f.dia_recebimento)));
-  const meses = [...mesesAnteriores(hoje.slice(0, 7), 1), ...gerarMesesReferencia(hoje.slice(0, 7), 4)];
-  const recebimentos = meses
-    .flatMap((mes) => dias.map((dia) => construirDataNoMes(mes, dia)))
-    .sort();
+  // Até fevereiro do ano seguinte: fecha o ciclo iniciado em dezembro e o
+  // "próximo" quando hoje já está no último ciclo do ano.
+  const meses = [
+    ...mesesAnteriores(mesAtual, 1),
+    ...gerarMesesReferencia(mesAtual, 15 - Number(mesAtual.slice(5))),
+  ];
+  // Set: dias 30 e 31 clampam para a mesma data em meses curtos.
+  const recebimentos = Array.from(
+    new Set(meses.flatMap((mes) => dias.map((dia) => construirDataNoMes(mes, dia))))
+  ).sort();
 
-  const inicio = recebimentos.filter((d) => d <= hoje).at(-1)!;
-  const fim = recebimentos.find((d) => d > hoje)!;
-  const fimProximo = recebimentos.find((d) => d > fim)!;
+  const indiceAtual = recebimentos.indexOf(recebimentos.filter((d) => d <= hoje).at(-1)!);
+  const fimDoAno = `${hoje.slice(0, 4)}-12-31`;
+  // Ciclo atual, próximo e os demais que começam até dezembro.
+  const inicios = recebimentos.filter(
+    (d, i) => i >= indiceAtual && (i <= indiceAtual + 1 || d <= fimDoAno)
+  );
+  const fimUltimo = recebimentos[indiceAtual + inicios.length];
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("transactions")
     .select("data, tipo, valor, valor_liquido")
-    .gte("data", inicio)
-    .lt("data", fimProximo);
+    .gte("data", inicios[0])
+    .lt("data", fimUltimo);
 
   if (error) throw error;
   const linhas = (data ?? []) as LinhaCiclo[];
+  // ponytail: consulta única sem paginação; o teto de linhas do PostgREST (1000)
+  // truncaria em silêncio — paginar com .range() se o volume chegar lá.
+  if (linhas.length >= 1000) {
+    throw new DiaADiaError("Há transações demais no período para calcular o gasto diário.", 500);
+  }
 
   function ciclo(rotulo: CicloGasto["rotulo"], a: string, b: string): CicloGasto {
     const doCiclo = linhas.filter((l) => l.data >= a && l.data < b);
@@ -113,8 +130,11 @@ export async function calcularGastoDiario(): Promise<GastoDiarioResultado> {
     };
   }
 
+  const rotulos = ["atual", "proximo"] as const;
   return {
     hoje,
-    ciclos: [ciclo("atual", inicio, fim), ciclo("proximo", fim, fimProximo)],
+    ciclos: inicios.map((a, i) =>
+      ciclo(rotulos[i] ?? "futuro", a, recebimentos[indiceAtual + i + 1])
+    ),
   };
 }
