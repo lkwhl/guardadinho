@@ -13,8 +13,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MonthInput } from "@/components/ui/month-input";
 import { Select } from "@/components/ui/select";
 import { useFontesRenda } from "@/hooks/use-fontes-renda";
 import {
@@ -145,11 +145,23 @@ export function EditarReceitaEmMassaDialog({
             <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="mes_inicio">Mês inicial</Label>
-                <Input id="mes_inicio" type="month" {...register("mes_inicio")} />
+                <Controller
+                  control={control}
+                  name="mes_inicio"
+                  render={({ field }) => (
+                    <MonthInput id="mes_inicio" value={field.value} onChange={field.onChange} />
+                  )}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="mes_fim">Mês final</Label>
-                <Input id="mes_fim" type="month" {...register("mes_fim")} />
+                <Controller
+                  control={control}
+                  name="mes_fim"
+                  render={({ field }) => (
+                    <MonthInput id="mes_fim" value={field.value} onChange={field.onChange} />
+                  )}
+                />
               </div>
             </div>
 

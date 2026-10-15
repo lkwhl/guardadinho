@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -24,6 +25,7 @@ import type { DividaComStatus } from "@/lib/queries/dividas";
 import { SUBTIPO_LABEL } from "@/lib/schemas/categoria.schema";
 import {
   DividaEdicaoInputSchema,
+  DividaInputSchema,
   type DividaEdicaoInput,
 } from "@/lib/schemas/divida.schema";
 
@@ -103,9 +105,9 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
     if (isEditing && divida) {
       atualizar.mutate({ id: divida.id, input: data }, { onSuccess, onError });
     } else {
-      // Criação não tem parcelas pagas: a dívida nasce 0/N.
-      const { parcelas_pagas: _parcelasPagas, ...input } = data;
-      criar.mutate(input, { onSuccess, onError });
+      // Criação não tem parcelas pagas (a dívida nasce 0/N): o schema de
+      // criação descarta o campo extra.
+      criar.mutate(DividaInputSchema.parse(data), { onSuccess, onError });
     }
   }
 
@@ -256,13 +258,18 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
 
               <div className="space-y-2">
                 <Label htmlFor="data_inicio">Início (1ª parcela)</Label>
-                <Input
-                  id="data_inicio"
-                  type="date"
-                  readOnly={parcelasAlteradas}
-                  className="read-only:opacity-60"
-                  aria-invalid={!!errors.data_inicio}
-                  {...register("data_inicio")}
+                <Controller
+                  control={control}
+                  name="data_inicio"
+                  render={({ field }) => (
+                    <DateInput
+                      id="data_inicio"
+                      readOnly={parcelasAlteradas}
+                      aria-invalid={!!errors.data_inicio}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
                 />
                 {parcelasAlteradas && (
                   <p className="text-sm text-ink-muted-text">

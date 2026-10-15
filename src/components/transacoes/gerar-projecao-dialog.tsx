@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MonthInput } from "@/components/ui/month-input";
+import { mesAtualSaoPaulo } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useGerarProjecao } from "@/hooks/use-projecao";
@@ -129,12 +131,19 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
 
               <div className="space-y-2">
                 <Label htmlFor="mes_inicial">Mês inicial (opcional)</Label>
-                <Input
-                  id="mes_inicial"
-                  type="month"
-                  {...register("mes_inicial", {
-                    setValueAs: (value) => (value === "" ? undefined : value),
-                  })}
+                <Controller
+                  control={control}
+                  name="mes_inicial"
+                  render={({ field }) => (
+                    <MonthInput
+                      id="mes_inicial"
+                      placeholder="Mês atual"
+                      min={mesAtualSaoPaulo()}
+                      aria-invalid={!!errors.mes_inicial}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                    />
+                  )}
                 />
                 {errors.mes_inicial && (
                   <p className="text-sm text-destructive">

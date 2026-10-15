@@ -9,8 +9,8 @@ import { EditarReceitaEmMassaDialog } from "@/components/transacoes/editar-recei
 import { GerarProjecaoDialog } from "@/components/transacoes/gerar-projecao-dialog";
 import { TransacoesTable } from "@/components/transacoes/transacoes-table";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MonthInput } from "@/components/ui/month-input";
 import { useTransacoesPorMes } from "@/hooks/use-transacoes";
 import type { Transacao } from "@/lib/schemas/transacao.schema";
 import { cn, mesAtualSaoPaulo } from "@/lib/utils";
@@ -51,14 +51,9 @@ export default function TransacoesPage() {
         </div>
       </div>
 
-      <div className="max-w-[200px] space-y-2">
+      <div className="max-w-[220px] space-y-2">
         <Label htmlFor="mes">Mês</Label>
-        <Input
-          id="mes"
-          type="month"
-          value={mes}
-          onChange={(event) => setMes(event.target.value)}
-        />
+        <MonthInput id="mes" value={mes} onChange={setMes} />
       </div>
 
       {isLoading && (

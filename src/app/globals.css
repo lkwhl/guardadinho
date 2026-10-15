@@ -110,3 +110,39 @@ body {
     }
   }
 }
+
+/* Calendário dos campos de data (react-day-picker), nas cores do app. */
+.calendario-guardadinho {
+  --rdp-accent-color: var(--primary);
+  --rdp-accent-background-color: var(--accent-soft-bg);
+  --rdp-today-color: var(--accent-link);
+  --rdp-day-height: 44px;
+  --rdp-day-width: 44px;
+  --rdp-day_button-height: 42px;
+  --rdp-day_button-width: 42px;
+  --rdp-nav-height: 44px;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+@media (width >= 980px) {
+  .calendario-guardadinho {
+    --rdp-day-height: 38px;
+    --rdp-day-width: 38px;
+    --rdp-day_button-height: 36px;
+    --rdp-day_button-width: 36px;
+    --rdp-nav-height: 38px;
+  }
+}
+
+.calendario-guardadinho .rdp-selected .rdp-day_button {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+.calendario-guardadinho .rdp-dropdowns {
+  font-weight: 600;
+  text-transform: capitalize;
+}

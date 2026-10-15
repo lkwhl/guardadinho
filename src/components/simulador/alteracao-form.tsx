@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MonthInput } from "@/components/ui/month-input";
 import { Select } from "@/components/ui/select";
 import { useDividas } from "@/hooks/use-dividas";
 import { useFontesRenda } from "@/hooks/use-fontes-renda";
@@ -151,12 +152,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="alt_mes_inicio_divida">Mês de início</Label>
-            <Input
-              id="alt_mes_inicio_divida"
-              type="month"
-              value={mesInicio}
-              onChange={(e) => setMesInicio(e.target.value)}
-            />
+            <MonthInput id="alt_mes_inicio_divida" value={mesInicio} onChange={setMesInicio} />
           </div>
         </div>
       )}
@@ -180,12 +176,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="alt_mes_inicio_quitacao">A partir de</Label>
-            <Input
-              id="alt_mes_inicio_quitacao"
-              type="month"
-              value={mesInicio}
-              onChange={(e) => setMesInicio(e.target.value)}
-            />
+            <MonthInput id="alt_mes_inicio_quitacao" value={mesInicio} onChange={setMesInicio} />
           </div>
         </div>
       )}
@@ -220,12 +211,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="alt_mes_inicio_renda">A partir de</Label>
-            <Input
-              id="alt_mes_inicio_renda"
-              type="month"
-              value={mesInicio}
-              onChange={(e) => setMesInicio(e.target.value)}
-            />
+            <MonthInput id="alt_mes_inicio_renda" value={mesInicio} onChange={setMesInicio} />
           </div>
         </div>
       )}
@@ -269,22 +255,12 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="alt_mes_inicio_item">Mês de início</Label>
-            <Input
-              id="alt_mes_inicio_item"
-              type="month"
-              value={mesInicio}
-              onChange={(e) => setMesInicio(e.target.value)}
-            />
+            <MonthInput id="alt_mes_inicio_item" value={mesInicio} onChange={setMesInicio} />
           </div>
           {recorrencia === "recorrente" && (
             <div className="space-y-2">
               <Label htmlFor="alt_mes_fim_item">Mês de término (opcional)</Label>
-              <Input
-                id="alt_mes_fim_item"
-                type="month"
-                value={mesFim}
-                onChange={(e) => setMesFim(e.target.value)}
-              />
+              <MonthInput id="alt_mes_fim_item" opcional value={mesFim} onChange={setMesFim} />
             </div>
           )}
         </div>

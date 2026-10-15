@@ -15,6 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DateInput } from "@/components/ui/date-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
@@ -263,11 +264,17 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
             <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="data_inicio">Início da vigência</Label>
-                <Input
-                  id="data_inicio"
-                  type="date"
-                  aria-invalid={!!errors.data_inicio}
-                  {...register("data_inicio")}
+                <Controller
+                  control={control}
+                  name="data_inicio"
+                  render={({ field }) => (
+                    <DateInput
+                      id="data_inicio"
+                      aria-invalid={!!errors.data_inicio}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
                 />
                 {errors.data_inicio && (
                   <p className="text-sm text-destructive">
@@ -278,13 +285,18 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
 
               <div className="space-y-2">
                 <Label htmlFor="data_fim">Fim da vigência (opcional)</Label>
-                <Input
-                  id="data_fim"
-                  type="date"
-                  aria-invalid={!!errors.data_fim}
-                  {...register("data_fim", {
-                    setValueAs: (value) => (value === "" ? null : value),
-                  })}
+                <Controller
+                  control={control}
+                  name="data_fim"
+                  render={({ field }) => (
+                    <DateInput
+                      id="data_fim"
+                      opcional
+                      aria-invalid={!!errors.data_fim}
+                      value={field.value ?? ""}
+                      onChange={(valor) => field.onChange(valor === "" ? null : valor)}
+                    />
+                  )}
                 />
                 {errors.data_fim && (
                   <p className="text-sm text-destructive">
