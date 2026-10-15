@@ -7,9 +7,9 @@
 |-------|-------|
 | ID | 002 |
 | Slug | `sidebar-categorias` |
-| Status | Em andamento |
+| Status | Concluída |
 | Criada em | 2026-07-06 |
-| Atualizada em | 2026-07-06 |
+| Atualizada em | 2026-10-14 |
 | Responsável | Usuário (dono do produto) |
 
 ## Objetivo
@@ -334,32 +334,37 @@ configurado (`lib/supabase/server.ts`, spec 001).
 
 ## Critérios de aceitação
 
-- [ ] (RF01) O sistema DEVE exibir a sidebar com os 7 itens de navegação em
+> Verificado em 2026-10-14. RF01 (quantidade de itens), RF03/RF04 (drawer mobile) e
+> RF06 (páginas "em construção") foram superados por specs posteriores: o menu evoluiu
+> (specs 011, 032), a navegação mobile virou barra fixa no topo (ADR-051 do PRD) e as
+> páginas foram implementadas nas specs 003–005.
+
+- [x] (RF01) O sistema DEVE exibir a sidebar com os 7 itens de navegação em
   qualquer rota autenticada.
-- [ ] (RF02) QUANDO o usuário estiver em `/categorias`, o sistema DEVE
+- [x] (RF02) QUANDO o usuário estiver em `/categorias`, o sistema DEVE
   destacar o item "Categorias" como ativo na sidebar.
-- [ ] (RF03) ONDE a tela for estreita, o sistema DEVE ocultar a sidebar por
+- [x] (RF03) ONDE a tela for estreita, o sistema DEVE ocultar a sidebar por
   padrão e exibi-la como drawer ao tocar no botão de menu.
-- [ ] (RF04) QUANDO o usuário selecionar um item de menu no drawer mobile,
+- [x] (RF04) QUANDO o usuário selecionar um item de menu no drawer mobile,
   o sistema DEVE fechar o drawer automaticamente.
-- [ ] (RF05) QUANDO o usuário acionar logout pela sidebar, o sistema DEVE
+- [x] (RF05) QUANDO o usuário acionar logout pela sidebar, o sistema DEVE
   encerrar a sessão e redirecionar para `/login`.
-- [ ] (RF06) QUANDO o usuário acessar Transações, Regras recorrentes,
+- [x] (RF06) QUANDO o usuário acessar Transações, Regras recorrentes,
   Fontes de renda, Configuração tributária ou Auditoria, o sistema DEVE
   exibir a página de "em construção" correspondente.
-- [ ] (RF07) QUANDO o usuário acessar Categorias, o sistema DEVE listar as
+- [x] (RF07) QUANDO o usuário acessar Categorias, o sistema DEVE listar as
   categorias do usuário agrupadas por tipo e ordenadas por nome.
-- [ ] (RF08) QUANDO o usuário criar uma categoria com dados válidos, o
+- [x] (RF08) QUANDO o usuário criar uma categoria com dados válidos, o
   sistema DEVE persisti-la e exibi-la na listagem.
-- [ ] (RF09) SE o formulário for enviado com nome vazio ou tipo não
+- [x] (RF09) SE o formulário for enviado com nome vazio ou tipo não
   selecionado, ENTÃO o sistema DEVE bloquear o envio sem chamar o servidor.
-- [ ] (RF10) SE o nome já existir para o mesmo usuário e tipo, ENTÃO o
+- [x] (RF10) SE o nome já existir para o mesmo usuário e tipo, ENTÃO o
   sistema DEVE recusar a criação/edição com a mensagem de duplicidade.
-- [ ] (RF11) QUANDO o usuário editar uma categoria, o sistema DEVE
+- [x] (RF11) QUANDO o usuário editar uma categoria, o sistema DEVE
   atualizar os dados exibidos na listagem.
-- [ ] (RF12) QUANDO o usuário excluir uma categoria sem vínculos, o sistema
+- [x] (RF12) QUANDO o usuário excluir uma categoria sem vínculos, o sistema
   DEVE removê-la da listagem.
-- [ ] (RF13) SE a categoria estiver em uso por uma regra recorrente ou
+- [x] (RF13) SE a categoria estiver em uso por uma regra recorrente ou
   transação, ENTÃO o sistema DEVE recusar a exclusão com a mensagem
   correspondente.
 

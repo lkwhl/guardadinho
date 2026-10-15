@@ -24,7 +24,11 @@ export async function POST(request: Request) {
 
   const parsed = CategoriaInputSchema.safeParse(body);
   if (!parsed.success) {
-    return Response.json({ error: "Dados inválidos" }, { status: 400 });
+    // 422 com a mensagem do zod (RF08, spec 032) — ex.: subtipo fora do tipo.
+    return Response.json(
+      { error: parsed.error.issues[0]?.message ?? "Dados inválidos" },
+      { status: 422 }
+    );
   }
 
   try {

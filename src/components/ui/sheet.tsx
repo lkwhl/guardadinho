@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 interface SheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  side?: "left" | "right";
+  side?: "left" | "right" | "bottom";
   children: React.ReactNode;
 }
 
@@ -37,9 +37,13 @@ function Sheet({ open, onOpenChange, side = "right", children }: SheetProps) {
         if (event.target === dialogRef.current) onOpenChange(false);
       }}
       className={cn(
-        "m-0 h-dvh max-h-dvh w-full max-w-sm bg-card-bg p-0",
+        "m-0 w-full bg-card-bg p-0",
         "backdrop:bg-zinc-900/40",
-        side === "right" ? "ml-auto border-l border-border" : "mr-auto border-r border-border"
+        side === "right" && "ml-auto h-dvh max-h-dvh max-w-sm border-l border-border",
+        side === "left" && "mr-auto h-dvh max-h-dvh max-w-sm border-r border-border",
+        // Folha inferior (spec 035): sobe da borda de baixo, altura do conteúdo.
+        side === "bottom" &&
+          "mt-auto max-h-[85dvh] max-w-full rounded-t-[20px] border-t border-border pb-[env(safe-area-inset-bottom)]"
       )}
     >
       {children}

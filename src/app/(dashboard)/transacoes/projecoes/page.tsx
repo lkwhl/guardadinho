@@ -117,7 +117,7 @@ export default function GerenciarProjecoesPage() {
           <ArrowLeft className="size-4" />
           Voltar para Transações
         </Link>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-serif text-[26px] font-semibold text-ink">
             Gerenciar projeções
           </h1>

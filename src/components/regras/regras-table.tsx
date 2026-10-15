@@ -13,6 +13,7 @@ import { ArrowUpDown, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
+import { AcaoCard, CardLista, ListaCards } from "@/components/ui/lista-cards";
 import {
   Table,
   TableBody,
@@ -67,6 +68,7 @@ export function RegrasTable({ regras, onEditar }: RegrasTableProps) {
           nome: regra.nome,
           tipo_valor: regra.tipo_valor,
           valor_fixo: regra.valor_fixo,
+          valor_estimado: regra.valor_estimado,
           dia_vencimento: regra.dia_vencimento,
           frequencia: regra.frequencia,
           data_inicio: regra.data_inicio,
@@ -120,7 +122,7 @@ export function RegrasTable({ regras, onEditar }: RegrasTableProps) {
           type="button"
           onClick={() => onEditar(info.row.original)}
           aria-label={`Editar ${info.row.original.nome}`}
-          className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Pencil className="size-4" />
         </button>
@@ -138,40 +140,80 @@ export function RegrasTable({ regras, onEditar }: RegrasTableProps) {
   });
 
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead key={header.id}>
-                {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                  <button
-                    type="button"
-                    className="flex items-center gap-1"
-                    onClick={header.column.getToggleSortingHandler()}
-                  >
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                    <ArrowUpDown className="size-3" />
-                  </button>
-                ) : (
-                  flexRender(header.column.columnDef.header, header.getContext())
-                )}
-              </TableHead>
+    <>
+      <div className="hidden min-[980px]:block">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                      <button
+                        type="button"
+                        className="flex items-center gap-1"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        <ArrowUpDown className="size-3" />
+                      </button>
+                    ) : (
+                      flexRender(header.column.columnDef.header, header.getContext())
+                    )}
+                  </TableHead>
+                ))}
+              </TableRow>
             ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
-            {row.getVisibleCells().map((cell) => (
-              <TableCell key={cell.id}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </TableCell>
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
             ))}
-          </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+
+      <ListaCards>
+        {table.getRowModel().rows.map(({ original: regra }) => (
+          <CardLista
+            key={regra.id}
+            titulo={regra.nome}
+            subtitulo={`${nomeCategoriaPorId.get(regra.categoria_id) ?? "—"} · ${TIPO_VALOR_LABEL[regra.tipo_valor]}`}
+            destaque={
+              regra.valor_fixo !== null ? formatterMoeda.format(regra.valor_fixo) : undefined
+            }
+            campos={[
+              { rotulo: "Dia", valor: regra.dia_vencimento },
+              { rotulo: "Frequência", valor: FREQUENCIA_LABEL[regra.frequencia] },
+              ...(regra.valor_fixo === null
+                ? [{ rotulo: "Valor", valor: "Estimado pela média" }]
+                : []),
+            ]}
+            acoes={
+              <>
+                <label className="mr-auto flex min-h-11 items-center gap-2 text-sm text-ink">
+                  <Switch
+                    checked={regra.ativo}
+                    onCheckedChange={() => alternarAtivo(regra)}
+                    aria-label={`Ativar ou desativar ${regra.nome}`}
+                    disabled={atualizar.isPending}
+                  />
+                  Ativa
+                </label>
+                <AcaoCard onClick={() => onEditar(regra)}>
+                  <Pencil /> Editar
+                </AcaoCard>
+              </>
+            }
+          />
         ))}
-      </TableBody>
-    </Table>
+      </ListaCards>
+    </>
   );
 }

@@ -61,7 +61,7 @@ export default function CompararCenariosPage() {
               {cenarios.map((cenario) => (
                 <label
                   key={cenario.id}
-                  className="flex items-center gap-2 rounded-[10px] border border-border bg-card-bg px-3 py-2 text-sm text-ink"
+                  className="flex min-h-11 items-center gap-2 rounded-[10px] border border-border bg-card-bg px-3 py-2 text-sm text-ink"
                 >
                   <input
                     type="checkbox"

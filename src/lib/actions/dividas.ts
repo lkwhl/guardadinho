@@ -1,4 +1,9 @@
-import { DividaSchema, type DividaInput } from "@/lib/schemas/divida.schema";
+import { buscarParcelasDivida } from "@/lib/queries/dividas";
+import {
+  DividaSchema,
+  type DividaEdicaoInput,
+  type DividaInput,
+} from "@/lib/schemas/divida.schema";
 import type { QuitacaoAntecipadaInput } from "@/lib/schemas/quitacao-antecipada.schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -54,12 +59,45 @@ export async function criarDivida(input: DividaInput) {
   return DividaSchema.parse(data);
 }
 
-export async function atualizarDivida(id: string, input: DividaInput) {
-  const supabase = await createClient();
+/**
+ * Edição de dívida (spec 032, RF15-RF22). Se o par "parcelas pagas / total"
+ * mudou, chama a RPC `fn_editar_parcelas_divida`, que numa única transação
+ * grava ajuste/total/demais campos, apaga as parcelas futuras não pagas e
+ * gera as restantes (ADR-006). Caso contrário, segue o fluxo de edição
+ * existente via `fn_upsert_divida` (spec 013).
+ */
+export async function atualizarDivida(id: string, input: DividaEdicaoInput) {
+  const parcelasAtuais = await buscarParcelasDivida(id);
+  if (!parcelasAtuais) {
+    throw new DividaError("Dívida não encontrada", 404);
+  }
 
-  const { data, error } = await supabase.rpc("fn_upsert_divida", paramsRpc(input, id));
+  const parcelasMudaram =
+    input.parcelas_pagas !== parcelasAtuais.parcelas_pagas ||
+    input.quantidade_parcelas !== parcelasAtuais.quantidade_parcelas;
+
+  const supabase = await createClient();
+  const { data, error } = parcelasMudaram
+    ? await supabase.rpc("fn_editar_parcelas_divida", {
+        p_id: id,
+        p_categoria_id: input.categoria_id,
+        p_nome: input.nome,
+        p_valor_parcela: input.valor_parcela,
+        p_dia_vencimento: input.dia_vencimento,
+        p_ativo: input.ativo,
+        p_parcelas_pagas: input.parcelas_pagas,
+        p_quantidade_parcelas: input.quantidade_parcelas,
+      })
+    : await supabase.rpc("fn_upsert_divida", paramsRpc(input, id));
 
   if (error) {
+    if (error.code === "P0002") {
+      throw new DividaError("Dívida não encontrada", 404);
+    }
+    // 22023 — regra de negócio da RPC com mensagem já em pt-BR (RF16-RF18).
+    if (error.code === "22023") {
+      throw new DividaError(error.message, 409);
+    }
     throw new DividaError(ERRO_GENERICO_MSG, 503);
   }
 

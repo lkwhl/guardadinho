@@ -1,5 +1,3 @@
-import { calcularReceitaLiquida } from "@/lib/actions/calcular-receita-liquida";
-import { buscarVigenciaPara } from "@/lib/queries/pj-tax-config";
 import { listarDividas } from "@/lib/queries/dividas";
 import { listarFontesRenda } from "@/lib/queries/fontes-renda";
 import { listarRegras } from "@/lib/queries/regras";
@@ -178,11 +176,15 @@ export async function materializarProjecao(
           regra.id,
           N_TRANSACOES_MEDIA
         );
-        if (ultimas.length === 0) {
+        if (ultimas.length > 0) {
+          valor = media(ultimas);
+        } else if (regra.valor_estimado !== null) {
+          // Sem histórico real: usa o valor estimado informado (RF12, spec 034).
+          valor = regra.valor_estimado;
+        } else {
           avisos.push(`Regra "${regra.nome}" sem histórico real — pulada em ${mes}`);
           continue;
         }
-        valor = media(ultimas);
       }
 
       await inserirTransacao(supabase, {
@@ -235,29 +237,24 @@ export async function materializarProjecao(
         const tipoCenario = cenario.tipo ?? "nota_fiscal";
 
         if (tipoCenario === "nota_fiscal") {
-          const config = await buscarVigenciaPara(mes);
-          if (!config) {
-            avisos.push(`Nenhuma configuração tributária vigente em ${mes} — receita do cenário pulada`);
-          } else {
-            const resultado = calcularReceitaLiquida(cenario.valor_bruto!, config);
-            await inserirTransacao(supabase, {
-              categoria_id: cenario.categoria_id,
-              recurring_rule_id: null,
-              income_source_id: null,
-              divida_id: null,
-              data: `${mes}-01`,
-              mes_referencia: mes,
-              valor: cenario.valor_bruto!,
-              valor_liquido: resultado.valor_liquido,
-              valor_projetado: null,
-              tipo: "receita",
-              pago: false,
-              origem: "gerado",
-              fonte_tipo: "nota_fiscal",
-              user_id: user.id,
-            });
-            criadas++;
-          }
+          // PJ pelo total da nota, sem imposto calculado (RF08, spec 034).
+          await inserirTransacao(supabase, {
+            categoria_id: cenario.categoria_id,
+            recurring_rule_id: null,
+            income_source_id: null,
+            divida_id: null,
+            data: `${mes}-01`,
+            mes_referencia: mes,
+            valor: cenario.valor_bruto!,
+            valor_liquido: null,
+            valor_projetado: null,
+            tipo: "receita",
+            pago: false,
+            origem: "gerado",
+            fonte_tipo: "nota_fiscal",
+            user_id: user.id,
+          });
+          criadas++;
         } else {
           const valorLiquidoCenario = cenario.valor_liquido!;
           await inserirTransacao(supabase, {
@@ -286,7 +283,7 @@ export async function materializarProjecao(
         }
 
         let valorBruto: number;
-        let valorLiquido: number;
+        let valorLiquido: number | null;
 
         if (fonte.tipo === "nota_fiscal") {
           if (fonte.tipo_valor === "fixo") {
@@ -305,14 +302,8 @@ export async function materializarProjecao(
             valorBruto = media(ultimas);
           }
 
-          const config = await buscarVigenciaPara(mes);
-          if (!config) {
-            avisos.push(
-              `Nenhuma configuração tributária vigente em ${mes} — receita de "${fonte.nome}" pulada`
-            );
-            continue;
-          }
-          valorLiquido = calcularReceitaLiquida(valorBruto, config).valor_liquido;
+          // PJ pelo total da nota: impostos são lançados como despesa (RF05, spec 034).
+          valorLiquido = null;
         } else {
           if (fonte.tipo_valor === "fixo") {
             valorLiquido = fonte.valor_liquido!;

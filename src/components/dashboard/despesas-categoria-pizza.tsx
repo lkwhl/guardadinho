@@ -23,6 +23,7 @@ interface Fatia {
 
 interface DespesasCategoriaPizzaProps {
   categorias: DespesaCategoria[];
+  mensagemVazia?: string;
 }
 
 interface TooltipPayload {
@@ -60,17 +61,15 @@ export function agruparFatias(categorias: DespesaCategoria[]): Fatia[] {
   ];
 }
 
-/** Distribuição da despesa do mês por categoria em donut (RF03, spec 029). */
-export function DespesasCategoriaPizza({ categorias }: DespesasCategoriaPizzaProps) {
+/** Distribuição da despesa por categoria em donut (RF03, spec 029; RF08, spec 033). */
+export function DespesasCategoriaPizza({
+  categorias,
+  mensagemVazia = "Nenhuma despesa neste período.",
+}: DespesasCategoriaPizzaProps) {
   const fatias = agruparFatias(categorias);
 
   if (fatias.length === 0) {
-    return (
-      <p className="text-sm text-ink-muted-text">
-        Nenhuma despesa neste mês ainda — clique em &quot;Gerar projeção&quot; na tela de
-        Transações.
-      </p>
-    );
+    return <p className="text-sm text-ink-muted-text">{mensagemVazia}</p>;
   }
 
   return (

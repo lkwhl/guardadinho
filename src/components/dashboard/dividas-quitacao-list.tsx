@@ -1,3 +1,4 @@
+import { CardLista, ListaCards } from "@/components/ui/lista-cards";
 import {
   Table,
   TableBody,
@@ -37,7 +38,11 @@ interface DividasQuitacaoListProps {
   dividas: DividaComStatus[];
 }
 
-/** Dívidas ativas e ainda não quitadas (RF07, RF08, spec 009) — motiva quitar mais rápido. */
+/**
+ * Dívidas ativas e ainda não quitadas (RF07, RF08, spec 009; RF13, spec 033):
+ * parcelas pagas (com ajuste da spec 032), meses até quitar, valor total e
+ * restante.
+ */
 export function DividasQuitacaoList({ dividas }: DividasQuitacaoListProps) {
   const pendentes = dividas.filter((divida) => divida.ativo && !divida.quitada);
 
@@ -50,27 +55,63 @@ export function DividasQuitacaoList({ dividas }: DividasQuitacaoListProps) {
   }
 
   return (
-    <Table>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Nome</TableHead>
-          <TableHead>Valor restante</TableHead>
-          <TableHead>Parcelas</TableHead>
-          <TableHead>Quitação projetada</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
+    <>
+      <div className="hidden min-[980px]:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Nome</TableHead>
+              <TableHead>Parcelas</TableHead>
+              <TableHead>Até quitar</TableHead>
+              <TableHead>Quitação prevista</TableHead>
+              <TableHead className="text-right">Valor total</TableHead>
+              <TableHead className="text-right">Restante</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {pendentes.map((divida) => (
+              <TableRow key={divida.id}>
+                <TableCell>{divida.nome}</TableCell>
+                <TableCell>
+                  {divida.parcelas_pagas}/{divida.quantidade_parcelas}
+                </TableCell>
+                <TableCell>
+                  {divida.parcelas_restantes}{" "}
+                  {divida.parcelas_restantes === 1 ? "mês" : "meses"}
+                </TableCell>
+                <TableCell>{formatarMesLabel(divida.data_quitacao_projetada)}</TableCell>
+                <TableCell className="text-right">
+                  {formatterMoeda.format(divida.quantidade_parcelas * divida.valor_parcela)}
+                </TableCell>
+                <TableCell className="text-right">
+                  {formatterMoeda.format(divida.valor_restante)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <ListaCards>
         {pendentes.map((divida) => (
-          <TableRow key={divida.id}>
-            <TableCell>{divida.nome}</TableCell>
-            <TableCell>{formatterMoeda.format(divida.valor_restante)}</TableCell>
-            <TableCell>
-              {divida.parcelas_pagas}/{divida.quantidade_parcelas}
-            </TableCell>
-            <TableCell>{formatarMesLabel(divida.data_quitacao_projetada)}</TableCell>
-          </TableRow>
+          <CardLista
+            key={divida.id}
+            titulo={divida.nome}
+            subtitulo={`${divida.parcelas_pagas}/${divida.quantidade_parcelas} parcelas · quita em ${formatarMesLabel(divida.data_quitacao_projetada)}`}
+            destaque={formatterMoeda.format(divida.valor_restante)}
+            campos={[
+              {
+                rotulo: "Até quitar",
+                valor: `${divida.parcelas_restantes} ${divida.parcelas_restantes === 1 ? "mês" : "meses"}`,
+              },
+              {
+                rotulo: "Valor total",
+                valor: formatterMoeda.format(divida.quantidade_parcelas * divida.valor_parcela),
+              },
+            ]}
+          />
         ))}
-      </TableBody>
-    </Table>
+      </ListaCards>
+    </>
   );
 }

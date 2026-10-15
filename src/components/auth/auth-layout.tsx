@@ -28,7 +28,13 @@ export function AuthLayout({ children }: { children: React.ReactNode }) {
         <div className="relative text-[13px] text-nav-inactive/80">© 2026 Guardadinho</div>
       </div>
 
-      <div className="flex items-center justify-center bg-card-bg px-4 py-12">
+      <div className="flex flex-col items-center justify-center gap-8 bg-card-bg px-4 py-12 pt-[calc(3rem+env(safe-area-inset-top))] min-[980px]:pt-12">
+        {/* Marca no mobile, onde o painel decorativo fica oculto (spec 035, RF21). */}
+        <div className="flex items-center gap-2.5 min-[980px]:hidden">
+          {/* eslint-disable-next-line @next/next/no-img-element -- asset estático 40x40, sem necessidade do pipeline de otimização do next/image */}
+          <img src="/guardadinho-icon.svg" alt="" width={40} height={40} />
+          <span className="font-serif text-[22px] font-semibold text-ink">Guardadinho</span>
+        </div>
         {children}
       </div>
     </div>

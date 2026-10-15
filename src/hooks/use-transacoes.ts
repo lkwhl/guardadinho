@@ -3,7 +3,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { deleteJson, getJson, patchJson } from "@/lib/http-error";
-import type { TransacaoComDetalhamento } from "@/lib/queries/transacoes";
 import type { Transacao } from "@/lib/schemas/transacao.schema";
 
 export const transacoesKeys = {
@@ -15,7 +14,7 @@ export const transacoesKeys = {
 export function useTransacoesPorMes(mes: string) {
   return useQuery({
     queryKey: transacoesKeys.porMes(mes),
-    queryFn: () => getJson<TransacaoComDetalhamento[]>(`/api/transacoes?mes=${mes}`),
+    queryFn: () => getJson<Transacao[]>(`/api/transacoes?mes=${mes}`),
   });
 }
 
@@ -37,7 +36,7 @@ export function useMarcarComoPaga() {
       valor?: number;
       valorLiquido?: number;
     }) =>
-      patchJson<TransacaoComDetalhamento>(`/api/transacoes/${id}`, {
+      patchJson<Transacao>(`/api/transacoes/${id}`, {
         valor,
         valor_liquido: valorLiquido,
       }),

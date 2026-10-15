@@ -18,7 +18,7 @@ function Switch({ checked, onCheckedChange, className, disabled, ...props }: Swi
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors",
+        "alvo-toque inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
         "disabled:cursor-not-allowed disabled:opacity-50",
         checked ? "bg-accent" : "bg-border",

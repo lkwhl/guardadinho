@@ -21,6 +21,24 @@ export const DividaInputSchema = z.object({
 
 export type DividaInput = z.infer<typeof DividaInputSchema>;
 
+/**
+ * Edição de dívida com o par "parcelas pagas / total" (spec 032, RF15-RF17).
+ * `parcelas_pagas` inclui as confirmadas no app + as pagas fora dele; a
+ * regra "pagas ≥ confirmadas" (RF16) e "só ativas em aberto" (RF18) depende
+ * do estado no banco e é validada na RPC `fn_editar_parcelas_divida`.
+ */
+export const DividaEdicaoInputSchema = DividaInputSchema.extend({
+  parcelas_pagas: z
+    .number("Informe as parcelas pagas")
+    .int("Informe um número inteiro de parcelas")
+    .min(0, "Informe zero ou mais parcelas pagas"),
+}).refine((data) => data.parcelas_pagas <= data.quantidade_parcelas, {
+  message: "Parcelas pagas não pode ser maior que o total de parcelas",
+  path: ["parcelas_pagas"],
+});
+
+export type DividaEdicaoInput = z.infer<typeof DividaEdicaoInputSchema>;
+
 export const DividaSchema = z.object({
   id: z.string(),
   categoria_id: z.string(),
@@ -30,6 +48,10 @@ export const DividaSchema = z.object({
   dia_vencimento: z.number(),
   data_inicio: z.string(),
   ativo: z.boolean(),
+  // Parcelas pagas antes/fora do app, sem transação (spec 032, ADR-005).
+  // Default 0: RPCs antigas (fn_upsert_divida etc.) podem devolver a linha
+  // sem a coluna, dependendo de como montam o retorno.
+  parcelas_pagas_ajuste: z.number().default(0),
   created_at: z.string(),
 });
 

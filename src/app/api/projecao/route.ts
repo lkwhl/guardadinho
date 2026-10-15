@@ -1,27 +1,5 @@
 import { ProjecaoError, materializarProjecao } from "@/lib/actions/materializar-projecao";
-import { buscarResumoMensal } from "@/lib/queries/projecao";
 import { MaterializarProjecaoInputSchema } from "@/lib/schemas/projecao.schema";
-import { mesAtualSaoPaulo } from "@/lib/utils";
-
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const mesInicial = searchParams.get("mes_inicial") ?? mesAtualSaoPaulo();
-  const meses = Number(searchParams.get("meses") ?? "1");
-
-  if (!Number.isInteger(meses) || meses < 1 || meses > 12) {
-    return Response.json({ error: "Dados inválidos" }, { status: 400 });
-  }
-
-  try {
-    const resumo = await buscarResumoMensal(mesInicial, meses);
-    return Response.json(resumo);
-  } catch {
-    return Response.json(
-      { error: "Não foi possível carregar o resumo da projeção. Tente novamente." },
-      { status: 503 }
-    );
-  }
-}
 
 export async function POST(request: Request) {
   let body: unknown;

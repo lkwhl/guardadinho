@@ -89,3 +89,24 @@ body {
   color: var(--ink);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
+
+/*
+ * Área de toque mínima de 44×44px abaixo de 980px (spec 035, RF19), sem
+ * mudar o tamanho visual: um pseudo-elemento invisível centralizado amplia
+ * a área clicável de botões de ícone, switches e checkboxes.
+ */
+@utility alvo-toque {
+  position: relative;
+
+  @media (width < 980px) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
+  }
+}

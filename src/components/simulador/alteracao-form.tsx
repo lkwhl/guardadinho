@@ -121,7 +121,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
       </div>
 
       {tipo === "nova_divida" && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
           <div className="col-span-2 space-y-2">
             <Label htmlFor="alt_nome_divida">Nome</Label>
             <Input
@@ -162,7 +162,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
       )}
 
       {tipo === "quitacao_divida" && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="alt_divida_id">Dívida</Label>
             <Select
@@ -191,7 +191,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
       )}
 
       {tipo === "informar_renda" && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
           <div className="col-span-2 space-y-2">
             <Label htmlFor="alt_fonte_id">Fonte de renda</Label>
             <Select
@@ -214,15 +214,9 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="alt_valor_renda">
-              {fonteEhNotaFiscal ? "Valor bruto" : "Valor líquido"}
+              {fonteEhNotaFiscal ? "Valor total da nota" : "Valor líquido"}
             </Label>
             <CurrencyInput id="alt_valor_renda" value={valor} onChange={setValor} />
-            {fonteEhNotaFiscal && (
-              <p className="text-xs text-ink-muted-text">
-                O líquido é calculado com a configuração tributária vigente, igual a
-                uma fonte de renda real.
-              </p>
-            )}
           </div>
           <div className="space-y-2">
             <Label htmlFor="alt_mes_inicio_renda">A partir de</Label>
@@ -237,7 +231,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
       )}
 
       {tipo === "item_generico" && (
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
           <div className="col-span-2 space-y-2">
             <Label htmlFor="alt_nome_item">Nome</Label>
             <Input

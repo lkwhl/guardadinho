@@ -123,7 +123,7 @@ export function CategoriaSelect({
                 type="button"
                 aria-label={`Editar ${categoria.nome}`}
                 onClick={() => abrirEdicao(categoria)}
-                className="rounded-[6px] p-2 text-ink-muted hover:bg-muted hover:text-ink"
+                className="alvo-toque rounded-[6px] p-2 text-ink-muted hover:bg-muted hover:text-ink"
               >
                 <Pencil className="size-3.5" />
               </button>

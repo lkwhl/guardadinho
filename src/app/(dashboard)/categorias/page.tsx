@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { CategoriaFormDialog } from "@/components/categorias/categoria-form-dialog";
 import { Button } from "@/components/ui/button";
 import { useCategorias, useExcluirCategoria } from "@/hooks/use-categorias";
-import type { Categoria } from "@/lib/schemas/categoria.schema";
+import { SUBTIPO_LABEL, type Categoria } from "@/lib/schemas/categoria.schema";
 
 const TIPO_LABEL: Record<Categoria["tipo"], string> = {
   receita: "Receita",
@@ -52,7 +52,7 @@ export default function CategoriasPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-[26px] font-semibold text-ink">Categorias</h1>
         <Button type="button" onClick={abrirNova}>
           <Plus className="size-4" />
@@ -89,15 +89,18 @@ export default function CategoriasPage() {
                     key={categoria.id}
                     className="flex items-center justify-between px-4 py-3"
                   >
-                    <span className="text-sm text-ink">
-                      {categoria.nome}
+                    <span className="flex min-w-0 items-center gap-2 text-sm text-ink">
+                      <span className="truncate">{categoria.nome}</span>
+                      <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-ink-muted-text">
+                        {SUBTIPO_LABEL[categoria.subtipo]}
+                      </span>
                     </span>
-                    <div className="flex gap-1">
+                    <div className="flex shrink-0 gap-1">
                       <button
                         type="button"
                         onClick={() => abrirEdicao(categoria)}
                         aria-label={`Editar ${categoria.nome}`}
-                        className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Pencil className="size-4" />
                       </button>
@@ -105,7 +108,7 @@ export default function CategoriasPage() {
                         type="button"
                         onClick={() => handleExcluir(categoria)}
                         aria-label={`Excluir ${categoria.nome}`}
-                        className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
                         <Trash2 className="size-4" />
                       </button>

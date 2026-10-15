@@ -30,6 +30,7 @@ function paramsRpc(input: RecurringRuleInput, id: string | null) {
     p_nome: input.nome,
     p_tipo_valor: input.tipo_valor,
     p_valor_fixo: input.tipo_valor === "fixo" ? input.valor_fixo : null,
+    p_valor_estimado: input.tipo_valor === "variavel" ? input.valor_estimado : null,
     p_dia_vencimento: input.dia_vencimento,
     p_frequencia: input.frequencia,
     p_data_inicio: input.data_inicio,

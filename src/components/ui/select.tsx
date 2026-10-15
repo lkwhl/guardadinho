@@ -12,7 +12,7 @@ const Select = React.forwardRef<
       <select
         ref={ref}
         className={cn(
-          "flex h-11 w-full appearance-none rounded-[10px] border border-input bg-bg px-3.5 py-2 pr-9 text-sm text-ink",
+          "flex h-11 w-full appearance-none rounded-[10px] border border-input bg-bg px-3.5 py-2 pr-9 text-base text-ink min-[980px]:text-sm",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "aria-invalid:border-destructive aria-invalid:ring-destructive",

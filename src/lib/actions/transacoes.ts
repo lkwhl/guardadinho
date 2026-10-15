@@ -1,5 +1,3 @@
-import { calcularReceitaLiquida } from "@/lib/actions/calcular-receita-liquida";
-import { buscarVigenciaPara } from "@/lib/queries/pj-tax-config";
 import { TransacaoSchema, type Transacao } from "@/lib/schemas/transacao.schema";
 import { createClient } from "@/lib/supabase/server";
 import { mesAtualSaoPaulo } from "@/lib/utils";
@@ -22,12 +20,11 @@ export class TransacaoError extends Error {
 /**
  * Marca uma transação gerada como paga (RF10), opcionalmente ajustando o
  * valor (RF11) — só o valor muda, `data`/`mes_referencia` permanecem os
- * originalmente gerados (ADR-004, spec 005). Para receita de fonte
- * `nota_fiscal` (ou `fonte_tipo` nulo, transação anterior a esta regra),
- * recalcula `valor_liquido` com a `pj_tax_config` vigente no
- * `mes_referencia` (nunca a vigência atual). Para receita de fonte
- * `mei`/`outro`/`clt`, não há tributação a recalcular — `valorLiquido`
- * precisa ser informado manualmente (spec 012, spec 024).
+ * originalmente gerados (ADR-004, spec 005). Receita de fonte `nota_fiscal`
+ * (ou `fonte_tipo` nulo) grava só o valor total, sem valor líquido — os
+ * impostos são lançados como despesa (RF06, spec 034). Para receita de
+ * fonte `mei`/`outro`/`clt`, `valorLiquido` continua sendo informado
+ * manualmente (spec 012, spec 024).
  */
 export async function marcarComoPaga(
   id: string,
@@ -38,7 +35,7 @@ export async function marcarComoPaga(
 
   const { data: atual, error: erroConsulta } = await supabase
     .from("transactions")
-    .select("tipo, mes_referencia, valor, fonte_tipo")
+    .select("tipo, valor, fonte_tipo")
     .eq("id", id)
     .single();
 
@@ -49,27 +46,19 @@ export async function marcarComoPaga(
   const novoValor = valor ?? atual.valor;
   let novoValorLiquido: number | null = null;
 
-  if (atual.tipo === "receita") {
-    const tributadaPorConfig = atual.fonte_tipo === null || atual.fonte_tipo === "nota_fiscal";
+  // PJ (`nota_fiscal`/null) grava só o valor total; MEI/CLT/Outro exigem o
+  // valor líquido manual (ADR-056).
+  const exigeValorLiquidoManual =
+    atual.tipo === "receita" && atual.fonte_tipo !== null && atual.fonte_tipo !== "nota_fiscal";
 
-    if (tributadaPorConfig) {
-      const config = await buscarVigenciaPara(atual.mes_referencia);
-      if (!config) {
-        throw new TransacaoError(
-          "Nenhuma configuração tributária vigente para recalcular o valor líquido.",
-          409
-        );
-      }
-      novoValorLiquido = calcularReceitaLiquida(novoValor, config).valor_liquido;
-    } else {
-      if (valorLiquido === undefined) {
-        throw new TransacaoError(
-          "Informe o valor líquido para confirmar o pagamento desta transação.",
-          400
-        );
-      }
-      novoValorLiquido = valorLiquido;
+  if (exigeValorLiquidoManual) {
+    if (valorLiquido === undefined) {
+      throw new TransacaoError(
+        "Informe o valor líquido para confirmar o pagamento desta transação.",
+        400
+      );
     }
+    novoValorLiquido = valorLiquido;
   }
 
   const { data, error } = await supabase

@@ -41,7 +41,7 @@ export default function SimuladorPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-serif text-[26px] font-semibold text-ink">Simulador</h1>
           <p className="text-sm text-ink-muted-text">
@@ -49,7 +49,7 @@ export default function SimuladorPage() {
             novas dívidas, quitações e outras alterações ao longo de até 10 anos.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/simulador/comparar"
             className={cn(buttonVariants({ variant: "outline" }))}
@@ -107,7 +107,7 @@ export default function SimuladorPage() {
                   type="button"
                   aria-label={`Excluir ${cenario.nome}`}
                   onClick={() => excluirCenario(cenario.id, cenario.nome)}
-                  className="rounded-[6px] p-2 text-ink-muted hover:bg-muted hover:text-destructive"
+                  className="alvo-toque rounded-[6px] p-2 text-ink-muted hover:bg-muted hover:text-destructive"
                 >
                   <Trash2 className="size-4" />
                 </button>

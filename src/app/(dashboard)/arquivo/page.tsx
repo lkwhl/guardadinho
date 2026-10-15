@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { toast } from "sonner";
 
+import { CardLista, ListaCards } from "@/components/ui/lista-cards";
 import { Switch } from "@/components/ui/switch";
 import {
   Table,
@@ -48,39 +49,70 @@ function SecaoArquivo({
       {linhas.length === 0 ? (
         <p className="text-sm text-ink-muted-text">Nada arquivado aqui.</p>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Nome</TableHead>
-              <TableHead>Categoria</TableHead>
-              <TableHead>Detalhe</TableHead>
-              <TableHead>Reativar</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        <>
+          <div className="hidden min-[980px]:block">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Categoria</TableHead>
+                  <TableHead>Detalhe</TableHead>
+                  <TableHead>Reativar</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {linhas.map((linha) => (
+                  <TableRow key={linha.id}>
+                    <TableCell>{linha.nome}</TableCell>
+                    <TableCell>{nomeCategoriaPorId.get(linha.categoria_id) ?? "—"}</TableCell>
+                    <TableCell>{linha.detalhe}</TableCell>
+                    <TableCell>
+                      {linha.reativar ? (
+                        <Switch
+                          checked={false}
+                          onCheckedChange={linha.reativar}
+                          aria-label={`Reativar ${linha.nome}`}
+                          disabled={pendente}
+                        />
+                      ) : (
+                        <span className="inline-block rounded-full bg-accent-soft-bg px-2.5 py-0.5 text-xs font-semibold text-accent-soft-text">
+                          Quitada
+                        </span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <ListaCards>
             {linhas.map((linha) => (
-              <TableRow key={linha.id}>
-                <TableCell>{linha.nome}</TableCell>
-                <TableCell>{nomeCategoriaPorId.get(linha.categoria_id) ?? "—"}</TableCell>
-                <TableCell>{linha.detalhe}</TableCell>
-                <TableCell>
-                  {linha.reativar ? (
-                    <Switch
-                      checked={false}
-                      onCheckedChange={linha.reativar}
-                      aria-label={`Reativar ${linha.nome}`}
-                      disabled={pendente}
-                    />
+              <CardLista
+                key={linha.id}
+                titulo={linha.nome}
+                subtitulo={nomeCategoriaPorId.get(linha.categoria_id) ?? "—"}
+                campos={[{ rotulo: "Detalhe", valor: linha.detalhe }]}
+                acoes={
+                  linha.reativar ? (
+                    <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+                      <Switch
+                        checked={false}
+                        onCheckedChange={linha.reativar}
+                        aria-label={`Reativar ${linha.nome}`}
+                        disabled={pendente}
+                      />
+                      Reativar
+                    </label>
                   ) : (
                     <span className="inline-block rounded-full bg-accent-soft-bg px-2.5 py-0.5 text-xs font-semibold text-accent-soft-text">
                       Quitada
                     </span>
-                  )}
-                </TableCell>
-              </TableRow>
+                  )
+                }
+              />
             ))}
-          </TableBody>
-        </Table>
+          </ListaCards>
+        </>
       )}
     </section>
   );
@@ -123,6 +155,7 @@ export default function ArquivoPage() {
               nome: r.nome,
               tipo_valor: r.tipo_valor,
               valor_fixo: r.valor_fixo,
+              valor_estimado: r.valor_estimado,
               dia_vencimento: r.dia_vencimento,
               frequencia: r.frequencia,
               data_inicio: r.data_inicio,
@@ -186,6 +219,8 @@ export default function ArquivoPage() {
                   dia_vencimento: d.dia_vencimento,
                   data_inicio: d.data_inicio,
                   ativo: true,
+                  // Inalteradas: reativar não recalcula parcelas (spec 032).
+                  parcelas_pagas: d.parcelas_pagas,
                 },
               },
               { onError }

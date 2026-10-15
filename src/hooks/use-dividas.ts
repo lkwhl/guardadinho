@@ -4,7 +4,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getJson, patchJson, postJson } from "@/lib/http-error";
 import type { DividaComStatus, QuitacaoAntecipadaResultado } from "@/lib/queries/dividas";
-import type { Divida, DividaInput } from "@/lib/schemas/divida.schema";
+import type {
+  Divida,
+  DividaEdicaoInput,
+  DividaInput,
+} from "@/lib/schemas/divida.schema";
 import type { QuitacaoAntecipadaInput } from "@/lib/schemas/quitacao-antecipada.schema";
 
 export const dividasKeys = {
@@ -42,7 +46,7 @@ export function useAtualizarDivida() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, input }: { id: string; input: DividaInput }) =>
+    mutationFn: ({ id, input }: { id: string; input: DividaEdicaoInput }) =>
       patchJson<Divida>(`/api/dividas/${id}`, input),
     onSuccess: () => invalidarTudo(queryClient),
   });

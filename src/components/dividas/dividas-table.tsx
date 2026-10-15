@@ -13,6 +13,7 @@ import { ArrowUpDown, HandCoins, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { Switch } from "@/components/ui/switch";
+import { AcaoCard, CardLista, ListaCards } from "@/components/ui/lista-cards";
 import {
   Table,
   TableBody,
@@ -63,6 +64,8 @@ export function DividasTable({
           dia_vencimento: divida.dia_vencimento,
           data_inicio: divida.data_inicio,
           ativo: !divida.ativo,
+          // Inalteradas: o toggle segue o fluxo de edição sem recálculo (spec 032).
+          parcelas_pagas: divida.parcelas_pagas,
         },
       },
       { onError: (error) => toast.error(error.message) }
@@ -125,7 +128,7 @@ export function DividasTable({
               type="button"
               onClick={() => onQuitarAntecipadamente(info.row.original)}
               aria-label={`Quitar antecipadamente ${info.row.original.nome}`}
-              className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <HandCoins className="size-4" />
             </button>
@@ -134,7 +137,7 @@ export function DividasTable({
             type="button"
             onClick={() => onEditar(info.row.original)}
             aria-label={`Editar ${info.row.original.nome}`}
-            className="rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Pencil className="size-4" />
           </button>
@@ -153,40 +156,83 @@ export function DividasTable({
   });
 
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead key={header.id}>
-                {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                  <button
-                    type="button"
-                    className="flex items-center gap-1"
-                    onClick={header.column.getToggleSortingHandler()}
-                  >
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                    <ArrowUpDown className="size-3" />
-                  </button>
-                ) : (
-                  flexRender(header.column.columnDef.header, header.getContext())
+    <>
+      <div className="hidden min-[980px]:block">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                      <button
+                        type="button"
+                        className="flex items-center gap-1"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        <ArrowUpDown className="size-3" />
+                      </button>
+                    ) : (
+                      flexRender(header.column.columnDef.header, header.getContext())
+                    )}
+                  </TableHead>
+                ))}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <ListaCards>
+        {table.getRowModel().rows.map(({ original: divida }) => (
+          <CardLista
+            key={divida.id}
+            titulo={divida.nome}
+            subtitulo={nomeCategoriaPorId.get(divida.categoria_id) ?? "—"}
+            destaque={formatterMoeda.format(divida.valor_parcela)}
+            campos={[
+              {
+                rotulo: "Parcelas",
+                valor: `${divida.parcelas_pagas}/${divida.quantidade_parcelas}`,
+              },
+              { rotulo: "Restante", valor: formatterMoeda.format(divida.valor_restante) },
+            ]}
+            acoes={
+              <>
+                <label className="mr-auto flex min-h-11 items-center gap-2 text-sm text-ink">
+                  <Switch
+                    checked={divida.ativo}
+                    onCheckedChange={() => alternarAtivo(divida)}
+                    aria-label={`Ativar ou desativar ${divida.nome}`}
+                    disabled={atualizar.isPending}
+                  />
+                  Ativa
+                </label>
+                {divida.ativo && !divida.quitada && (
+                  <AcaoCard onClick={() => onQuitarAntecipadamente(divida)}>
+                    <HandCoins /> Quitar
+                  </AcaoCard>
                 )}
-              </TableHead>
-            ))}
-          </TableRow>
+                <AcaoCard onClick={() => onEditar(divida)}>
+                  <Pencil /> Editar
+                </AcaoCard>
+              </>
+            }
+          />
         ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
-            {row.getVisibleCells().map((cell) => (
-              <TableCell key={cell.id}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
+      </ListaCards>
+    </>
   );
 }

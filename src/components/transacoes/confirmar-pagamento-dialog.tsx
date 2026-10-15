@@ -18,7 +18,7 @@ import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useDividas, useQuitarAntecipadamente } from "@/hooks/use-dividas";
 import { useMarcarComoPaga } from "@/hooks/use-transacoes";
-import type { TransacaoComDetalhamento } from "@/lib/queries/transacoes";
+import type { Transacao } from "@/lib/schemas/transacao.schema";
 import type { EstrategiaQuitacaoAntecipada } from "@/lib/schemas/quitacao-antecipada.schema";
 import { calcularPlanoQuitacaoAntecipada } from "@/lib/utils";
 
@@ -35,7 +35,7 @@ const ESTRATEGIA_LABEL: Record<EstrategiaQuitacaoAntecipada, string> = {
 interface ConfirmarPagamentoDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  transacao: TransacaoComDetalhamento | null;
+  transacao: Transacao | null;
 }
 
 interface FormValues {

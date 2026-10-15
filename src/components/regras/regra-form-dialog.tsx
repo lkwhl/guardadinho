@@ -44,6 +44,7 @@ const VALORES_PADRAO: RecurringRuleInput = {
   nome: "",
   tipo_valor: "fixo",
   valor_fixo: null,
+  valor_estimado: null,
   dia_vencimento: 1,
   frequencia: "mensal",
   data_inicio: "",
@@ -62,6 +63,7 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
     control,
     handleSubmit,
     reset,
+    setValue,
     watch,
     formState: { errors },
   } = useForm<RecurringRuleInput>({
@@ -70,6 +72,11 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
   });
 
   const tipoValor = watch("tipo_valor");
+
+  // Valor estimado só existe em conta variável (RF15, spec 034).
+  useEffect(() => {
+    if (tipoValor === "fixo") setValue("valor_estimado", null);
+  }, [tipoValor, setValue]);
 
   useEffect(() => {
     if (open) {
@@ -80,6 +87,7 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
               nome: regra.nome,
               tipo_valor: regra.tipo_valor,
               valor_fixo: regra.valor_fixo,
+              valor_estimado: regra.valor_estimado,
               dia_vencimento: regra.dia_vencimento,
               frequencia: regra.frequencia,
               data_inicio: regra.data_inicio,
@@ -146,7 +154,7 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="tipo_valor">Tipo de valor</Label>
                 <Select
@@ -208,6 +216,33 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
               </div>
             )}
 
+            {tipoValor === "variavel" && (
+              <div className="space-y-2">
+                <Label htmlFor="valor_estimado">Valor estimado (opcional)</Label>
+                <Controller
+                  control={control}
+                  name="valor_estimado"
+                  render={({ field }) => (
+                    <CurrencyInput
+                      id="valor_estimado"
+                      aria-invalid={!!errors.valor_estimado}
+                      value={field.value}
+                      onChange={field.onChange}
+                    />
+                  )}
+                />
+                <p className="text-sm text-ink-muted-text">
+                  Usado na projeção até existir um lançamento confirmado; depois vale a
+                  média dos últimos lançamentos.
+                </p>
+                {errors.valor_estimado && (
+                  <p className="text-sm text-destructive">
+                    {errors.valor_estimado.message}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="dia_vencimento">Dia do vencimento</Label>
               <Input
@@ -225,7 +260,7 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="data_inicio">Início da vigência</Label>
                 <Input

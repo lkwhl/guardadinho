@@ -142,7 +142,7 @@ export function EditarReceitaEmMassaDialog({
               </Select>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="mes_inicio">Mês inicial</Label>
                 <Input id="mes_inicio" type="month" {...register("mes_inicio")} />
@@ -153,10 +153,10 @@ export function EditarReceitaEmMassaDialog({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               {!ocultarValorBruto && (
                 <div className="space-y-2">
-                  <Label htmlFor="valor">Novo valor bruto</Label>
+                  <Label htmlFor="valor">Novo valor total</Label>
                   <Controller
                     control={control}
                     name="valor"

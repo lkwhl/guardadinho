@@ -10,6 +10,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
+import { CardLista, ListaCards } from "@/components/ui/lista-cards";
 import {
   Table,
   TableBody,
@@ -156,34 +157,54 @@ export default function ComprasPage() {
           )}
 
           {resultado && resultado.planos.length > 0 && (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Plano</TableHead>
-                  <TableHead>Parcelas</TableHead>
-                  <TableHead>Valor por vez</TableHead>
-                  <TableHead>Conclusão</TableHead>
-                  <TableHead>Viável</TableHead>
-                  <TableHead>Recomendado</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {resultado.planos.map((plano, index) => (
-                  <TableRow key={index}>
-                    <TableCell className="font-medium">{TIPO_LABEL[plano.tipo]}</TableCell>
-                    <TableCell>{plano.num_parcelas}x</TableCell>
-                    <TableCell className="font-semibold">
-                      {formatterMoeda.format(plano.valor_por_parcela)}
-                    </TableCell>
-                    <TableCell>{plano.mes_conclusao}</TableCell>
-                    <TableCell>{plano.viavel ? "Sim" : "Não"}</TableCell>
-                    <TableCell>
-                      {plano.recomendado && <span className="text-gold-indicator">★</span>}
-                    </TableCell>
+            <>
+              <div className="hidden min-[980px]:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Plano</TableHead>
+                    <TableHead>Parcelas</TableHead>
+                    <TableHead>Valor por vez</TableHead>
+                    <TableHead>Conclusão</TableHead>
+                    <TableHead>Viável</TableHead>
+                    <TableHead>Recomendado</TableHead>
                   </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {resultado.planos.map((plano, index) => (
+                    <TableRow key={index}>
+                      <TableCell className="font-medium">{TIPO_LABEL[plano.tipo]}</TableCell>
+                      <TableCell>{plano.num_parcelas}x</TableCell>
+                      <TableCell className="font-semibold">
+                        {formatterMoeda.format(plano.valor_por_parcela)}
+                      </TableCell>
+                      <TableCell>{plano.mes_conclusao}</TableCell>
+                      <TableCell>{plano.viavel ? "Sim" : "Não"}</TableCell>
+                      <TableCell>
+                        {plano.recomendado && <span className="text-gold-indicator">★</span>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              </div>
+              <ListaCards>
+                {resultado.planos.map((plano, index) => (
+                  <CardLista
+                    key={index}
+                    titulo={
+                      <>
+                        {TIPO_LABEL[plano.tipo]}
+                        {plano.recomendado && <span className="ml-1.5 text-gold-indicator">★</span>}
+                      </>
+                    }
+                    subtitulo={`${plano.num_parcelas}x · conclusão ${plano.mes_conclusao}`}
+                    destaque={formatterMoeda.format(plano.valor_por_parcela)}
+                    campos={[{ rotulo: "Viável", valor: plano.viavel ? "Sim" : "Não" }]}
+                  />
                 ))}
-              </TableBody>
-            </Table>
+              </ListaCards>
+            </>
           )}
         </div>
       </div>

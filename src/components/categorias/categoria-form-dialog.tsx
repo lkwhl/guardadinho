@@ -19,6 +19,8 @@ import { Select } from "@/components/ui/select";
 import { useAtualizarCategoria, useCriarCategoria } from "@/hooks/use-categorias";
 import {
   CategoriaInputSchema,
+  SUBTIPO_LABEL,
+  SUBTIPOS_POR_TIPO,
   type Categoria,
   type CategoriaInput,
 } from "@/lib/schemas/categoria.schema";
@@ -44,21 +46,27 @@ export function CategoriaFormDialog({
   const isPending = criar.isPending || atualizar.isPending;
   const nomeId = useId();
   const tipoId = useId();
+  const subtipoId = useId();
 
   const {
     register,
     handleSubmit,
     reset,
+    setValue,
+    watch,
     formState: { errors },
   } = useForm<CategoriaInput>({
     resolver: zodResolver(CategoriaInputSchema),
   });
+  const tipoSelecionado = watch("tipo") ?? "despesa";
 
   useEffect(() => {
     if (open) {
       reset({
         nome: categoria?.nome ?? "",
         tipo: categoria?.tipo ?? tipoInicial ?? "despesa",
+        // Sem subtipo pré-selecionado em categoria nova: força a escolha (RF07).
+        subtipo: categoria?.subtipo ?? ("" as CategoriaInput["subtipo"]),
       });
     }
   }, [open, categoria, tipoInicial, reset]);
@@ -103,12 +111,39 @@ export function CategoriaFormDialog({
 
             <div className="space-y-2">
               <Label htmlFor={tipoId}>Tipo</Label>
-              <Select id={tipoId} aria-invalid={!!errors.tipo} {...register("tipo")}>
+              <Select
+                id={tipoId}
+                aria-invalid={!!errors.tipo}
+                {...register("tipo", {
+                  // RF09: trocar o tipo invalida o subtipo escolhido.
+                  onChange: () =>
+                    setValue("subtipo", "" as CategoriaInput["subtipo"]),
+                })}
+              >
                 <option value="receita">Receita</option>
                 <option value="despesa">Despesa</option>
               </Select>
               {errors.tipo && (
                 <p className="text-sm text-destructive">{errors.tipo.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor={subtipoId}>Subtipo</Label>
+              <Select
+                id={subtipoId}
+                aria-invalid={!!errors.subtipo}
+                {...register("subtipo")}
+              >
+                <option value="">Selecione</option>
+                {SUBTIPOS_POR_TIPO[tipoSelecionado].map((subtipo) => (
+                  <option key={subtipo} value={subtipo}>
+                    {SUBTIPO_LABEL[subtipo]}
+                  </option>
+                ))}
+              </Select>
+              {errors.subtipo && (
+                <p className="text-sm text-destructive">{errors.subtipo.message}</p>
               )}
             </div>
           </div>

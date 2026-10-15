@@ -1,5 +1,5 @@
 import { DividaError, atualizarDivida } from "@/lib/actions/dividas";
-import { DividaInputSchema } from "@/lib/schemas/divida.schema";
+import { DividaEdicaoInputSchema } from "@/lib/schemas/divida.schema";
 
 export async function PATCH(
   request: Request,
@@ -14,9 +14,13 @@ export async function PATCH(
     return Response.json({ error: "Dados inválidos" }, { status: 400 });
   }
 
-  const parsed = DividaInputSchema.safeParse(body);
+  const parsed = DividaEdicaoInputSchema.safeParse(body);
   if (!parsed.success) {
-    return Response.json({ error: "Dados inválidos" }, { status: 400 });
+    // 422 com a mensagem do zod (RF17, spec 032) — ex.: pagas > total.
+    return Response.json(
+      { error: parsed.error.issues[0]?.message ?? "Dados inválidos" },
+      { status: 422 }
+    );
   }
 
   try {

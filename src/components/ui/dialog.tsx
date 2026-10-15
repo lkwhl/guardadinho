@@ -5,9 +5,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Modal centralizado sobre `<dialog>` nativo — mesma base do Sheet
- * (foco/Esc/backdrop de graça), mas dimensionado ao conteúdo e centralizado
- * na tela em vez de fixado numa borda.
+ * Modal sobre `<dialog>` nativo — mesma base do Sheet (foco/Esc/backdrop de
+ * graça). ≥980px: centralizado e dimensionado ao conteúdo. <980px: folha
+ * inferior em largura total, com rolagem interna e rodapé fixo (spec 035,
+ * RF16, ADR-004). Usa `dvh` para respeitar a barra do navegador e o teclado.
  */
 interface DialogProps {
   open: boolean;
@@ -37,7 +38,8 @@ function Dialog({ open, onOpenChange, children, className }: DialogProps) {
         if (event.target === dialogRef.current) onOpenChange(false);
       }}
       className={cn(
-        "m-auto max-h-[calc(100vh-2rem)] w-full max-w-md rounded-[14px] border border-border bg-card-bg p-0",
+        "mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-full rounded-t-[20px] border border-b-0 border-border bg-card-bg p-0",
+        "min-[980px]:m-auto min-[980px]:max-h-[calc(100dvh-2rem)] min-[980px]:max-w-md min-[980px]:rounded-[14px] min-[980px]:border-b",
         "backdrop:bg-zinc-900/40",
         className
       )}
@@ -51,7 +53,7 @@ function DialogContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "flex max-h-[calc(100vh-2rem)] flex-col overflow-y-auto p-6",
+        "flex max-h-[92dvh] flex-col overflow-y-auto p-5 min-[980px]:max-h-[calc(100dvh-2rem)] min-[980px]:p-6",
         className
       )}
       {...props}
@@ -74,7 +76,16 @@ function DialogTitle({ className, ...props }: React.ComponentProps<"h2">) {
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("mt-6 flex justify-end gap-2", className)} {...props} />
+    <div
+      className={cn(
+        // <980px: fixo no rodapé da área rolável, botões em largura igual,
+        // acima da safe area (RF16). ≥980px: rodapé simples à direita.
+        "sticky bottom-0 -mx-5 -mb-5 mt-4 flex gap-2 border-t border-border bg-card-bg px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 [&>*]:flex-1",
+        "min-[980px]:static min-[980px]:mx-0 min-[980px]:mb-0 min-[980px]:mt-6 min-[980px]:justify-end min-[980px]:border-0 min-[980px]:p-0 min-[980px]:[&>*]:flex-none",
+        className
+      )}
+      {...props}
+    />
   );
 }
 

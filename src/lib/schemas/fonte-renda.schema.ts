@@ -10,7 +10,7 @@ export const IncomeSourceInputSchema = z
     ),
     tipo_valor: z.enum(["fixo", "variavel"], "Selecione o tipo de valor"),
     valor_bruto: z
-      .number("Informe o valor bruto")
+      .number("Informe o valor total da nota")
       .positive("Informe um valor maior que zero")
       .nullable(),
     valor_liquido: z
@@ -25,13 +25,13 @@ export const IncomeSourceInputSchema = z
     ativo: z.boolean(),
   })
   .refine((data) => data.tipo === "nota_fiscal" || data.valor_bruto === null, {
-    message: "Valor bruto é exclusivo de fontes do tipo PJ (ME)",
+    message: "Valor total da nota é exclusivo de fontes do tipo PJ (ME)",
     path: ["valor_bruto"],
   })
   .refine(
     (data) => data.tipo !== "nota_fiscal" || data.tipo_valor !== "fixo" || data.valor_bruto !== null,
     {
-      message: "Informe o valor bruto para uma fonte de renda de valor fixo",
+      message: "Informe o valor total da nota para uma fonte de renda de valor fixo",
       path: ["valor_bruto"],
     }
   )

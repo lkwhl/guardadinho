@@ -9,6 +9,12 @@ export const RecurringRuleInputSchema = z
       .number("Informe o valor fixo")
       .positive("Informe um valor maior que zero")
       .nullable(),
+    // Usado na projeção enquanto a conta variável não tem histórico real
+    // (RF12-RF15, spec 034).
+    valor_estimado: z
+      .number("Informe o valor estimado")
+      .positive("Informe um valor maior que zero")
+      .nullable(),
     dia_vencimento: z
       .number("Informe o dia de vencimento")
       .int("Informe um dia entre 1 e 31")
@@ -25,6 +31,10 @@ export const RecurringRuleInputSchema = z
   .refine((data) => data.tipo_valor !== "fixo" || data.valor_fixo !== null, {
     message: "Informe o valor fixo para uma regra de valor fixo",
     path: ["valor_fixo"],
+  })
+  .refine((data) => data.tipo_valor === "variavel" || data.valor_estimado === null, {
+    message: "Valor estimado só se aplica a contas variáveis",
+    path: ["valor_estimado"],
   });
 
 export type RecurringRuleInput = z.infer<typeof RecurringRuleInputSchema>;
@@ -35,6 +45,7 @@ export const RecurringRuleSchema = z.object({
   nome: z.string(),
   tipo_valor: z.enum(["fixo", "variavel"]),
   valor_fixo: z.number().nullable(),
+  valor_estimado: z.number().nullable().default(null),
   dia_vencimento: z.number(),
   frequencia: z.enum(["mensal", "quinzenal", "semanal", "anual"]),
   data_inicio: z.string(),

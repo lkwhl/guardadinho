@@ -29,7 +29,7 @@ export default function FontesRendaPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-[26px] font-semibold text-ink">
           Fontes de renda
         </h1>

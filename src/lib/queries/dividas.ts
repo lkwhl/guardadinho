@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { gerarMesesReferencia } from "@/lib/utils";
 
 const COLUNAS =
-  "id, categoria_id, nome, valor_parcela, quantidade_parcelas, dia_vencimento, data_inicio, ativo, created_at";
+  "id, categoria_id, nome, valor_parcela, quantidade_parcelas, dia_vencimento, data_inicio, ativo, parcelas_pagas_ajuste, created_at";
 
 export interface DividaComStatus extends Divida {
   parcelas_pagas: number;
@@ -52,10 +52,42 @@ async function contarParcelasPagasPorDivida(
 }
 
 /**
+ * Parcelas pagas e total de uma dívida, para decidir se a edição altera o
+ * cronograma (spec 032, RF15) — `null` se a dívida não existir/não for do
+ * usuário (RLS).
+ */
+export async function buscarParcelasDivida(
+  id: string
+): Promise<{ parcelas_pagas: number; quantidade_parcelas: number } | null> {
+  const supabase = await createClient();
+  const [divida, confirmadas] = await Promise.all([
+    supabase
+      .from("dividas")
+      .select("quantidade_parcelas, parcelas_pagas_ajuste")
+      .eq("id", id)
+      .maybeSingle(),
+    supabase
+      .from("transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("divida_id", id)
+      .eq("pago", true),
+  ]);
+
+  if (divida.error) throw divida.error;
+  if (confirmadas.error) throw confirmadas.error;
+  if (!divida.data) return null;
+
+  return {
+    parcelas_pagas: (confirmadas.count ?? 0) + divida.data.parcelas_pagas_ajuste,
+    quantidade_parcelas: divida.data.quantidade_parcelas,
+  };
+}
+
+/**
  * Dívidas com os campos derivados de quitação (RF06-RF08, spec 009):
- * "parcelas pagas" é sempre contado a partir de `transactions` confirmadas,
- * nunca uma coluna própria em `dividas` (ADR-003) — evita duas fontes de
- * verdade sobre o mesmo dado.
+ * "parcelas pagas" = `transactions` confirmadas + `parcelas_pagas_ajuste`
+ * (parcelas pagas antes/fora do app — spec 032, ADR-005, reversão parcial
+ * do ADR-003 da spec 009).
  */
 export async function listarDividasComStatus(): Promise<DividaComStatus[]> {
   const supabase = await createClient();
@@ -65,7 +97,8 @@ export async function listarDividasComStatus(): Promise<DividaComStatus[]> {
   ]);
 
   return dividas.map((divida) => {
-    const parcelasPagas = parcelasPagasPorDivida.get(divida.id) ?? 0;
+    const parcelasPagas =
+      (parcelasPagasPorDivida.get(divida.id) ?? 0) + divida.parcelas_pagas_ajuste;
     const parcelasRestantes = Math.max(0, divida.quantidade_parcelas - parcelasPagas);
     const mesInicial = divida.data_inicio.slice(0, 7);
     const mesFinal = gerarMesesReferencia(mesInicial, divida.quantidade_parcelas).at(-1)!;

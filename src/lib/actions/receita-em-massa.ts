@@ -6,8 +6,6 @@ import { createClient } from "@/lib/supabase/server";
 
 const VALOR_LIQUIDO_OBRIGATORIO_MSG =
   "Informe o valor líquido para transações CLT/Outro no período selecionado.";
-const VIGENCIA_AUSENTE_MSG =
-  "Nenhuma configuração tributária vigente para um dos meses selecionados.";
 const ERRO_GENERICO_MSG =
   "Não foi possível editar as transações em massa. Tente novamente.";
 
@@ -24,9 +22,9 @@ export class ReceitaEmMassaError extends Error {
 /**
  * Edita em massa o valor de receitas projetadas (spec 014) via a função RPC
  * `fn_editar_receita_em_massa` — grava todas as transações elegíveis numa
- * única transação de banco (RF07/RNF-A: tudo ou nada), recalculando
- * `valor_liquido` por vigência para fontes `nota_fiscal` (ou `fonte_tipo`
- * nulo) e usando o líquido informado para fontes `mei`/`outro`/`clt`
+ * única transação de banco (RF07/RNF-A: tudo ou nada). Fontes `nota_fiscal`
+ * (ou `fonte_tipo` nulo) recebem só o valor total, sem valor líquido
+ * (RF07, spec 034); fontes `mei`/`outro`/`clt` usam o líquido informado
  * (RF04/RF05, spec 024).
  */
 export async function editarReceitaEmMassa(
@@ -45,9 +43,6 @@ export async function editarReceitaEmMassa(
   if (error) {
     if (error.code === "GA001") {
       throw new ReceitaEmMassaError(VALOR_LIQUIDO_OBRIGATORIO_MSG, 400);
-    }
-    if (error.code === "GA002") {
-      throw new ReceitaEmMassaError(VIGENCIA_AUSENTE_MSG, 409);
     }
     throw new ReceitaEmMassaError(ERRO_GENERICO_MSG, 503);
   }

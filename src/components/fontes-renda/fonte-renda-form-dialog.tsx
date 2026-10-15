@@ -173,7 +173,7 @@ export function FonteRendaFormDialog({
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="tipo">Tipo</Label>
                 <Select id="tipo" aria-invalid={!!errors.tipo} {...register("tipo")}>
@@ -207,10 +207,10 @@ export function FonteRendaFormDialog({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               {mostrarValorBruto && (
                 <div className="space-y-2">
-                  <Label htmlFor="valor_bruto">Valor bruto</Label>
+                  <Label htmlFor="valor_bruto">Valor total da nota</Label>
                   <Controller
                     control={control}
                     name="valor_bruto"

@@ -111,7 +111,7 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
           </DialogHeader>
 
           <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="meses">Quantos meses (1–12)</Label>
                 <Input
@@ -159,7 +159,7 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
             </div>
 
             {usarCenario && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="cenario_tipo">Tipo</Label>
                   <Select id="cenario_tipo" {...register("cenario.tipo")}>
@@ -195,7 +195,7 @@ export function GerarProjecaoDialog({ open, onOpenChange }: GerarProjecaoDialogP
 
                 {mostrarValorBrutoCenario && (
                   <div className="space-y-2">
-                    <Label htmlFor="cenario_valor_bruto">Valor bruto</Label>
+                    <Label htmlFor="cenario_valor_bruto">Valor total da nota</Label>
                     <Controller
                       control={control}
                       name="cenario.valor_bruto"

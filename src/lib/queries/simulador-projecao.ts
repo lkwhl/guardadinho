@@ -1,12 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { calcularReceitaLiquida } from "@/lib/actions/calcular-receita-liquida";
 import { listarDividas } from "@/lib/queries/dividas";
 import { listarFontesRenda } from "@/lib/queries/fontes-renda";
-import { buscarVigenciasTributarias } from "@/lib/queries/pj-tax-config";
 import { listarRegras } from "@/lib/queries/regras";
 import type { Divida } from "@/lib/schemas/divida.schema";
-import type { PjTaxConfig } from "@/lib/schemas/pj-tax-config.schema";
 import type { AlteracaoInput } from "@/lib/schemas/simulador.schema";
 import { createClient } from "@/lib/supabase/server";
 import { gerarMesesReferencia, mesAtualSaoPaulo } from "@/lib/utils";
@@ -88,18 +85,6 @@ function dividaValidaNoMes(
   return mesReferencia >= mesInicial && mesReferencia <= mesFinal;
 }
 
-function encontrarVigenciaParaMes(
-  vigencias: PjTaxConfig[],
-  mesReferencia: string
-): PjTaxConfig | null {
-  const primeiroDia = `${mesReferencia}-01`;
-  const candidatas = vigencias.filter(
-    (v) => v.vigencia_inicio <= primeiroDia && (v.vigencia_fim === null || v.vigencia_fim >= primeiroDia)
-  );
-  if (candidatas.length === 0) return null;
-  return candidatas.sort((a, b) => b.vigencia_inicio.localeCompare(a.vigencia_inicio))[0];
-}
-
 interface OverrideRenda {
   mes_inicio: string;
   valor: number;
@@ -107,8 +92,7 @@ interface OverrideRenda {
 
 /**
  * Entre os overrides ("informar_renda") de uma fonte, escolhe o de
- * `mes_inicio` mais recente que já valha no mês avaliado — mesmo critério
- * de vigência usado em `encontrarVigenciaParaMes`.
+ * `mes_inicio` mais recente que já valha no mês avaliado.
  */
 function encontrarOverrideRenda(
   overrides: OverrideRenda[],
@@ -118,10 +102,6 @@ function encontrarOverrideRenda(
   if (candidatos.length === 0) return null;
   return candidatos.sort((a, b) => b.mes_inicio.localeCompare(a.mes_inicio))[0];
 }
-
-type BaseFonte =
-  | { tipo: "nota_fiscal"; valorBrutoBase: number }
-  | { tipo: "outro"; valorLiquidoBase: number };
 
 /**
  * Calcula a projeção de um cenário: a situação real atual (dívidas, contas
@@ -140,20 +120,15 @@ export async function calcularProjecaoCenario(
   const mesInicial = mesAtualSaoPaulo();
   const mesesHorizonte = gerarMesesReferencia(mesInicial, meses);
 
-  const [dividas, regras, fontes, vigenciasResp] = await Promise.all([
+  const [dividas, regras, fontes] = await Promise.all([
     listarDividas(),
     listarRegras(),
     listarFontesRenda(),
-    buscarVigenciasTributarias(),
   ]);
 
   const dividasAtivas = dividas.filter((d) => d.ativo);
   const regrasAtivas = regras.filter((r) => r.ativo);
   const fontesAtivas = fontes.filter((f) => f.ativo);
-  const vigencias = [
-    ...(vigenciasResp.atual ? [vigenciasResp.atual] : []),
-    ...vigenciasResp.historico,
-  ];
 
   const dividasPorId = new Map<string, Divida>(dividasAtivas.map((d) => [d.id, d]));
   const avisos: string[] = [];
@@ -186,6 +161,9 @@ export async function calcularProjecaoCenario(
       );
       if (valorMedio !== null) {
         valorRegraPorId.set(regra.id, valorMedio);
+      } else if (regra.valor_estimado !== null) {
+        // Sem histórico real: valor estimado, mesma regra da materialização (RF16, spec 034).
+        valorRegraPorId.set(regra.id, regra.valor_estimado);
       } else {
         avisos.push(
           `Conta recorrente "${regra.nome}" ainda não tem nenhuma transação confirmada — não entrou no cálculo do cenário.`
@@ -194,42 +172,26 @@ export async function calcularProjecaoCenario(
     })
   );
 
-  const basePorFonte = new Map<string, BaseFonte>();
+  /**
+   * Receita base de cada fonte, já no valor que entra no mês: PJ (ME) pelo
+   * total da nota, sem imposto (RF08, spec 034); MEI/CLT/Outro pelo líquido.
+   */
+  const basePorFonte = new Map<string, number>();
   await Promise.all(
     fontesAtivas.map(async (fonte) => {
-      if (fonte.tipo === "nota_fiscal") {
-        if (fonte.tipo_valor === "fixo") {
-          basePorFonte.set(fonte.id, { tipo: "nota_fiscal", valorBrutoBase: fonte.valor_bruto! });
-          return;
-        }
-        const valorMedio = await buscarMediaHistorica(
-          supabase,
-          "income_source_id",
-          fonte.id,
-          "valor"
-        );
-        if (valorMedio !== null) {
-          basePorFonte.set(fonte.id, { tipo: "nota_fiscal", valorBrutoBase: valorMedio });
-        } else if (!overridesPorFonte.has(fonte.id)) {
-          avisos.push(
-            `Fonte de renda "${fonte.nome}" ainda não tem nenhuma transação confirmada — não entrou no cálculo do cenário. Adicione uma alteração "Informar renda" para esta fonte.`
-          );
-        }
-        return;
-      }
-
+      const ehNotaFiscal = fonte.tipo === "nota_fiscal";
       if (fonte.tipo_valor === "fixo") {
-        basePorFonte.set(fonte.id, { tipo: "outro", valorLiquidoBase: fonte.valor_liquido! });
+        basePorFonte.set(fonte.id, (ehNotaFiscal ? fonte.valor_bruto : fonte.valor_liquido)!);
         return;
       }
       const valorMedio = await buscarMediaHistorica(
         supabase,
         "income_source_id",
         fonte.id,
-        "valor_liquido"
+        ehNotaFiscal ? "valor" : "valor_liquido"
       );
       if (valorMedio !== null) {
-        basePorFonte.set(fonte.id, { tipo: "outro", valorLiquidoBase: valorMedio });
+        basePorFonte.set(fonte.id, valorMedio);
       } else if (!overridesPorFonte.has(fonte.id)) {
         avisos.push(
           `Fonte de renda "${fonte.nome}" ainda não tem nenhuma transação confirmada — não entrou no cálculo do cenário. Adicione uma alteração "Informar renda" para esta fonte.`
@@ -238,15 +200,6 @@ export async function calcularProjecaoCenario(
     })
   );
 
-  const algumaFonteNotaFiscalAtiva = fontesAtivas.some((f) => f.tipo === "nota_fiscal");
-  if (algumaFonteNotaFiscalAtiva && vigencias.length === 0) {
-    avisos.push(
-      "Nenhuma configuração tributária cadastrada — a receita de nota fiscal não entrou no cálculo do cenário."
-    );
-  }
-
-  let mesesSemVigencia = 0;
-
   const projecao: ProjecaoMesCenario[] = mesesHorizonte.map((mes) => {
     let receita = 0;
     for (const fonte of fontesAtivas) {
@@ -254,31 +207,11 @@ export async function calcularProjecaoCenario(
       const override = overrides ? encontrarOverrideRenda(overrides, mes) : null;
 
       if (override) {
-        if (fonte.tipo === "nota_fiscal") {
-          const vigencia = encontrarVigenciaParaMes(vigencias, mes);
-          if (!vigencia) {
-            mesesSemVigencia++;
-            continue;
-          }
-          receita += calcularReceitaLiquida(override.valor, vigencia).valor_liquido;
-        } else {
-          receita += override.valor;
-        }
+        receita += override.valor;
         continue;
       }
 
-      const base = basePorFonte.get(fonte.id);
-      if (!base) continue;
-      if (base.tipo === "nota_fiscal") {
-        const vigencia = encontrarVigenciaParaMes(vigencias, mes);
-        if (!vigencia) {
-          mesesSemVigencia++;
-          continue;
-        }
-        receita += calcularReceitaLiquida(base.valorBrutoBase, vigencia).valor_liquido;
-      } else {
-        receita += base.valorLiquidoBase;
-      }
+      receita += basePorFonte.get(fonte.id) ?? 0;
     }
 
     let despesasDividas = 0;
@@ -353,12 +286,6 @@ export async function calcularProjecaoCenario(
       despesas_recorrentes_cenario: despesasRecorrentesCenario,
     };
   });
-
-  if (mesesSemVigencia > 0) {
-    avisos.push(
-      `${mesesSemVigencia} mês(es) do horizonte não têm configuração tributária vigente — a receita de nota fiscal ficou de fora deles.`
-    );
-  }
 
   return { mes_inicial: mesInicial, meses, projecao, avisos };
 }

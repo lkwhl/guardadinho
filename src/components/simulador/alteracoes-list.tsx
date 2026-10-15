@@ -72,7 +72,7 @@ export function AlteracoesList({
             type="button"
             aria-label="Remover alteração"
             onClick={() => onRemover(alteracao.localId)}
-            className="shrink-0 rounded-[6px] p-1.5 text-ink-muted hover:bg-muted hover:text-destructive"
+            className="alvo-toque shrink-0 rounded-[6px] p-1.5 text-ink-muted hover:bg-muted hover:text-destructive"
           >
             <X className="size-4" />
           </button>

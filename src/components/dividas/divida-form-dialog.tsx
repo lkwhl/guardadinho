@@ -18,9 +18,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useCategorias } from "@/hooks/use-categorias";
 import { useAtualizarDivida, useCriarDivida } from "@/hooks/use-dividas";
 import type { DividaComStatus } from "@/lib/queries/dividas";
-import { DividaInputSchema, type DividaInput } from "@/lib/schemas/divida.schema";
+import { SUBTIPO_LABEL } from "@/lib/schemas/categoria.schema";
+import {
+  DividaEdicaoInputSchema,
+  type DividaEdicaoInput,
+} from "@/lib/schemas/divida.schema";
 
 interface DividaFormDialogProps {
   open: boolean;
@@ -28,7 +33,7 @@ interface DividaFormDialogProps {
   divida?: DividaComStatus | null;
 }
 
-const VALORES_PADRAO: DividaInput = {
+const VALORES_PADRAO: DividaEdicaoInput = {
   categoria_id: "",
   nome: "",
   valor_parcela: 0,
@@ -36,6 +41,7 @@ const VALORES_PADRAO: DividaInput = {
   dia_vencimento: 1,
   data_inicio: "",
   ativo: true,
+  parcelas_pagas: 0,
 };
 
 export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialogProps) {
@@ -43,17 +49,30 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
   const atualizar = useAtualizarDivida();
   const isEditing = !!divida;
   const isPending = criar.isPending || atualizar.isPending;
+  const { data: categorias } = useCategorias();
+  // RF18 (spec 032): parcelas só são editáveis em dívida ativa e em aberto.
+  const parcelasEditaveis = !divida || (divida.ativo && !divida.quitada);
 
   const {
     register,
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
-  } = useForm<DividaInput>({
-    resolver: zodResolver(DividaInputSchema),
+  } = useForm<DividaEdicaoInput>({
+    resolver: zodResolver(DividaEdicaoInputSchema),
     defaultValues: VALORES_PADRAO,
   });
+
+  const categoriaSelecionada = categorias?.find(
+    (categoria) => categoria.id === watch("categoria_id")
+  );
+  // Alterar pagas/total recalcula o cronograma, inclusive o início (RF19).
+  const parcelasAlteradas =
+    !!divida &&
+    (watch("parcelas_pagas") !== divida.parcelas_pagas ||
+      watch("quantidade_parcelas") !== divida.quantidade_parcelas);
 
   useEffect(() => {
     if (open) {
@@ -67,13 +86,14 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
               dia_vencimento: divida.dia_vencimento,
               data_inicio: divida.data_inicio,
               ativo: divida.ativo,
+              parcelas_pagas: divida.parcelas_pagas,
             }
           : VALORES_PADRAO
       );
     }
   }, [open, divida, reset]);
 
-  function onSubmit(data: DividaInput) {
+  function onSubmit(data: DividaEdicaoInput) {
     const onSuccess = () => {
       toast.success(isEditing ? "Dívida atualizada" : "Dívida cadastrada");
       onOpenChange(false);
@@ -83,7 +103,9 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
     if (isEditing && divida) {
       atualizar.mutate({ id: divida.id, input: data }, { onSuccess, onError });
     } else {
-      criar.mutate(data, { onSuccess, onError });
+      // Criação não tem parcelas pagas: a dívida nasce 0/N.
+      const { parcelas_pagas: _parcelasPagas, ...input } = data;
+      criar.mutate(input, { onSuccess, onError });
     }
   }
 
@@ -119,12 +141,17 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
                   />
                 )}
               />
+              {categoriaSelecionada && (
+                <p className="text-sm text-ink-muted-text">
+                  Subtipo: {SUBTIPO_LABEL[categoriaSelecionada.subtipo]}
+                </p>
+              )}
               {errors.categoria_id && (
                 <p className="text-sm text-destructive">{errors.categoria_id.message}</p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="valor_parcela">Valor da parcela</Label>
                 <Controller
@@ -146,24 +173,70 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
                 )}
               </div>
 
+              {!isEditing && (
+                <div className="space-y-2">
+                  <Label htmlFor="quantidade_parcelas">Quantidade de parcelas</Label>
+                  <Input
+                    id="quantidade_parcelas"
+                    type="number"
+                    min={1}
+                    aria-invalid={!!errors.quantidade_parcelas}
+                    {...register("quantidade_parcelas", { valueAsNumber: true })}
+                  />
+                  {errors.quantidade_parcelas && (
+                    <p className="text-sm text-destructive">
+                      {errors.quantidade_parcelas.message}
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {isEditing && (
               <div className="space-y-2">
-                <Label htmlFor="quantidade_parcelas">Quantidade de parcelas</Label>
-                <Input
-                  id="quantidade_parcelas"
-                  type="number"
-                  min={1}
-                  aria-invalid={!!errors.quantidade_parcelas}
-                  {...register("quantidade_parcelas", { valueAsNumber: true })}
-                />
+                <Label htmlFor="parcelas_pagas">Parcelas pagas / total</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="parcelas_pagas"
+                    type="number"
+                    min={0}
+                    aria-label="Parcelas pagas"
+                    readOnly={!parcelasEditaveis}
+                    className="read-only:opacity-60"
+                    aria-invalid={!!errors.parcelas_pagas}
+                    {...register("parcelas_pagas", { valueAsNumber: true })}
+                  />
+                  <span className="text-ink-muted-text">/</span>
+                  <Input
+                    id="quantidade_parcelas"
+                    type="number"
+                    min={1}
+                    aria-label="Total de parcelas"
+                    readOnly={!parcelasEditaveis}
+                    className="read-only:opacity-60"
+                    aria-invalid={!!errors.quantidade_parcelas}
+                    {...register("quantidade_parcelas", { valueAsNumber: true })}
+                  />
+                </div>
+                <p className="text-sm text-ink-muted-text">
+                  {parcelasEditaveis
+                    ? "Inclui parcelas pagas antes ou fora do app. Ao alterar, as parcelas futuras são recalculadas."
+                    : "Parcelas só podem ser editadas em dívidas ativas e em aberto."}
+                </p>
+                {errors.parcelas_pagas && (
+                  <p className="text-sm text-destructive">
+                    {errors.parcelas_pagas.message}
+                  </p>
+                )}
                 {errors.quantidade_parcelas && (
                   <p className="text-sm text-destructive">
                     {errors.quantidade_parcelas.message}
                   </p>
                 )}
               </div>
-            </div>
+            )}
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="dia_vencimento">Dia do vencimento</Label>
                 <Input
@@ -186,9 +259,16 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
                 <Input
                   id="data_inicio"
                   type="date"
+                  readOnly={parcelasAlteradas}
+                  className="read-only:opacity-60"
                   aria-invalid={!!errors.data_inicio}
                   {...register("data_inicio")}
                 />
+                {parcelasAlteradas && (
+                  <p className="text-sm text-ink-muted-text">
+                    Recalculado a partir das parcelas restantes.
+                  </p>
+                )}
                 {errors.data_inicio && (
                   <p className="text-sm text-destructive">
                     {errors.data_inicio.message}

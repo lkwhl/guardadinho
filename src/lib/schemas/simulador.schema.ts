@@ -40,9 +40,9 @@ export const QuitacaoDividaAlteracaoInputSchema = z.object({
 
 /**
  * `valor` segue a mesma regra da fonte referenciada (`income_sources`):
- * para `tipo = nota_fiscal`, é o valor BRUTO (o cálculo de INSS/Simples via
- * `pj_tax_config` vigente é aplicado no motor de projeção, igual à fonte
- * real); para os demais tipos (mei/outro/clt), é o valor já LÍQUIDO.
+ * para `tipo = nota_fiscal`, é o total da nota, usado direto como receita
+ * (sem imposto — spec 034); para os demais tipos (mei/outro/clt), é o valor
+ * já LÍQUIDO.
  */
 export const InformarRendaAlteracaoInputSchema = z.object({
   tipo: z.literal("informar_renda"),

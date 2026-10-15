@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { rotaDeFeatureDesligada } from "@/lib/features";
 import { updateSession } from "@/lib/supabase/middleware";
 
 // Páginas públicas "simétricas": sem sessão, acessíveis; com sessão,
@@ -17,6 +18,31 @@ const AUTH_API_PREFIX = "/api/auth/";
 // - /reset-password precisa da sessão de recuperação para renderizar;
 //   a regra "público + sessão → dashboard" o levaria pro lugar errado.
 const PROXY_BYPASS_ROUTES = ["/auth/callback", "/reset-password"];
+// Arquivos do PWA (spec 035, RF03): o navegador os busca sem sessão para
+// instalar o app e registrar o service worker; nunca redirecionar para /login.
+// Ícones PNG já ficam fora do proxy pelo `matcher`.
+const PWA_PUBLIC_ROUTES = ["/manifest.webmanifest", "/offline"];
+const PWA_PUBLIC_PREFIX = "/serwist/";
+// Rota inexistente: reescrever para ela renderiza o 404 padrão do Next.
+const ROTA_NAO_ENCONTRADA = "/_feature-desligada";
+
+/**
+ * Feature desligada por env var (spec 032, RF04/RF05): página vira o 404
+ * padrão e API responde 404 sem executar o handler. Repassa os cookies da
+ * sessão renovada por `updateSession`.
+ */
+function bloquearFeatureDesligada(
+  request: NextRequest,
+  response: NextResponse,
+  tipo: "pagina" | "api"
+) {
+  const bloqueio =
+    tipo === "api"
+      ? NextResponse.json({ error: "Não encontrado" }, { status: 404 })
+      : NextResponse.rewrite(new URL(ROTA_NAO_ENCONTRADA, request.url));
+  response.cookies.getAll().forEach((cookie) => bloqueio.cookies.set(cookie));
+  return bloqueio;
+}
 
 export async function proxy(request: NextRequest) {
   const { response, user, hadSessionCookie } = await updateSession(request);
@@ -24,7 +50,10 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isPublicPageRoute = PUBLIC_PAGE_ROUTES.includes(pathname);
   const isAuthApiRoute = pathname.startsWith(AUTH_API_PREFIX);
-  const isBypassRoute = PROXY_BYPASS_ROUTES.includes(pathname);
+  const isBypassRoute =
+    PROXY_BYPASS_ROUTES.includes(pathname) ||
+    PWA_PUBLIC_ROUTES.includes(pathname) ||
+    pathname.startsWith(PWA_PUBLIC_PREFIX);
 
   // As rotas de API de login/logout/cadastro/recuperação precisam ser
   // alcançáveis mesmo sem sessão válida — é exatamente para isso que
@@ -47,6 +76,11 @@ export async function proxy(request: NextRequest) {
       loginUrl.searchParams.set("expirada", "1");
     }
     return NextResponse.redirect(loginUrl);
+  }
+
+  const featureDesligada = rotaDeFeatureDesligada(pathname);
+  if (featureDesligada) {
+    return bloquearFeatureDesligada(request, response, featureDesligada);
   }
 
   return response;

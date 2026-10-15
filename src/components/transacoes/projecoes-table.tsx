@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-table";
 import { ArrowUpDown } from "lucide-react";
 
+import { CardLista, ListaCards } from "@/components/ui/lista-cards";
 import {
   Table,
   TableBody,
@@ -111,40 +112,74 @@ export function ProjecoesTable({
   });
 
   return (
-    <Table>
-      <TableHeader>
-        {table.getHeaderGroups().map((headerGroup) => (
-          <TableRow key={headerGroup.id}>
-            {headerGroup.headers.map((header) => (
-              <TableHead key={header.id}>
-                {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                  <button
-                    type="button"
-                    className="flex items-center gap-1"
-                    onClick={header.column.getToggleSortingHandler()}
-                  >
-                    {flexRender(header.column.columnDef.header, header.getContext())}
-                    <ArrowUpDown className="size-3" />
-                  </button>
-                ) : (
-                  flexRender(header.column.columnDef.header, header.getContext())
-                )}
-              </TableHead>
+    <>
+      <div className="hidden min-[980px]:block">
+        <Table>
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => (
+                  <TableHead key={header.id}>
+                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
+                      <button
+                        type="button"
+                        className="flex items-center gap-1"
+                        onClick={header.column.getToggleSortingHandler()}
+                      >
+                        {flexRender(header.column.columnDef.header, header.getContext())}
+                        <ArrowUpDown className="size-3" />
+                      </button>
+                    ) : (
+                      flexRender(header.column.columnDef.header, header.getContext())
+                    )}
+                  </TableHead>
+                ))}
+              </TableRow>
             ))}
-          </TableRow>
-        ))}
-      </TableHeader>
-      <TableBody>
-        {table.getRowModel().rows.map((row) => (
-          <TableRow key={row.id}>
-            {row.getVisibleCells().map((cell) => (
-              <TableCell key={cell.id}>
-                {flexRender(cell.column.columnDef.cell, cell.getContext())}
-              </TableCell>
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => (
+                  <TableCell key={cell.id}>
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </TableCell>
+                ))}
+              </TableRow>
             ))}
-          </TableRow>
+          </TableBody>
+        </Table>
+      </div>
+
+      <label className="flex min-h-11 items-center gap-3 px-1 text-sm text-ink min-[980px]:hidden">
+        <input
+          type="checkbox"
+          checked={todasSelecionadas}
+          onChange={onAlternarSelecionarTodas}
+          className="alvo-toque size-5"
+        />
+        Selecionar todas
+      </label>
+
+      <ListaCards>
+        {table.getRowModel().rows.map(({ original: transacao }) => (
+          <CardLista
+            key={transacao.id}
+            inicio={
+              <input
+                type="checkbox"
+                aria-label="Selecionar transação"
+                checked={selecionadas.has(transacao.id)}
+                onChange={() => onAlternarSelecao(transacao.id)}
+                className="alvo-toque mt-0.5 size-5 shrink-0"
+              />
+            }
+            titulo={nomeOrigem(transacao)}
+            subtitulo={`${formatarDataIso(transacao.data)} · ${TIPO_LABEL[transacao.tipo]} · ${nomeCategoria(transacao.categoria_id)}`}
+            destaque={formatterMoeda.format(transacao.valor)}
+          />
         ))}
-      </TableBody>
-    </Table>
+      </ListaCards>
+    </>
   );
 }

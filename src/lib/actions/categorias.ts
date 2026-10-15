@@ -1,6 +1,7 @@
 import { CategoriaSchema, type CategoriaInput } from "@/lib/schemas/categoria.schema";
 import { createClient } from "@/lib/supabase/server";
 
+const COLUNAS = "id, nome, tipo, subtipo, created_at";
 const NOME_DUPLICADO_MSG =
   "Já existe uma categoria com esse nome para este tipo";
 const CATEGORIA_EM_USO_MSG =
@@ -34,8 +35,13 @@ export async function criarCategoria(input: CategoriaInput) {
 
   const { data, error } = await supabase
     .from("categories")
-    .insert({ nome: input.nome, tipo: input.tipo, user_id: user.id })
-    .select("id, nome, tipo, created_at")
+    .insert({
+      nome: input.nome,
+      tipo: input.tipo,
+      subtipo: input.subtipo,
+      user_id: user.id,
+    })
+    .select(COLUNAS)
     .single();
 
   if (error) {
@@ -53,9 +59,9 @@ export async function atualizarCategoria(id: string, input: CategoriaInput) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("categories")
-    .update({ nome: input.nome, tipo: input.tipo })
+    .update({ nome: input.nome, tipo: input.tipo, subtipo: input.subtipo })
     .eq("id", id)
-    .select("id, nome, tipo, created_at")
+    .select(COLUNAS)
     .single();
 
   if (error) {

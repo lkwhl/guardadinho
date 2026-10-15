@@ -12,7 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTransacoesPorMes } from "@/hooks/use-transacoes";
-import type { TransacaoComDetalhamento } from "@/lib/queries/transacoes";
+import type { Transacao } from "@/lib/schemas/transacao.schema";
 import { cn, mesAtualSaoPaulo } from "@/lib/utils";
 
 export default function TransacoesPage() {
@@ -22,13 +22,13 @@ export default function TransacoesPage() {
   const [dialogGerarAberto, setDialogGerarAberto] = useState(false);
   const [dialogEdicaoMassaAberto, setDialogEdicaoMassaAberto] = useState(false);
   const [transacaoParaConfirmar, setTransacaoParaConfirmar] =
-    useState<TransacaoComDetalhamento | null>(null);
+    useState<Transacao | null>(null);
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-serif text-[26px] font-semibold text-ink">Transações</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/transacoes/projecoes"
             className={cn(buttonVariants({ variant: "outline" }))}

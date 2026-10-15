@@ -393,20 +393,6 @@ export interface ComprometidoLivreMes {
   percentual_comprometido: number | null;
 }
 
-export interface ReservaProjetadaHorizonte {
-  horizonte_meses: number;
-  valor: number;
-  mes_final: string;
-}
-
-export interface ReservaResultado {
-  meta_percentual: number;
-  projetada: ReservaProjetadaHorizonte[];
-  real_acumulada: number;
-}
-
-const HORIZONTES_RESERVA = [3, 6, 12];
-
 /**
  * "Comprometido" (despesas fixas + parcelas de dívidas ativas) e "livre"
  * (receita líquida − comprometido) por mês (RF02-RF04, spec 010) — despesas
@@ -446,87 +432,4 @@ export async function calcularComprometidoLivre(
       percentual_comprometido: mes.receita > 0 ? comprometido / mes.receita : null,
     };
   });
-}
-
-async function buscarPrimeiroMesComTransacaoConfirmada(
-  supabase: SupabaseClient
-): Promise<string | null> {
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("mes_referencia")
-    .eq("pago", true)
-    .order("mes_referencia", { ascending: true })
-    .limit(1);
-
-  if (error) throw error;
-  return data && data.length > 0 ? (data[0].mes_referencia as string) : null;
-}
-
-/**
- * Reserva real acumulada (RF06, spec 010): soma dos saldos mensais de
- * transações confirmadas, desde o primeiro mês com dado no sistema até o
- * mês atual — sem exigir saldo inicial informado manualmente (decisão do
- * usuário na rodada de clarificação).
- */
-async function calcularReservaReal(supabase: SupabaseClient): Promise<number> {
-  const mesInicial = await buscarPrimeiroMesComTransacaoConfirmada(supabase);
-  if (!mesInicial) return 0;
-
-  const { data, error } = await supabase
-    .from("transactions")
-    .select("valor, valor_liquido, tipo")
-    .eq("pago", true)
-    .gte("mes_referencia", mesInicial)
-    .lte("mes_referencia", mesAtualSaoPaulo());
-
-  if (error) throw error;
-
-  const linhas = (data ?? []) as {
-    valor: number;
-    valor_liquido: number | null;
-    tipo: "receita" | "despesa";
-  }[];
-  const receita = linhas
-    .filter((l) => l.tipo === "receita")
-    .reduce((soma, l) => soma + (l.valor_liquido ?? l.valor), 0);
-  const despesa = linhas
-    .filter((l) => l.tipo === "despesa")
-    .reduce((soma, l) => soma + l.valor, 0);
-
-  return receita - despesa;
-}
-
-/**
- * Reserva projetada nos horizontes de 3/6/12 meses a partir de hoje (RF05),
- * aplicando `metaPercentual` sobre o "livre" de cada mês, comparada à
- * reserva real acumulada (RF06/RF07). Recebe `comprometidoLivre` já
- * calculado (deve cobrir ao menos os 12 meses do maior horizonte) em vez de
- * recalculá-lo — evita duplicar a consulta cara de `buscarResumoMensal`
- * quando o chamador já tem esse dado (ver `GET /api/dashboard/fluxo-caixa`).
- */
-export async function calcularReservaProjetada(
-  comprometidoLivre: ComprometidoLivreMes[],
-  mesInicial: string,
-  metaPercentual: number
-): Promise<ReservaResultado> {
-  const supabase = await createClient();
-  const horizonteMaximo = Math.max(...HORIZONTES_RESERVA);
-  const mesesHorizonte = gerarMesesReferencia(mesInicial, horizonteMaximo);
-  const livrePorMes = new Map(comprometidoLivre.map((m) => [m.mes_referencia, m.livre]));
-
-  const projetada: ReservaProjetadaHorizonte[] = HORIZONTES_RESERVA.map((horizonteMeses) => {
-    let acumulado = 0;
-    for (let i = 0; i < horizonteMeses; i++) {
-      acumulado += metaPercentual * (livrePorMes.get(mesesHorizonte[i]) ?? 0);
-    }
-    return {
-      horizonte_meses: horizonteMeses,
-      valor: acumulado,
-      mes_final: mesesHorizonte[horizonteMeses - 1],
-    };
-  });
-
-  const realAcumulada = await calcularReservaReal(supabase);
-
-  return { meta_percentual: metaPercentual, projetada, real_acumulada: realAcumulada };
 }

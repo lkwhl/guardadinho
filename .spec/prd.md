@@ -1884,6 +1884,175 @@ obrigatória para todos os tipos, exceto `tipo`/`mes_inicio`).
 - **Consequências:** é orçamento planejado, não saldo — gastos do dia a dia não
   registrados não reduzem o número. _(origem: spec 031-gasto-diario-ate-salario)_
 
+### ADR-109 — Feature flags por env var `NEXT_PUBLIC_FEATURE_*`, bloqueadas no proxy
+- **Contexto:** o usuário quer esconder features sem apagar código; esconder só o
+  link deixaria páginas/APIs acessíveis por URL.
+- **Decisão:** uma variável por feature (Dia a dia, Compras, Simulador,
+  Auditoria), ligada só com `true`; registro central em `src/lib/features.ts`
+  consumido pelo menu e por `src/proxy.ts`, que responde 404 a páginas e APIs de
+  features desligadas.
+- **Motivo:** explícito no `.env` e bloqueio server-side num único ponto.
+  Descartadas: lista única numa variável, `notFound()` por página, tabela de
+  configuração no banco.
+- **Consequências:** mudar flag exige rebuild/redeploy; o valor fica no bundle
+  client (não é segredo). _(origem: spec 032-enxugar-menus-subtipos-dividas)_
+
+### ADR-110 — Subtipo de categoria como coluna de texto com CHECK e lista fixa no código
+- **Contexto:** subtipos estáticos por tipo, para agrupamento e análises futuras.
+- **Decisão:** `categories.subtipo` obrigatório com CHECK de coerência com
+  `tipo`; lista única em `categoria.schema.ts` reaproveitada por zod e UI.
+- **Motivo:** lista fixa não justifica tabela nem CRUD. Descartadas: tabela
+  `subtipos`, enum Postgres, tags livres.
+- **Consequências:** novo subtipo exige alterar código + CHECK. _(origem: spec
+  032-enxugar-menus-subtipos-dividas)_
+
+### ADR-111 — Categorias existentes migradas para o subtipo "Outros"
+- **Contexto:** subtipo obrigatório e categorias legadas sem valor.
+- **Decisão:** todas receberam `outros`; o usuário reclassifica editando.
+- **Motivo:** NOT NULL desde o início. Descartadas: coluna nullable com "sem
+  subtipo"; inferência por nome.
+- **Consequências:** até a reclassificação, agrupamentos por subtipo concentram
+  tudo em "Outros". _(origem: spec 032-enxugar-menus-subtipos-dividas)_
+
+### ADR-112 — Subtipo da dívida derivado da categoria
+- **Contexto:** dívida já exige categoria, que passou a ter subtipo obrigatório.
+- **Decisão:** sem coluna nova em `dividas`; o formulário exibe o subtipo da
+  categoria escolhida.
+- **Motivo:** evita duas fontes de verdade. Descartadas: subtipo próprio na
+  dívida; filtrar o seletor para subtipo "Dívida".
+- **Consequências:** mudar o subtipo de uma dívida = trocar a categoria (ou o
+  subtipo dela). _(origem: spec 032-enxugar-menus-subtipos-dividas)_
+
+### ADR-113 — `parcelas_pagas_ajuste` reverte parcialmente o ADR-037
+- **Contexto:** pagas derivadas só de transações confirmadas impediam registrar
+  dívidas já em andamento ou renegociadas.
+- **Decisão:** parcelas pagas = transações confirmadas + `dividas.parcelas_pagas_ajuste`
+  (persistido, sem gerar transações).
+- **Motivo:** não inventa pagamentos em meses passados. Descartada: criar
+  transações pagas retroativas.
+- **Consequências:** montante quitado inclui valores fora de `transactions`;
+  pagas nunca fica abaixo das confirmadas. _(origem: spec
+  032-enxugar-menus-subtipos-dividas)_
+
+### ADR-114 — RPC `fn_editar_parcelas_divida` para recálculo atômico das parcelas
+- **Contexto:** editar pagas/total precisa atualizar a dívida e apagar/gerar
+  transações juntas.
+- **Decisão:** função PL/pgSQL dedicada (padrão ADR-057/ADR-080): grava ajuste,
+  total e demais campos, apaga parcelas futuras não pagas e gera as restantes até
+  o horizonte materializado; regrava `data_inicio` para a janela continuar
+  representando o cronograma completo.
+- **Motivo:** atomicidade real. Descartadas: estender `fn_upsert_divida`;
+  chamadas sequenciais no Route Handler; não recalcular.
+- **Consequências:** `data_inicio` deixa de ser a data original após uma edição
+  de parcelas. _(origem: spec 032-enxugar-menus-subtipos-dividas)_
+
+### ADR-115 — Remoção da estratégia de pagamento de dívidas, revertendo ADR-107
+- **Contexto:** feature sem uso.
+- **Decisão:** página `/dividas/estrategia` e `lib/estrategia-dividas.ts`
+  apagadas, sem flag.
+- **Motivo:** código isolado, sem tabela/API. Descartado: mantê-la sob feature
+  flag.
+- **Consequências:** spec 030 passa a ser histórica. _(origem: spec
+  032-enxugar-menus-subtipos-dividas)_
+
+### ADR-116 — Endpoint consolidado `GET /api/dashboard/resumo`
+- **Contexto:** o dashboard essencial precisa de 25 meses (12 passados, atual,
+  12 futuros) em recortes realizado/previsto; `/api/projecao` limitava 12 meses
+  a partir do atual.
+- **Decisão:** novo endpoint de leitura com uma query paginada de
+  `transactions` no intervalo e agregação em memória (princípio do ADR-029).
+- **Motivo:** contrato enxuto e uma requisição. Descartadas: estender
+  `/api/projecao`; várias chamadas do client.
+- **Consequências:** o GET de `/api/projecao` foi removido; `buscarResumoMensal`
+  segue só para a simulação de Compras. _(origem: spec 033-dashboard-essencial)_
+
+### ADR-117 — Sobra do dashboard considera todas as receitas e todas as despesas
+- **Contexto:** a issue citava "(dívidas + contas recorrentes) − pagamento".
+- **Decisão:** receita = todas as receitas (`valor_liquido ?? valor`); despesa =
+  todas as despesas, inclusive avulsas.
+- **Motivo:** reflete o dinheiro que de fato sobra. Descartadas: só receitas de
+  subtipo Pagamento; só dívidas + recorrentes.
+- **Consequências:** sobra = receita − despesa, separada em realizado e previsto.
+  _(origem: spec 033-dashboard-essencial)_
+
+### ADR-118 — Histórico e trecho passado do dashboard usam só o realizado
+- **Contexto:** meses passados podem ter projeções nunca confirmadas.
+- **Decisão:** meses anteriores consideram apenas `pago = true`; mês sem
+  confirmações aparece como "sem registros".
+- **Motivo:** histórico mostra o que aconteceu. Descartado: incluir previstos
+  não pagos do passado.
+- **Consequências:** projeções esquecidas no passado não aparecem — limpar em
+  Gerenciar projeções. _(origem: spec 033-dashboard-essencial)_
+
+### ADR-119 — Dashboard antigo removido, `configuracao_reserva` mantida no banco
+- **Contexto:** a maior parte do dashboard anterior deixou de ser exibida.
+- **Decisão:** apagados componentes, hooks, `GET /api/dashboard/fluxo-caixa` e
+  `/api/configuracao-reserva` (API/hook/action/schema); tabela e dados de
+  `configuracao_reserva` preservados para o futuro módulo Investimentos.
+- **Motivo:** evitar código morto. Descartado: manter código sem uso.
+- **Consequências:** reverte, no dashboard, ADR-046/047/050/064/076/077/079.
+  _(origem: spec 033-dashboard-essencial)_
+
+### ADR-120 — Montante quitado inclui o ajuste de parcelas e não entra na sobra
+- **Contexto:** a spec 032 permite parcelas pagas fora do app, sem transações.
+- **Decisão:** painel de dívidas usa parcelas pagas com ajuste; histórico e sobra
+  usam só `transactions`.
+- **Motivo:** painel mostra o estado da dívida; histórico mostra o caixa real.
+  Descartado: somar o ajuste ao histórico.
+- **Consequências:** montante quitado pode superar a soma das despesas de dívida
+  do histórico. _(origem: spec 033-dashboard-essencial)_
+
+### ADR-121 — Remoção da configuração tributária, revertendo ADR-010/013/014/016/018 e RF04/RF05
+- **Contexto:** o valor líquido calculado por percentuais de INSS/Simples e
+  pró-labore divergia sempre do valor real.
+- **Decisão:** página, API, cálculo (`calcularReceitaLiquida`) e menu da
+  configuração tributária apagados; impostos passam a ser contas recorrentes de
+  despesa com subtipo "Impostos", confirmadas com o valor real todo mês.
+- **Motivo:** valores reais em vez de fórmula aproximada. Descartadas: corrigir a
+  fórmula; esconder sob feature flag.
+- **Consequências:** o usuário lança impostos mensalmente; percentuais históricos
+  ficam só no banco. _(origem: spec 034-impostos-como-despesa)_
+
+### ADR-122 — Receita PJ com valor único (total da nota) e `valor_liquido = null` nas transações novas
+- **Contexto:** todos os leitores de receita usam `valor_liquido ?? valor`.
+- **Decisão:** materialização, confirmação, edição em massa, cenário e Simulador
+  gravam/usam só o total para `nota_fiscal`; `income_sources.valor_bruto` passa a
+  significar "total da nota" (só o rótulo muda). MEI/CLT/Outros inalterados.
+- **Motivo:** nenhum leitor precisa mudar. Descartadas: gravar `valor_liquido =
+  valor`; nova coluna em `income_sources`.
+- **Consequências:** `fn_editar_receita_em_massa` deixa de ler `pj_tax_config`
+  (erro GA002 removido). _(origem: spec 034-impostos-como-despesa)_
+
+### ADR-123 — Histórico preservado; só receitas PJ não pagas migram para o total
+- **Contexto:** receitas confirmadas guardavam líquido calculado e impostos do
+  passado não existem como despesa.
+- **Decisão:** migração única anulou `valor_liquido` apenas das receitas PJ com
+  `pago = false`; confirmadas intactas.
+- **Motivo:** a sobra dos meses passados não muda. Descartadas: converter o
+  passado criando despesas de imposto; recalcular tudo pelo bruto.
+- **Consequências:** meses anteriores seguem no modelo antigo; a partir da
+  migração, modelo novo. _(origem: spec 034-impostos-como-despesa)_
+
+### ADR-124 — `valor_estimado` em contas recorrentes variáveis, revertendo parcialmente ADR-019
+- **Contexto:** conta variável nova (ex.: imposto) sem histórico era pulada na
+  projeção.
+- **Decisão:** campo opcional usado enquanto não há transação confirmada — na
+  materialização, no Simulador e no catch-up de `fn_upsert_recurring_rule`
+  (que passou a materializar variáveis sem histórico com estimado); depois vale a
+  média.
+- **Motivo:** projeção completa desde o primeiro dia. Descartadas: manter o pulo
+  com aviso; cadastrar imposto como conta fixa.
+- **Consequências:** vale para toda conta variável, não só impostos. _(origem:
+  spec 034-impostos-como-despesa)_
+
+### ADR-125 — Tabela e colunas tributárias mantidas no banco, sem DROP
+- **Contexto:** PRD proíbe migração destrutiva sem pedido explícito; MEI/CLT/Outros
+  ainda usam `valor_liquido`.
+- **Decisão:** o código não lê nem grava mais `pj_tax_config`; nada foi apagado.
+- **Motivo:** reversível e seguro. Descartado: DROP imediato.
+- **Consequências:** tabela órfã até uma limpeza futura. _(origem: spec
+  034-impostos-como-despesa)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela

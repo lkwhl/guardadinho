@@ -4,7 +4,7 @@ export const CenarioSchema = z
   .object({
     tipo: z.enum(["nota_fiscal", "mei", "outro", "clt"]).optional(),
     valor_bruto: z
-      .number("Informe o valor bruto")
+      .number("Informe o valor total da nota")
       .positive("Informe um valor maior que zero")
       .nullable()
       .optional(),
@@ -18,7 +18,7 @@ export const CenarioSchema = z
   .refine(
     (data) => (data.tipo ?? "nota_fiscal") !== "nota_fiscal" || (data.valor_bruto ?? null) !== null,
     {
-      message: "Informe o valor bruto para um cenário de PJ (ME)",
+      message: "Informe o valor total da nota para um cenário de PJ (ME)",
       path: ["valor_bruto"],
     }
   )
