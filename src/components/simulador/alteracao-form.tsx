@@ -105,8 +105,8 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
   }
 
   return (
-    <div className="space-y-4 rounded-[10px] border border-border bg-card-bg p-4">
-      <div className="space-y-2">
+    <div className="space-y-4 rounded-[14px] border border-border bg-surface-card p-4">
+      <div className="flex flex-col gap-1.5">
         <Label htmlFor="alt_tipo">Tipo de alteração</Label>
         <Select
           id="alt_tipo"
@@ -123,7 +123,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
 
       {tipo === "nova_divida" && (
         <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
-          <div className="col-span-2 space-y-2">
+          <div className="flex flex-col gap-1.5 min-[980px]:col-span-2">
             <Label htmlFor="alt_nome_divida">Nome</Label>
             <Input
               id="alt_nome_divida"
@@ -132,7 +132,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               placeholder="Ex.: Financiamento reforma"
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_valor_parcela">Valor da parcela</Label>
             <CurrencyInput
               id="alt_valor_parcela"
@@ -140,7 +140,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               onChange={setValorParcela}
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_quantidade_parcelas">Quantidade de parcelas</Label>
             <Input
               id="alt_quantidade_parcelas"
@@ -150,7 +150,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               onChange={(e) => setQuantidadeParcelas(Number(e.target.value))}
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_mes_inicio_divida">Mês de início</Label>
             <MonthInput id="alt_mes_inicio_divida" value={mesInicio} onChange={setMesInicio} />
           </div>
@@ -159,7 +159,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
 
       {tipo === "quitacao_divida" && (
         <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_divida_id">Dívida</Label>
             <Select
               id="alt_divida_id"
@@ -174,7 +174,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               ))}
             </Select>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_mes_inicio_quitacao">A partir de</Label>
             <MonthInput id="alt_mes_inicio_quitacao" value={mesInicio} onChange={setMesInicio} />
           </div>
@@ -183,7 +183,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
 
       {tipo === "informar_renda" && (
         <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
-          <div className="col-span-2 space-y-2">
+          <div className="flex flex-col gap-1.5 min-[980px]:col-span-2">
             <Label htmlFor="alt_fonte_id">Fonte de renda</Label>
             <Select
               id="alt_fonte_id"
@@ -197,19 +197,19 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
                 </option>
               ))}
             </Select>
-            <p className="text-xs text-ink-muted-text">
+            <p className="text-caption text-text-3">
               Útil quando a fonte é de valor variável e ainda não tem nenhuma transação
               confirmada — o cenário (e a linha &quot;real&quot; dos gráficos) passam a
               considerar o valor informado aqui em vez de R$ 0.
             </p>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_valor_renda">
               {fonteEhNotaFiscal ? "Valor total da nota" : "Valor líquido"}
             </Label>
             <CurrencyInput id="alt_valor_renda" value={valor} onChange={setValor} />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_mes_inicio_renda">A partir de</Label>
             <MonthInput id="alt_mes_inicio_renda" value={mesInicio} onChange={setMesInicio} />
           </div>
@@ -218,7 +218,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
 
       {tipo === "item_generico" && (
         <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
-          <div className="col-span-2 space-y-2">
+          <div className="flex flex-col gap-1.5 min-[980px]:col-span-2">
             <Label htmlFor="alt_nome_item">Nome</Label>
             <Input
               id="alt_nome_item"
@@ -227,7 +227,7 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               placeholder="Ex.: Freela extra"
             />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_tipo_transacao">Receita ou despesa</Label>
             <Select
               id="alt_tipo_transacao"
@@ -238,11 +238,11 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               <option value="receita">Receita</option>
             </Select>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_valor_item">Valor (líquido)</Label>
             <CurrencyInput id="alt_valor_item" value={valor} onChange={setValor} />
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_recorrencia">Recorrência</Label>
             <Select
               id="alt_recorrencia"
@@ -253,12 +253,12 @@ export function AlteracaoForm({ onAdicionar }: AlteracaoFormProps) {
               <option value="unico">Pontual (um mês só)</option>
             </Select>
           </div>
-          <div className="space-y-2">
+          <div className="flex flex-col gap-1.5">
             <Label htmlFor="alt_mes_inicio_item">Mês de início</Label>
             <MonthInput id="alt_mes_inicio_item" value={mesInicio} onChange={setMesInicio} />
           </div>
           {recorrencia === "recorrente" && (
-            <div className="space-y-2">
+            <div className="flex flex-col gap-1.5">
               <Label htmlFor="alt_mes_fim_item">Mês de término (opcional)</Label>
               <MonthInput id="alt_mes_fim_item" opcional value={mesFim} onChange={setMesFim} />
             </div>

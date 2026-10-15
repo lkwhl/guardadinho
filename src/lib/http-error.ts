@@ -19,7 +19,9 @@ async function requestJson<TResponse>(
 ): Promise<TResponse> {
   let response: Response;
   try {
-    response = await fetch(url, init);
+    // keepalive: a ação pendente do Desfazer ainda é gravada se o app
+    // fechar logo após o envio (spec 038, RF26).
+    response = await fetch(url, init?.method ? { ...init, keepalive: true } : init);
   } catch {
     throw new HttpError("Falha de conexão");
   }

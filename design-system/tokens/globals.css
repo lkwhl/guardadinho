@@ -1,0 +1,353 @@
+@import "tailwindcss";
+
+/*
+ * Guardadinho Design System v1.0 — tokens (Tailwind v4).
+ * Substitui src/app/globals.css. Evolui a paleta verde-floresta (spec 011):
+ * mesmos valores-âncora (#14301F, #3E8B5C, #C9973F, #B5502E, #F6F7F3) em
+ * escalas completas, papéis semânticos e modo escuro.
+ *
+ * Tema: <html data-theme="light|dark">. Sem atributo, segue o sistema.
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  /* ── Escalas da marca ─────────────────────────────────────────── */
+  --floresta-50: #eef5f0;
+  --floresta-100: #e4f0e8;
+  --floresta-200: #c8dfd0;
+  --floresta-300: #9cc5aa;
+  --floresta-400: #6ba882;
+  --floresta-500: #3e8b5c;
+  --floresta-600: #2f7049;
+  --floresta-700: #245c3c;
+  --floresta-800: #1b4530;
+  --floresta-900: #14301f;
+  --floresta-950: #0e241a;
+
+  --ouro-50: #fbf6ec;
+  --ouro-100: #f6efe0;
+  --ouro-200: #ebd9b4;
+  --ouro-300: #ddbf82;
+  --ouro-400: #c9973f;
+  --ouro-500: #b98c37;
+  --ouro-600: #9a7428;
+  --ouro-700: #87671e;
+  --ouro-800: #5e4815;
+
+  --terracota-50: #fcf1ec;
+  --terracota-100: #f7e0d6;
+  --terracota-300: #de977c;
+  --terracota-500: #b5502e;
+  --terracota-600: #9c4426;
+  --terracota-700: #7e361e;
+
+  --musgo-0: #ffffff;
+  --musgo-25: #fafbf8;
+  --musgo-50: #f6f7f3;
+  --musgo-100: #eff2ec;
+  --musgo-200: #e2e7de;
+  --musgo-300: #c9d6cb;
+  --musgo-400: #a3b0a7;
+  --musgo-500: #8a9690;
+  --musgo-600: #67746b;
+  --musgo-700: #56635a;
+  --musgo-800: #2a3830;
+  --musgo-900: #13231b;
+  --musgo-950: #0c1712;
+
+  /* ── Papéis semânticos (claro) ────────────────────────────────── */
+  --surface-app: var(--musgo-50);
+  --surface-card: var(--musgo-0);
+  --surface-field: var(--musgo-50);
+  --surface-raised: var(--musgo-0);
+  --surface-brand: var(--floresta-900);
+  --surface-brand-soft: var(--floresta-100);
+
+  --border: var(--musgo-200);
+  --border-strong: var(--musgo-300);
+  --divider: var(--musgo-100);
+
+  --text-1: var(--musgo-900);       /* 16.4:1 sobre card */
+  --text-2: var(--musgo-700);       /* 6.3:1 */
+  --text-3: var(--musgo-600);       /* 4.9:1 — mínimo para texto ≤14px */
+  --text-on-brand: #ffffff;         /* 14.2:1 sobre surface-brand */
+  --text-on-brand-2: var(--musgo-300); /* 9.5:1 */
+
+  --action: var(--floresta-900);
+  --action-hover: var(--floresta-800);
+  --action-pressed: var(--floresta-950);
+  --action-text: #ffffff;
+  --action-tonal: var(--floresta-100);
+  --action-tonal-text: var(--floresta-700); /* 6.7:1 */
+
+  --accent: var(--floresta-500);    /* não-textual: barras, ícones, switch */
+  --link: var(--floresta-600);      /* 5.9:1 */
+  --focus: var(--floresta-500);
+  --brand-gold: var(--ouro-400);
+
+  --positive: var(--floresta-600);
+  --positive-bg: var(--floresta-100);
+  --positive-fill: var(--floresta-500);
+  --negative: var(--terracota-600); /* 5.8:1 sobre negative-bg */
+  --negative-bg: var(--terracota-50);
+  --negative-fill: var(--terracota-500);
+  --caution: var(--ouro-700);       /* 4.6:1 sobre caution-bg */
+  --caution-bg: var(--ouro-100);
+  --caution-fill: var(--ouro-400);
+  --info: #2c5f86;
+  --info-bg: #e3eef6;
+  --info-fill: #3f7fb0;
+
+  --surface-inverse: #1f2e26;       /* snackbar */
+  --text-inverse: #e8eee9;
+  --action-inverse: #9cd3ae;
+
+  --scrim: rgb(14 36 26 / 0.48);
+
+  /* Dados — ordem fixa, nunca ciclar; acima de 6 séries agrupar em "Outras" */
+  --data-1: #2f8f5e;
+  --data-2: #c9973f;
+  --data-3: #3f7fb0;
+  --data-4: #b5502e;
+  --data-5: #9a6fb0;
+  --data-6: #7a9a2a;
+
+  /* ── Tipografia ───────────────────────────────────────────────── */
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif: var(--font-source-serif-4), "Source Serif 4", Georgia, serif;
+
+  /* ── Forma, espaço, elevação, movimento ───────────────────────── */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-1: 0 1px 2px rgb(19 35 27 / 0.06), 0 1px 1px rgb(19 35 27 / 0.04);
+  --shadow-2: 0 6px 16px rgb(19 35 27 / 0.12), 0 2px 4px rgb(19 35 27 / 0.06);
+  --shadow-3: 0 -8px 32px rgb(19 35 27 / 0.16);
+
+  --dur-1: 120ms;  /* toque, switch */
+  --dur-2: 200ms;  /* cor, fade */
+  --dur-3: 320ms;  /* sheet entrando */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --target-min: 48px;
+  --gutter: 20px;
+  --appbar-h: 56px;
+  --navbar-h: 64px;
+
+  color-scheme: light;
+}
+
+/* ── Papéis semânticos (escuro) ─────────────────────────────────── */
+[data-theme="dark"] {
+  --surface-app: #0c1712;
+  --surface-card: #13221a;
+  --surface-field: #0f1c15;
+  --surface-raised: #1a2b21;
+  --surface-brand: #163a27;
+  --surface-brand-soft: #173325;
+
+  --border: #26392e;
+  --border-strong: #3a5144;
+  --divider: #1c2e24;
+
+  --text-1: #e8eee9;      /* 14.0:1 sobre card */
+  --text-2: #b4c2b8;      /* 8.9:1 */
+  --text-3: #8fa197;      /* 6.1:1 */
+  --text-on-brand: #f1f5f2;
+  --text-on-brand-2: #a9c2b2;
+
+  --action: #8fd1a6;
+  --action-hover: #a6ddb9;
+  --action-pressed: #7bc496;
+  --action-text: #0c1f15; /* 9.7:1 */
+  --action-tonal: #1e3a2b;
+  --action-tonal-text: #b7e2c5;
+
+  --accent: #5db27f;
+  --link: #7cc79a;
+  --focus: #7cc79a;
+  --brand-gold: #d9ae5e;
+
+  --positive: #7cc79a;
+  --positive-bg: #173325;
+  --positive-fill: #4fa570;
+  --negative: #f0a285;
+  --negative-bg: #3a1f17;
+  --negative-fill: #d2734f;
+  --caution: #e7c27a;
+  --caution-bg: #352a14;
+  --caution-fill: #d9ae5e;
+  --info: #9cc6e8;
+  --info-bg: #172b3a;
+  --info-fill: #6aa3d1;
+
+  --surface-inverse: #e8eee9;
+  --text-inverse: #13231b;
+  --action-inverse: #2f7049;
+
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --data-1: #4fb27f;
+  --data-2: #d9ae5e;
+  --data-3: #6aa3d1;
+  --data-4: #d2734f;
+  --data-5: #b78fcb;
+  --data-6: #9bbb45;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 6px 16px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 -8px 32px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-surface-app: var(--surface-app);
+  --color-surface-card: var(--surface-card);
+  --color-surface-field: var(--surface-field);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-brand: var(--surface-brand);
+  --color-surface-brand-soft: var(--surface-brand-soft);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-on-brand: var(--text-on-brand);
+  --color-on-brand-2: var(--text-on-brand-2);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  --color-action-text: var(--action-text);
+  --color-action-tonal: var(--action-tonal);
+  --color-action-tonal-text: var(--action-tonal-text);
+  --color-accent: var(--accent);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-brand-gold: var(--brand-gold);
+  --color-positive: var(--positive);
+  --color-positive-bg: var(--positive-bg);
+  --color-positive-fill: var(--positive-fill);
+  --color-negative: var(--negative);
+  --color-negative-bg: var(--negative-bg);
+  --color-negative-fill: var(--negative-fill);
+  --color-caution: var(--caution);
+  --color-caution-bg: var(--caution-bg);
+  --color-caution-fill: var(--caution-fill);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-fill: var(--info-fill);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-text-inverse: var(--text-inverse);
+  --color-action-inverse: var(--action-inverse);
+  --color-scrim: var(--scrim);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-5: var(--data-5);
+  --color-data-6: var(--data-6);
+
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+
+  /* Escala tipográfica mobile: tamanho / altura de linha */
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+  --text-title-xl: 32px;
+  --text-title-xl--line-height: 38px;
+  --text-title-l: 26px;
+  --text-title-l--line-height: 32px;
+  --text-title-m: 20px;
+  --text-title-m--line-height: 26px;
+  --text-title-s: 17px;
+  --text-title-s--line-height: 24px;
+  --text-body-l: 16px;
+  --text-body-l--line-height: 24px;
+  --text-body-m: 14px;
+  --text-body-m--line-height: 20px;
+  --text-label: 15px;
+  --text-label--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+
+  --ease-standard: var(--ease-standard);
+  --ease-exit: var(--ease-exit);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+body {
+  background: var(--surface-app);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Área de toque mínima de 48×48 (Android) sem mudar o tamanho visual. */
+@utility alvo-toque {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--target-min));
+    height: max(100%, var(--target-min));
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Valores monetários: algarismos tabulares e alinhados. */
+@utility valor {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Calendário (react-day-picker) nas cores do sistema. */
+.calendario-guardadinho {
+  --rdp-accent-color: var(--action);
+  --rdp-accent-background-color: var(--action-tonal);
+  --rdp-today-color: var(--link);
+  --rdp-day-height: 48px;
+  --rdp-day-width: 48px;
+  --rdp-day_button-height: 44px;
+  --rdp-day_button-width: 44px;
+  --rdp-nav-height: 48px;
+  color: var(--text-1);
+  font-size: 15px;
+}
+
+.calendario-guardadinho .rdp-selected .rdp-day_button {
+  background-color: var(--action);
+  border-color: var(--action);
+  color: var(--action-text);
+  font-weight: 600;
+}

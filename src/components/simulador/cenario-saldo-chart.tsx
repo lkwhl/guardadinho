@@ -16,10 +16,10 @@ function TooltipSaldo({ active, payload }: { active?: boolean; payload?: Tooltip
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-ink">{formatarMesLabel(dado.mes_referencia)}</p>
-      <p className="text-ink-muted-text">Real: {formatterMoeda.format(dado.saldo_real)}</p>
-      <p className="text-ink-muted-text">Cenário: {formatterMoeda.format(dado.saldo_cenario)}</p>
+    <div className="rounded-[12px] border border-border bg-surface-raised px-3 py-2 text-caption shadow-2">
+      <p className="font-medium text-text-1">{formatarMesLabel(dado.mes_referencia)}</p>
+      <p className="text-text-3">Real: {formatterMoeda.format(dado.saldo_real)}</p>
+      <p className="text-text-3">Cenário: {formatterMoeda.format(dado.saldo_cenario)}</p>
     </div>
   );
 }
@@ -31,18 +31,18 @@ interface CenarioSaldoChartProps {
 /** Saldo projetado mês a mês: situação real vs. cenário hipotético (RF08). */
 export function CenarioSaldoChart({ projecao }: CenarioSaldoChartProps) {
   if (projecao.length === 0) {
-    return <p className="text-sm text-ink-muted-text">Nenhum dado para o horizonte selecionado.</p>;
+    return <p className="text-body-m text-text-3">Nenhum dado para o horizonte selecionado.</p>;
   }
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-4 text-xs text-ink-muted-text">
+      <div className="flex items-center gap-4 text-caption text-text-3">
         <span className="flex items-center gap-1">
-          <span className="inline-block size-2 rounded-full bg-[#B7C9BC]" />
+          <span className="inline-block size-2.5 rounded-[3px] bg-border-strong" />
           Real
         </span>
         <span className="flex items-center gap-1">
-          <span className="inline-block size-2 rounded-full bg-primary" />
+          <span className="inline-block size-2.5 rounded-[3px] bg-accent" />
           Cenário
         </span>
       </div>
@@ -52,7 +52,7 @@ export function CenarioSaldoChart({ projecao }: CenarioSaldoChartProps) {
           <XAxis
             dataKey="mes_referencia"
             tickFormatter={formatarMesLabel}
-            tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
+            tick={{ fill: "var(--text-3)", fontSize: 12 }}
             axisLine={{ stroke: "var(--border)" }}
             tickLine={false}
             minTickGap={24}
@@ -61,14 +61,14 @@ export function CenarioSaldoChart({ projecao }: CenarioSaldoChartProps) {
           <Line
             type="monotone"
             dataKey="saldo_real"
-            stroke="#B7C9BC"
+            stroke="var(--border-strong)"
             strokeWidth={2}
             dot={false}
           />
           <Line
             type="monotone"
             dataKey="saldo_cenario"
-            stroke="var(--primary)"
+            stroke="var(--accent)"
             strokeWidth={2}
             dot={false}
           />

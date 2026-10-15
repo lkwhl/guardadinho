@@ -7,6 +7,7 @@ import { ChevronDown, Pencil, Plus } from "lucide-react";
 import { CategoriaFormDialog } from "@/components/categorias/categoria-form-dialog";
 import { useCategorias } from "@/hooks/use-categorias";
 import type { Categoria } from "@/lib/schemas/categoria.schema";
+import { classesCampo } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 interface CategoriaSelectProps {
@@ -73,15 +74,14 @@ export function CategoriaSelect({
             id={id}
             aria-invalid={ariaInvalid}
             className={cn(
-              "flex h-11 w-full items-center justify-between rounded-[10px] border border-input bg-bg px-3.5 py-2 text-sm text-ink",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              "aria-invalid:border-destructive aria-invalid:ring-destructive"
+              classesCampo,
+              "items-center justify-between text-left"
             )}
           >
-            <span className={cn("truncate", !categoriaSelecionada && "text-ink-muted")}>
+            <span className={cn("truncate", !categoriaSelecionada && "text-text-3")}>
               {categoriaSelecionada?.nome ?? "Selecione"}
             </span>
-            <ChevronDown className="size-4 shrink-0 text-ink-muted" />
+            <ChevronDown className="size-5 shrink-0 text-text-3" />
           </button>
         </Popover.Trigger>
 
@@ -96,12 +96,12 @@ export function CategoriaSelect({
         <Popover.Content
           align="start"
           sideOffset={4}
-          className="z-50 max-h-64 w-[var(--radix-popper-anchor-width)] overflow-y-auto rounded-[10px] border border-border bg-card-bg p-1 shadow-md"
+          className="z-50 max-h-64 w-[var(--radix-popper-anchor-width)] overflow-y-auto rounded-[14px] border border-border bg-surface-raised p-1 shadow-2"
         >
           <button
             type="button"
             onClick={abrirCriacao}
-            className="flex w-full items-center gap-2 rounded-[6px] px-2 py-2 text-left text-sm font-medium text-ink hover:bg-muted"
+            className="flex w-full items-center gap-2 min-h-11 rounded-[10px] px-3 py-2 text-left text-body-m font-medium text-link hover:bg-divider"
           >
             <Plus className="size-4" />
             Nova categoria
@@ -110,7 +110,7 @@ export function CategoriaSelect({
           <div className="my-1 h-px bg-border" />
 
           {categoriasDoTipo.length === 0 && (
-            <p className="px-2 py-2 text-sm text-ink-muted-text">
+            <p className="px-2 py-2 text-sm text-text-3">
               Nenhuma categoria cadastrada
             </p>
           )}
@@ -120,7 +120,7 @@ export function CategoriaSelect({
               <button
                 type="button"
                 onClick={() => selecionar(categoria.id)}
-                className="flex-1 truncate rounded-[6px] px-2 py-2 text-left text-sm text-ink hover:bg-muted"
+                className="min-h-11 flex-1 truncate rounded-[10px] px-3 py-2 text-left text-body-l text-text-1 hover:bg-divider"
               >
                 {categoria.nome}
               </button>
@@ -128,7 +128,7 @@ export function CategoriaSelect({
                 type="button"
                 aria-label={`Editar ${categoria.nome}`}
                 onClick={() => abrirEdicao(categoria)}
-                className="alvo-toque rounded-[6px] p-2 text-ink-muted hover:bg-muted hover:text-ink"
+                className="alvo-toque rounded-[6px] p-2 text-text-3 hover:bg-surface-app hover:text-text-1"
               >
                 <Pencil className="size-3.5" />
               </button>

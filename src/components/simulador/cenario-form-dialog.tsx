@@ -14,7 +14,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo, ErroCampo, Label } from "@/components/ui/label";
 import { useCriarCenario } from "@/hooks/use-simulador";
 import { CenarioNomeInputSchema, type CenarioNomeInput } from "@/lib/schemas/simulador.schema";
 
@@ -64,7 +64,7 @@ export function CenarioFormDialog({ open, onOpenChange, onCriado }: CenarioFormD
           </DialogHeader>
 
           <div className="space-y-4 py-4">
-            <div className="space-y-2">
+            <Campo>
               <Label htmlFor="nome">Nome</Label>
               <Input
                 id="nome"
@@ -72,18 +72,16 @@ export function CenarioFormDialog({ open, onOpenChange, onCriado }: CenarioFormD
                 aria-invalid={!!errors.nome}
                 {...register("nome")}
               />
-              {errors.nome && (
-                <p className="text-sm text-destructive">{errors.nome.message}</p>
-              )}
-            </div>
+              <ErroCampo>{errors.nome?.message}</ErroCampo>
+            </Campo>
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={criar.isPending}>
-              {criar.isPending ? "Criando..." : "Criar"}
+            <Button type="submit" carregando={criar.isPending}>
+              Criar
             </Button>
           </DialogFooter>
         </form>

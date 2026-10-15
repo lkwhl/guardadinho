@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="./g-icon.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Source+Serif+4:opsz,wght@8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;}
+a{color:#2F7049;text-decoration:none;}
+a:hover{color:#245C3C;}
+input::placeholder{color:var(--text-3);}
+</style>
+</helmet>
+<div style="--surface-app:#F6F7F3; --surface-card:#FFFFFF; --surface-field:#F6F7F3; --surface-raised:#FFFFFF; --surface-brand:#14301F; --surface-brand-soft:#E4F0E8; --surface-inverse:#1F2E26; --border:#E2E7DE; --border-strong:#C9D6CB; --divider:#EFF2EC; --text-1:#13231B; --text-2:#56635A; --text-3:#67746B; --text-on-brand:#FFFFFF; --text-on-brand-2:#C9D6CB; --text-inverse:#E8EEE9; --action:#14301F; --action-pressed:#0E241A; --action-text:#FFFFFF; --action-tonal:#E4F0E8; --action-tonal-text:#245C3C; --action-inverse:#9CD3AE; --accent:#3E8B5C; --link:#2F7049; --focus:#3E8B5C; --gold:#C9973F; --positive:#2F7049; --positive-bg:#E4F0E8; --positive-fill:#3E8B5C; --negative:#9C4426; --negative-bg:#FCF1EC; --negative-fill:#B5502E; --caution:#87671E; --caution-bg:#F6EFE0; --caution-fill:#C9973F; --info:#2C5F86; --info-bg:#E3EEF6; --info-fill:#3F7FB0; --scrim:rgba(14,36,26,0.48); --shadow-1:0 1px 2px rgba(19,35,27,0.06), 0 1px 1px rgba(19,35,27,0.04); --shadow-2:0 6px 16px rgba(19,35,27,0.12), 0 2px 4px rgba(19,35,27,0.06); --shadow-3:0 -8px 32px rgba(19,35,27,0.16); --d1:#2F8F5E; --d2:#C9973F; --d3:#3F7FB0; --d4:#B5502E; --d5:#9A6FB0; --d6:#7A9A2A; --hero-pago:#9CC5AA; --hero-apagar:#C9973F; --hero-sobra:rgba(255,255,255,0.28); display:flex; justify-content:center;">
+<div style="{{ temaVars }}">
+<x-import component-from-global-scope="AndroidDevice" from="./android-frame.jsx" width="{{ 428 }}" height="{{ 908 }}" dark="{{ escuro }}" keyboard="{{ teclado }}" status-bg="{{ statusBg }}" status-dark="{{ statusClaro }}" nav-bg="var(--surface-card)" hint-size="428px,908px">
+  <div style="position:absolute; inset:0; overflow:hidden; background:var(--surface-app); color:var(--text-1); font-family:'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing:antialiased; transition:background 200ms;">
+    <div ref="{{ scrollRef }}" style="position:absolute; top:0; left:0; right:0; bottom:64px; overflow-y:auto; overscroll-behavior:contain;">
+      <sc-if value="{{ isInicioA }}" hint-placeholder-val="{{ true }}">
+        <div>
+          <div style="position:relative; overflow:hidden; background:var(--surface-brand); color:var(--text-on-brand); padding:0 20px 22px; border-radius:0 0 28px 28px;">
+            <div style="pointer-events:none; position:absolute; right:-70px; top:-110px; width:240px; height:240px; border-radius:50%; background:rgba(62,139,92,0.22);"></div>
+            <div style="position:relative; display:flex; align-items:center; justify-content:space-between; height:52px;">
+              <div style="display:flex; align-items:center; gap:10px;"><img src="./assets/guardadinho-favicon.svg" width="28" height="28" alt="" style="display:block;"><span style="font-size:14px; line-height:20px; color:var(--text-on-brand-2); white-space:nowrap;">{{ saudacao }}, Lucas</span></div>
+              <span style="font-size:13px; color:var(--text-on-brand-2);">qui, 15 out</span>
+            </div>
+            <p style="position:relative; margin:8px 0 0; font-size:14px; line-height:20px; color:var(--text-on-brand-2);">Sobra prevista em outubro</p>
+            <p style="position:relative; margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:44px; line-height:48px; font-weight:600; letter-spacing:-0.01em; font-variant-numeric:lining-nums tabular-nums;">{{ mes.sobraInt }}<span style="font-size:28px;">{{ mes.sobraCent }}</span></p>
+            <p style="position:relative; margin:6px 0 0; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">Receita {{ mes.receita }} − despesas {{ mes.despesa }}</p>
+            <div style="position:relative; margin-top:16px; display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px;">
+              <div style="width:{{ mes.pctPago }}; background:var(--hero-pago); transition:width 320ms cubic-bezier(0.2, 0, 0, 1);"></div>
+              <div style="width:{{ mes.pctAPagar }}; background:var(--hero-apagar); transition:width 320ms cubic-bezier(0.2, 0, 0, 1);"></div>
+              <div style="flex:1; background:var(--hero-sobra);"></div>
+            </div>
+            <div style="position:relative; margin-top:10px; display:flex; flex-wrap:wrap; column-gap:14px; row-gap:4px; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">
+              <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:2px; background:var(--hero-pago);"></span>Pago {{ mes.pago }}</span>
+              <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:2px; background:var(--hero-apagar);"></span>A pagar {{ mes.aPagar }}</span>
+            </div>
+          </div>
+
+          <div style="padding:20px 16px 32px; display:flex; flex-direction:column; gap:16px;">
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 4px 4px 16px;">
+                <div><p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Para pagar</p><p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">{{ resumoAPagar }}</p></div>
+                <button type="button" onClick="{{ irTransacoes }}" style="height:48px; padding:0 12px; border:none; background:none; color:var(--link); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap;">Ver mês</button>
+              </div>
+              <sc-for list="{{ proximasContas }}" as="r" hint-placeholder-count="4">
+                <div style="position:relative; display:flex; align-items:center; min-height:68px; padding:4px 12px 4px 4px;">
+                  <sc-if value="{{ r.temDivisor }}"><span style="position:absolute; left:56px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                  <button type="button" onClick="{{ r.check }}" aria-label="{{ r.checkRotulo }}" style="width:48px; height:48px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:none; background:none; padding:0; cursor:pointer;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; display:flex; align-items:center; justify-content:center; border:{{ r.anel }}; background:{{ r.anelFundo }}; color:#FFFFFF;"><sc-if value="{{ r.pago }}"><g-icon name="check" size="16" stroke="3"></g-icon></sc-if></span></button>
+                  <button type="button" onClick="{{ r.abrir }}" style="flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 0 0 4px; border:none; background:none; font-family:inherit; text-align:left; cursor:pointer;">
+                    <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corTitulo }};">{{ r.nome }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corMeta }}; font-weight:{{ r.pesoMeta }};">{{ r.meta }}</span></span>
+                    <span style="flex-shrink:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ r.corValor }};">{{ r.valor }}</span>
+                  </button>
+                </div>
+              </sc-for>
+              <sc-if value="{{ temMaisContas }}">
+                <button type="button" onClick="{{ irTransacoes }}" style="width:100%; display:flex; align-items:center; justify-content:space-between; min-height:52px; padding:0 16px; border:none; border-top:1px solid var(--divider); background:none; font-family:inherit; font-size:14px; font-weight:500; color:var(--text-2); cursor:pointer;">{{ maisContasRotulo }}<g-icon name="chevron-right" size="18"></g-icon></button>
+              </sc-if>
+              <sc-if value="{{ semContas }}">
+                <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; padding:16px 20px 24px;">
+                  <span style="width:52px; height:52px; border-radius:50%; background:var(--surface-brand-soft); color:var(--accent); display:flex; align-items:center; justify-content:center;"><g-icon name="calendar-check" size="24"></g-icon></span>
+                  <p style="margin:0; font-size:16px; font-weight:600;">Tudo pago em outubro</p>
+                  <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2);">A próxima conta é o Streaming, no dia 3 de novembro.</p>
+                </div>
+              </sc-if>
+            </div>
+
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:4px 16px 16px; display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-right:-12px;">
+                <p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Sobra mês a mês</p>
+                <div style="display:flex;">
+                  <button type="button" onClick="{{ janelaAntes }}" aria-label="Meses anteriores" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:{{ janelaAntesOp }};"><g-icon name="chevron-left" size="22"></g-icon></button>
+                  <button type="button" onClick="{{ janelaDepois }}" aria-label="Próximos meses" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer; opacity:{{ janelaDepoisOp }};"><g-icon name="chevron-right" size="22"></g-icon></button>
+                </div>
+              </div>
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; min-height:56px; padding:10px 14px; border-radius:12px; background:var(--surface-field);">
+                <div style="min-width:0;"><p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">{{ leitura.titulo }}</p><p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:24px; line-height:30px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ leitura.cor }};">{{ leitura.valor }}</p></div>
+                <div style="flex-shrink:0; text-align:right; font-size:12px; line-height:17px; color:var(--text-3);"><div>{{ leitura.sub1 }}</div><div>{{ leitura.sub2 }}</div></div>
+              </div>
+              <sc-if value="{{ leitura.semProjecao }}">
+                <button type="button" onClick="{{ abrirGerar }}" style="height:44px; border:none; border-radius:14px; background:var(--action-tonal); color:var(--action-tonal-text); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;"><g-icon name="calendar-plus" size="18"></g-icon>Gerar projeção</button>
+              </sc-if>
+              <div style="display:flex; align-items:flex-end; gap:6px; height:140px; border-bottom:1px solid var(--border);">
+                <sc-for list="{{ barsA }}" as="b" hint-placeholder-count="6">
+                  <button type="button" onClick="{{ b.tocar }}" aria-label="{{ b.rotulo }}" style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border:none; background:none; padding:0; cursor:pointer;"><span style="width:100%; max-width:34px; box-sizing:border-box; border-radius:8px 8px 2px 2px; height:{{ b.altura }}; background:{{ b.fundo }}; border:{{ b.borda }}; outline:{{ b.contorno }}; outline-offset:2px; transition:height 320ms cubic-bezier(0.2, 0, 0, 1);"></span></button>
+                </sc-for>
+              </div>
+              <div style="display:flex; gap:6px; margin-top:-6px;">
+                <sc-for list="{{ barsA }}" as="b"><span style="flex:1; text-align:center; font-size:12px; line-height:16px; color:{{ b.corRotulo }}; font-weight:{{ b.pesoRotulo }};">{{ b.rotulo }}</span></sc-for>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; line-height:16px; color:var(--text-3);">
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; border-radius:3px; background:var(--accent);"></span>Realizado</span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; box-sizing:border-box; border-radius:3px; border:1.5px solid var(--accent); background:var(--surface-brand-soft);"></span>Previsto</span>
+                <span style="display:flex; align-items:center; gap:6px;"><span style="width:10px; height:10px; box-sizing:border-box; border-radius:3px; border:1.5px dashed var(--border-strong);"></span>Sem projeção</span>
+              </div>
+            </div>
+
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 4px 0 16px;">
+                <div><p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Dívidas</p><p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Restam {{ dividasTotal }} {{ dividasSub }}</p></div>
+                <button type="button" onClick="{{ irDividas }}" style="height:48px; padding:0 12px; border:none; background:none; color:var(--link); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap;">Ver todas</button>
+              </div>
+              <sc-for list="{{ dividasResumo }}" as="d" hint-placeholder-count="3">
+                <button type="button" onClick="{{ d.abrir }}" style="width:100%; display:flex; flex-direction:column; gap:8px; padding:12px 16px; border:none; border-top:1px solid var(--divider); background:none; font-family:inherit; color:var(--text-1); text-align:left; cursor:pointer;">
+                  <span style="display:flex; justify-content:space-between; gap:12px; width:100%;"><span style="font-size:15px; line-height:20px; font-weight:500;">{{ d.nome }}</span><span style="font-size:13px; line-height:20px; color:var(--text-3);">{{ d.quita }}</span></span>
+                  <span style="display:flex; align-items:center; gap:10px; width:100%;"><span style="flex:1; height:6px; border-radius:3px; background:var(--divider); overflow:hidden;"><span style="display:block; height:100%; border-radius:3px; background:var(--accent); width:{{ d.pct }};"></span></span><span style="font-size:12px; line-height:16px; color:var(--text-3); font-variant-numeric:tabular-nums;">{{ d.parcelas }}</span></span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isInicioB }}" hint-placeholder-val="{{ false }}">
+        <div style="padding-bottom:32px;">
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px; padding:12px 20px 4px;">
+            <div style="min-width:0;">
+              <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">{{ saudacao }}, Lucas · qui, 15 de outubro</p>
+              <h1 style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:28px; line-height:34px; font-weight:600;">{{ agenda.mesNome }}</h1>
+            </div>
+            <img src="./assets/guardadinho-favicon.svg" width="32" height="32" alt="" style="display:block; flex-shrink:0; margin-bottom:2px;">
+          </div>
+          <div style="display:flex; gap:8px; overflow-x:auto; padding:12px 16px 14px;">
+            <sc-for list="{{ mesesStrip }}" as="c" hint-placeholder-count="6">
+              <button type="button" onClick="{{ c.ir }}" style="flex-shrink:0; width:62px; height:88px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:8px 0 9px; border-radius:16px; border:1px solid {{ c.borda }}; background:{{ c.bg }}; color:{{ c.cor }}; font-family:inherit; cursor:pointer; transition:background 200ms;">
+                <span style="font-size:14px; line-height:18px; font-weight:600;">{{ c.rotulo }}</span>
+                <span style="height:30px; display:flex; align-items:flex-end;"><span style="width:18px; border-radius:4px 4px 1px 1px; height:{{ c.altura }}; background:{{ c.barra }};"></span></span>
+                <span style="font-size:12px; line-height:14px; color:{{ c.sub }};">{{ c.valor }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="margin:0 16px; position:relative; overflow:hidden; border-radius:20px; background:var(--surface-brand); color:var(--text-on-brand); padding:18px 20px;">
+            <div style="pointer-events:none; position:absolute; right:-60px; top:-90px; width:200px; height:200px; border-radius:50%; background:rgba(62,139,92,0.22);"></div>
+            <div style="position:relative; display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div><p style="margin:0; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">{{ agenda.rotuloSobra }}</p><p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:36px; line-height:42px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ agenda.sobra }}</p></div>
+              <span style="display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px; background:rgba(255,255,255,0.12); font-size:12px; font-weight:600;">{{ agenda.badge }}</span>
+            </div>
+            <div style="position:relative; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.14);">
+              <div><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-on-brand-2);">Receita</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">{{ agenda.receita }}</p></div>
+              <div><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-on-brand-2);">Despesas</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">{{ agenda.despesa }}</p></div>
+              <div><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-on-brand-2);">{{ agenda.terceiroRotulo }}</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">{{ agenda.terceiro }}</p></div>
+            </div>
+          </div>
+          <sc-if value="{{ agenda.dica }}"><p style="margin:16px 20px 0; font-size:13px; line-height:18px; color:var(--text-3);">Toque no círculo para confirmar um pagamento.</p></sc-if>
+          <sc-if value="{{ agenda.semProjecao }}">
+            <div style="margin:16px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:24px 20px; border:1px dashed var(--border-strong); border-radius:14px;">
+              <span style="width:52px; height:52px; border-radius:50%; background:var(--info-bg); color:var(--info); display:flex; align-items:center; justify-content:center;"><g-icon name="calendar-plus" size="24"></g-icon></span>
+              <p style="margin:0; font-size:16px; font-weight:600;">Este mês ainda não tem projeção</p>
+              <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2);">Gere a projeção para ver contas, dívidas e quanto vai sobrar.</p>
+              <button type="button" onClick="{{ abrirGerar }}" style="height:48px; padding:0 20px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer;">Gerar projeção</button>
+            </div>
+          </sc-if>
+          <div style="padding:8px 16px 0; display:flex; flex-direction:column; gap:4px;">
+            <sc-for list="{{ gruposB }}" as="g" hint-placeholder-count="3">
+              <div style="display:flex; flex-direction:column;">
+                <sc-if value="{{ g.colapsavel }}">
+                  <button type="button" onClick="{{ g.alternar }}" style="display:flex; align-items:center; justify-content:space-between; min-height:48px; padding:8px 4px 4px; border:none; background:none; font-family:inherit; font-size:13px; font-weight:600; color:{{ g.cor }}; cursor:pointer;">{{ g.titulo }}<g-icon name="{{ g.seta }}" size="18"></g-icon></button>
+                </sc-if>
+                <sc-if value="{{ g.fixo }}">
+                  <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:14px 4px 8px; font-size:13px; line-height:18px; font-weight:600; color:{{ g.cor }};"><span>{{ g.titulo }}</span><span style="color:var(--text-3); font-weight:500; font-variant-numeric:tabular-nums;">{{ g.total }}</span></div>
+                </sc-if>
+                <sc-if value="{{ g.temItens }}">
+                  <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+                    <sc-for list="{{ g.itens }}" as="r">
+                      <div style="position:relative; display:flex; align-items:center; min-height:68px; padding:4px 12px 4px 4px;">
+                        <sc-if value="{{ r.temDivisor }}"><span style="position:absolute; left:56px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                        <button type="button" onClick="{{ r.check }}" aria-label="{{ r.checkRotulo }}" style="width:48px; height:48px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:none; background:none; padding:0; cursor:pointer;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; display:flex; align-items:center; justify-content:center; border:{{ r.anel }}; background:{{ r.anelFundo }}; color:#FFFFFF;"><sc-if value="{{ r.pago }}"><g-icon name="check" size="16" stroke="3"></g-icon></sc-if></span></button>
+                        <button type="button" onClick="{{ r.abrir }}" style="flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 0 0 4px; border:none; background:none; font-family:inherit; text-align:left; cursor:pointer;">
+                          <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corTitulo }};">{{ r.nome }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corMeta }}; font-weight:{{ r.pesoMeta }};">{{ r.meta }}</span></span>
+                          <span style="flex-shrink:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ r.corValor }};">{{ r.valor }}</span>
+                        </button>
+                      </div>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isInicioC }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:12px 16px 32px; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:0 4px;">
+            <div><p style="margin:0; font-size:14px; line-height:20px; color:var(--text-3);">{{ saudacao }}, Lucas</p><h1 style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:26px; line-height:32px; font-weight:600; text-wrap:balance;">Aqui está como você está indo</h1></div>
+            <img src="./assets/guardadinho-favicon.svg" width="32" height="32" alt="" style="display:block; flex-shrink:0; margin-top:4px;">
+          </div>
+          <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+            <p style="margin:0; padding:14px 16px 6px; font-size:17px; line-height:24px; font-weight:600;">Precisa da sua atenção</p>
+            <sc-for list="{{ atencao }}" as="a" hint-placeholder-count="3">
+              <div style="display:flex; align-items:center; gap:12px; min-height:72px; padding:8px 12px 8px 16px; border-top:1px solid var(--divider);">
+                <span style="width:40px; height:40px; flex-shrink:0; border-radius:12px; display:flex; align-items:center; justify-content:center; background:{{ a.tileBg }}; color:{{ a.tileCor }};"><g-icon name="{{ a.icone }}" size="20"></g-icon></span>
+                <span style="flex:1; min-width:0;"><span style="display:block; font-size:15px; line-height:20px; font-weight:600;">{{ a.titulo }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text-3); overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ a.sub }}</span></span>
+                <sc-if value="{{ a.temBotao }}"><button type="button" onClick="{{ a.acao }}" style="flex-shrink:0; height:36px; padding:0 14px; border:none; border-radius:10px; background:{{ a.botaoBg }}; color:{{ a.botaoCor }}; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; position:relative;">{{ a.botao }}</button></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <div style="position:relative; overflow:hidden; border-radius:20px; background:var(--surface-brand); color:var(--text-on-brand); padding:20px;">
+            <div style="pointer-events:none; position:absolute; right:-60px; top:-90px; width:200px; height:200px; border-radius:50%; background:rgba(62,139,92,0.22);"></div>
+            <p style="position:relative; margin:0; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">Sobra prevista em outubro</p>
+            <p style="position:relative; margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:40px; line-height:46px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ mes.sobraInt }}<span style="font-size:26px;">{{ mes.sobraCent }}</span></p>
+            <div style="position:relative; margin-top:14px; display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px;">
+              <div style="width:{{ mes.pctPago }}; background:var(--hero-pago); transition:width 320ms cubic-bezier(0.2, 0, 0, 1);"></div>
+              <div style="width:{{ mes.pctAPagar }}; background:var(--hero-apagar); transition:width 320ms cubic-bezier(0.2, 0, 0, 1);"></div>
+              <div style="flex:1; background:var(--hero-sobra);"></div>
+            </div>
+            <div style="position:relative; margin-top:10px; display:grid; grid-template-columns:repeat(3, auto); justify-content:space-between; gap:8px; font-size:12px; line-height:16px; color:var(--text-on-brand-2);">
+              <span><span style="display:block;">Pago</span><strong style="display:block; margin-top:2px; font-size:14px; color:var(--text-on-brand); font-weight:600;">{{ mes.pago }}</strong></span>
+              <span><span style="display:block;">A pagar</span><strong style="display:block; margin-top:2px; font-size:14px; color:var(--text-on-brand); font-weight:600;">{{ mes.aPagar }}</strong></span>
+              <span><span style="display:block;">Receita</span><strong style="display:block; margin-top:2px; font-size:14px; color:var(--text-on-brand); font-weight:600;">{{ mes.receita }}</strong></span>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:14px 16px 10px;">
+            <p style="margin:0 0 6px; font-size:17px; line-height:24px; font-weight:600;">Sobra mês a mês</p>
+            <sc-for list="{{ linhasSobra }}" as="l" hint-placeholder-count="7">
+              <div style="display:grid; grid-template-columns:38px minmax(0, 1fr) 104px; align-items:center; gap:10px; min-height:40px; margin:0 -8px; padding:0 8px; border-radius:10px; background:{{ l.bgLinha }};">
+                <span style="font-size:13px; line-height:18px; font-weight:600; color:var(--text-2);">{{ l.rotulo }}</span>
+                <span style="height:12px; display:flex;"><span style="height:12px; box-sizing:border-box; border-radius:6px; width:{{ l.largura }}; background:{{ l.fundo }}; border:{{ l.borda }};"></span></span>
+                <span style="text-align:right; font-size:14px; line-height:20px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ l.corValor }};">{{ l.valor }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <button type="button" onClick="{{ irDividas }}" style="display:flex; align-items:center; gap:12px; min-height:72px; padding:12px 12px 12px 16px; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); font-family:inherit; color:var(--text-1); text-align:left; cursor:pointer;">
+            <span style="width:40px; height:40px; flex-shrink:0; border-radius:12px; background:var(--surface-brand-soft); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="landmark" size="20"></g-icon></span>
+            <span style="flex:1; min-width:0;"><span style="display:block; font-size:15px; line-height:20px; font-weight:600;">Dívidas · restam {{ dividasTotal }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text-3);">{{ dividasSub }}</span></span>
+            <g-icon name="chevron-right" size="20" style="color:var(--text-3);"></g-icon>
+          </button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isTransacoes }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky; top:0; z-index:5; background:var(--surface-app);">
+            <div style="display:flex; align-items:center; height:56px; padding:0 4px 0 20px;">
+              <h1 style="flex:1; margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:22px; line-height:28px; font-weight:600;">Transações</h1>
+              <button type="button" onClick="{{ abrirAcoesTrans }}" aria-label="Mais opções" style="width:48px; height:48px; border:none; background:none; color:var(--text-1); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="ellipsis-vertical" size="22"></g-icon></button>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; height:52px; padding:0 4px; border-bottom:1px solid var(--border);">
+              <button type="button" onClick="{{ trans.antes }}" aria-label="Mês anterior" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="chevron-left" size="22"></g-icon></button>
+              <div style="text-align:center;"><span style="display:block; font-size:16px; line-height:20px; font-weight:600;">{{ trans.mesRotulo }}</span><span style="display:block; font-size:12px; line-height:14px; color:var(--text-3);">{{ trans.mesSub }}</span></div>
+              <button type="button" onClick="{{ trans.depois }}" aria-label="Próximo mês" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="chevron-right" size="22"></g-icon></button>
+            </div>
+          </div>
+          <div style="padding:16px 16px 112px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border:1px solid var(--border); border-radius:14px; background:var(--surface-card);">
+              <div style="padding:12px 14px;"><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">Receitas</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600; color:var(--positive);">{{ trans.receitas }}</p></div>
+              <div style="padding:12px 14px; border-left:1px solid var(--divider);"><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">Despesas</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">{{ trans.despesas }}</p></div>
+              <div style="padding:12px 14px; border-left:1px solid var(--divider);"><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">Sobra</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">{{ trans.sobra }}</p></div>
+            </div>
+            <div style="display:flex; gap:8px; overflow-x:auto; margin:0 -16px; padding:0 16px;">
+              <sc-for list="{{ chipsTrans }}" as="c" hint-placeholder-count="4">
+                <button type="button" onClick="{{ c.ir }}" style="flex-shrink:0; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; height:40px; padding:0 14px; border-radius:999px; border:1px solid {{ c.borda }}; background:{{ c.bg }}; color:{{ c.cor }}; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer;">{{ c.rotulo }}<sc-if value="{{ c.temContagem }}"><span style="min-width:20px; height:20px; padding:0 6px; box-sizing:border-box; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; background:{{ c.contBg }}; color:{{ c.contCor }};">{{ c.contagem }}</span></sc-if></button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ trans.temDica }}"><p style="margin:0; padding:0 4px; font-size:13px; line-height:18px; color:var(--text-3);">Toque no círculo para confirmar um pagamento.</p></sc-if>
+            <sc-for list="{{ gruposT }}" as="g" hint-placeholder-count="3">
+              <div style="display:flex; flex-direction:column;">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:6px 4px 8px; font-size:13px; line-height:18px; font-weight:600; color:{{ g.cor }};"><span>{{ g.titulo }}</span><span style="color:var(--text-3); font-weight:500; font-variant-numeric:tabular-nums;">{{ g.total }}</span></div>
+                <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+                  <sc-for list="{{ g.itens }}" as="r">
+                    <div style="position:relative; display:flex; align-items:center; min-height:68px; padding:4px 12px 4px 4px;">
+                      <sc-if value="{{ r.temDivisor }}"><span style="position:absolute; left:56px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                      <button type="button" onClick="{{ r.check }}" aria-label="{{ r.checkRotulo }}" style="width:48px; height:48px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:none; background:none; padding:0; cursor:pointer;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; display:flex; align-items:center; justify-content:center; border:{{ r.anel }}; background:{{ r.anelFundo }}; color:#FFFFFF;"><sc-if value="{{ r.pago }}"><g-icon name="check" size="16" stroke="3"></g-icon></sc-if></span></button>
+                      <button type="button" onClick="{{ r.abrir }}" style="flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 0 0 4px; border:none; background:none; font-family:inherit; text-align:left; cursor:pointer;">
+                        <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corTitulo }};">{{ r.nome }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corMeta }}; font-weight:{{ r.pesoMeta }};">{{ r.meta }}</span></span>
+                        <span style="flex-shrink:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ r.corValor }};">{{ r.valor }}</span>
+                      </button>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-for>
+            <sc-if value="{{ trans.semResultado }}"><p style="margin:24px 0; text-align:center; font-size:14px; line-height:20px; color:var(--text-2);">Nada por aqui com esse filtro.</p></sc-if>
+            <sc-if value="{{ trans.vazio }}">
+              <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:28px 20px; border:1px dashed var(--border-strong); border-radius:14px;">
+                <span style="width:52px; height:52px; border-radius:50%; background:var(--info-bg); color:var(--info); display:flex; align-items:center; justify-content:center;"><g-icon name="calendar-plus" size="24"></g-icon></span>
+                <p style="margin:0; font-size:16px; font-weight:600;">Este mês ainda não tem projeção</p>
+                <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2);">Gere a projeção para ver as contas previstas.</p>
+                <button type="button" onClick="{{ abrirGerar }}" style="height:48px; padding:0 20px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer;">Gerar projeção</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isDividas }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky; top:0; z-index:5; background:var(--surface-app); display:flex; align-items:center; height:56px; padding:0 20px;"><h1 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:22px; line-height:28px; font-weight:600;">Dívidas</h1></div>
+          <div style="padding:8px 16px 112px; display:flex; flex-direction:column; gap:16px;">
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px;">
+              <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Restam</p>
+              <p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ divResumo.restante }}</p>
+              <p style="margin:2px 0 0; font-size:14px; line-height:20px; color:var(--text-2);">{{ divResumo.sub }}</p>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--divider);">
+                <div><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">Quitadas</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">{{ divResumo.quitadas }}</p></div>
+                <div><p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">Já pago em parcelas</p><p style="margin:2px 0 0; font-size:16px; line-height:22px; font-weight:600;">R$ {{ divResumo.jaPago }}</p></div>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <sc-for list="{{ divLista }}" as="d" hint-placeholder-count="3">
+                <button type="button" onClick="{{ d.abrir }}" style="position:relative; width:100%; display:flex; flex-direction:column; gap:10px; padding:14px 16px; border:none; background:none; font-family:inherit; color:var(--text-1); text-align:left; cursor:pointer;">
+                  <sc-if value="{{ d.temDivisor }}"><span style="position:absolute; left:16px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                  <span style="display:flex; justify-content:space-between; gap:12px; width:100%;">
+                    <span style="min-width:0;"><span style="display:flex; align-items:center; gap:8px; font-size:16px; line-height:22px; font-weight:500;">{{ d.nome }}<sc-if value="{{ d.essencial }}"><span style="display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:11px; font-weight:600;">Essencial</span></sc-if></span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text-3);">{{ d.meta }}</span></span>
+                    <span style="flex-shrink:0; text-align:right;"><span style="display:block; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">{{ d.parcela }}</span><span style="display:block; font-size:12px; line-height:16px; color:var(--text-3);">por mês</span></span>
+                  </span>
+                  <span style="display:flex; align-items:center; gap:10px; width:100%;"><span style="flex:1; height:6px; border-radius:3px; background:var(--divider); overflow:hidden;"><span style="display:block; height:100%; border-radius:3px; background:var(--accent); width:{{ d.pct }}; transition:width 320ms cubic-bezier(0.2, 0, 0, 1);"></span></span><span style="font-size:12px; line-height:16px; color:var(--text-3); font-variant-numeric:tabular-nums;">{{ d.parcelas }}</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <p style="margin:0; padding:0 4px; font-size:13px; line-height:18px; color:var(--text-3);">Toque numa dívida para quitar antes, editar ou pausar. Quitadas e pausadas ficam no Arquivo.</p>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isRecorrentes }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky; top:0; z-index:5; background:var(--surface-app); display:flex; align-items:center; height:56px; padding:0 20px;"><h1 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:22px; line-height:28px; font-weight:600;">Contas recorrentes</h1></div>
+          <div style="padding:8px 16px 112px; display:flex; flex-direction:column; gap:14px;">
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px;">
+              <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Por mês, em média</p>
+              <p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ regResumo.total }}</p>
+              <p style="margin:2px 0 0; font-size:14px; line-height:20px; color:var(--text-2);">{{ regResumo.sub }}</p>
+            </div>
+            <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider);">
+              <sc-for list="{{ regSeg }}" as="o">
+                <button type="button" onClick="{{ o.ir }}" style="flex:1; height:40px; border:none; border-radius:11px; font-family:inherit; font-size:14px; cursor:pointer; background:{{ o.bg }}; color:{{ o.cor }}; font-weight:{{ o.peso }}; box-shadow:{{ o.sombra }};">{{ o.rotulo }}</button>
+              </sc-for>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <sc-for list="{{ regLista }}" as="r" hint-placeholder-count="6">
+                <button type="button" onClick="{{ r.abrir }}" style="position:relative; width:100%; display:flex; align-items:center; gap:12px; min-height:68px; padding:8px 16px; border:none; background:none; font-family:inherit; color:var(--text-1); text-align:left; cursor:pointer;">
+                  <sc-if value="{{ r.temDivisor }}"><span style="position:absolute; left:72px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                  <span style="width:44px; height:44px; flex-shrink:0; border-radius:12px; background:var(--surface-field); display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:10px; line-height:12px; font-weight:600; letter-spacing:0.04em; color:var(--text-3);">DIA</span><span style="font-size:17px; line-height:20px; font-weight:600;">{{ r.dia }}</span></span>
+                  <span style="flex:1; min-width:0;"><span style="display:flex; align-items:center; gap:8px; font-size:16px; line-height:22px; font-weight:500;"><span style="overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ r.nome }}</span><sc-if value="{{ r.essencial }}"><span style="flex-shrink:0; display:inline-flex; align-items:center; height:20px; padding:0 7px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:11px; font-weight:600;">Essencial</span></sc-if></span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text-3); overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ r.meta }}</span></span>
+                  <span style="flex-shrink:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">{{ r.valor }}</span>
+                </button>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isFontes }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky; top:0; z-index:5; background:var(--surface-app); display:flex; align-items:center; height:56px; padding:0 20px;"><h1 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:22px; line-height:28px; font-weight:600;">Fontes de renda</h1></div>
+          <div style="padding:8px 16px 112px; display:flex; flex-direction:column; gap:14px;">
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px;">
+              <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Renda líquida por mês</p>
+              <p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600; color:var(--positive); font-variant-numeric:lining-nums tabular-nums;">R$ 13.580,00</p>
+              <p style="margin:2px 0 0; font-size:14px; line-height:20px; color:var(--text-2);">2 fontes ativas · já sem impostos</p>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <sc-for list="{{ fontesLista }}" as="f" hint-placeholder-count="2">
+                <button type="button" onClick="{{ f.abrir }}" style="position:relative; width:100%; display:flex; align-items:center; gap:12px; min-height:72px; padding:8px 16px; border:none; background:none; font-family:inherit; color:var(--text-1); text-align:left; cursor:pointer;">
+                  <sc-if value="{{ f.temDivisor }}"><span style="position:absolute; left:72px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                  <span style="width:44px; height:44px; flex-shrink:0; border-radius:12px; background:var(--info-bg); color:var(--info); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600;">{{ f.sigla }}</span>
+                  <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ f.nome }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text-3);">{{ f.meta }}</span></span>
+                  <span style="flex-shrink:0; text-align:right;"><span style="display:block; font-size:16px; line-height:22px; font-weight:600; color:var(--positive); font-variant-numeric:tabular-nums;">{{ f.valor }}</span><span style="display:block; font-size:12px; line-height:16px; color:var(--text-3);">líquido</span></span>
+                </button>
+              </sc-for>
+            </div>
+            <p style="margin:0; padding:0 4px; font-size:13px; line-height:18px; color:var(--text-3);">Toque numa fonte para ver o cálculo de impostos e pró-labore.</p>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isCasa }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky; top:0; z-index:5; background:var(--surface-app); display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 20px;"><h1 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:22px; line-height:28px; font-weight:600;">Casa</h1><span style="font-size:13px; color:var(--text-3);">Outubro 2026</span></div>
+          <div style="padding:8px 16px 112px; display:flex; flex-direction:column; gap:14px;">
+            <div style="position:relative; overflow:hidden; border-radius:20px; background:var(--surface-brand); color:var(--text-on-brand); padding:18px 20px;">
+              <div style="pointer-events:none; position:absolute; right:-60px; top:-90px; width:200px; height:200px; border-radius:50%; background:rgba(62,139,92,0.22);"></div>
+              <p style="position:relative; margin:0; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">Casa em outubro</p>
+              <p style="position:relative; margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:36px; line-height:42px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ casa.total }}</p>
+              <div style="position:relative; margin-top:12px; display:flex; height:8px; border-radius:4px; overflow:hidden; gap:2px;"><div style="width:{{ casa.pctPago }}; background:var(--hero-pago); transition:width 320ms;"></div><div style="flex:1; background:var(--hero-apagar);"></div></div>
+              <div style="position:relative; margin-top:10px; display:flex; gap:16px; font-size:13px; line-height:18px; color:var(--text-on-brand-2);"><span>Pago {{ casa.pago }}</span><span>A pagar {{ casa.aPagar }}</span></div>
+            </div>
+            <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider);">
+              <sc-for list="{{ casaSeg }}" as="o">
+                <button type="button" onClick="{{ o.ir }}" style="flex:1; height:40px; border:none; border-radius:11px; font-family:inherit; font-size:14px; cursor:pointer; background:{{ o.bg }}; color:{{ o.cor }}; font-weight:{{ o.peso }}; box-shadow:{{ o.sombra }};">{{ o.rotulo }}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{ casa.isLanc }}">
+              <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+                <sc-for list="{{ casaLanc }}" as="r" hint-placeholder-count="5">
+                  <div style="position:relative; display:flex; align-items:center; min-height:68px; padding:4px 12px 4px 4px;">
+                    <sc-if value="{{ r.temDivisor }}"><span style="position:absolute; left:56px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                    <button type="button" onClick="{{ r.check }}" aria-label="{{ r.checkRotulo }}" style="width:48px; height:48px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border:none; background:none; padding:0; cursor:pointer;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; display:flex; align-items:center; justify-content:center; border:{{ r.anel }}; background:{{ r.anelFundo }}; color:#FFFFFF;"><sc-if value="{{ r.pago }}"><g-icon name="check" size="16" stroke="3"></g-icon></sc-if></span></button>
+                    <button type="button" onClick="{{ r.abrir }}" style="flex:1; min-width:0; display:flex; align-items:center; gap:12px; min-height:56px; padding:0 0 0 4px; border:none; background:none; font-family:inherit; text-align:left; cursor:pointer;">
+                      <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corTitulo }};">{{ r.nome }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:{{ r.corMeta }}; font-weight:{{ r.pesoMeta }};">{{ r.meta }}</span></span>
+                      <span style="flex-shrink:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ r.corValor }};">{{ r.valor }}</span>
+                    </button>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ casa.isContas }}">
+              <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+                <sc-for list="{{ casaContas }}" as="r" hint-placeholder-count="5">
+                  <button type="button" onClick="{{ r.abrir }}" style="position:relative; width:100%; display:flex; align-items:center; gap:12px; min-height:68px; padding:8px 16px; border:none; background:none; font-family:inherit; color:var(--text-1); text-align:left; cursor:pointer;">
+                    <sc-if value="{{ r.temDivisor }}"><span style="position:absolute; left:72px; right:0; top:0; height:1px; background:var(--divider);"></span></sc-if>
+                    <span style="width:44px; height:44px; flex-shrink:0; border-radius:12px; background:var(--surface-field); display:flex; flex-direction:column; align-items:center; justify-content:center;"><span style="font-size:10px; line-height:12px; font-weight:600; letter-spacing:0.04em; color:var(--text-3);">DIA</span><span style="font-size:17px; line-height:20px; font-weight:600;">{{ r.dia }}</span></span>
+                    <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500;">{{ r.nome }}</span><span style="display:block; margin-top:2px; font-size:13px; line-height:18px; color:var(--text-3);">{{ r.meta }}</span></span>
+                    <span style="flex-shrink:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">{{ r.valor }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ casa.isCat }}">
+              <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px; display:flex; flex-direction:column; gap:14px;">
+                <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Próximos 12 meses · R$ 17.910,00</p>
+                <sc-for list="{{ casaCats }}" as="c" hint-placeholder-count="5">
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    <div style="display:flex; justify-content:space-between; gap:12px; font-size:14px; line-height:20px;"><span style="display:flex; align-items:center; gap:8px;"><span style="width:10px; height:10px; border-radius:3px; background:{{ c.cor }};"></span>{{ c.nome }}</span><span style="font-variant-numeric:tabular-nums;"><strong style="font-weight:600;">{{ c.valor }}</strong> <span style="color:var(--text-3);">{{ c.pct }}</span></span></div>
+                    <div style="height:8px; border-radius:4px; background:var(--divider); overflow:hidden;"><div style="height:100%; border-radius:4px; width:{{ c.largura }}; background:{{ c.cor }};"></div></div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <div style="display:flex; align-items:center; gap:12px; padding:14px 16px; border:1px dashed var(--border-strong); border-radius:14px;">
+              <g-icon name="landmark" size="20" style="color:var(--text-3);"></g-icon>
+              <span style="flex:1; font-size:14px; line-height:20px; color:var(--text-2);">Nenhuma dívida da casa em aberto.</span>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isInvest }}" hint-placeholder-val="{{ false }}">
+        <div>
+          <div style="position:sticky; top:0; z-index:5; background:var(--surface-app); display:flex; align-items:center; height:56px; padding:0 4px 0 20px;">
+            <h1 style="flex:1; margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:22px; line-height:28px; font-weight:600;">Investimentos</h1>
+            <button type="button" onClick="{{ abrirAcoesInv }}" aria-label="Mais opções" style="width:48px; height:48px; border:none; background:none; color:var(--text-1); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="ellipsis-vertical" size="22"></g-icon></button>
+          </div>
+          <div style="padding:8px 16px 112px; display:flex; flex-direction:column; gap:14px;">
+            <div style="position:relative; overflow:hidden; border-radius:20px; background:var(--surface-brand); color:var(--text-on-brand); padding:18px 20px;">
+              <div style="pointer-events:none; position:absolute; right:-60px; top:-90px; width:200px; height:200px; border-radius:50%; background:rgba(62,139,92,0.22);"></div>
+              <p style="position:relative; margin:0; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">Guardado</p>
+              <p style="position:relative; margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:36px; line-height:42px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ inv.guardado }}</p>
+              <div style="position:relative; margin-top:12px; display:flex; flex-wrap:wrap; gap:6px;">
+                <span style="height:26px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px; background:rgba(255,255,255,0.12); font-size:12px;">Inicial R$ 18.000,00</span>
+                <span style="height:26px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px; background:rgba(255,255,255,0.12); font-size:12px;">Aportes {{ inv.aportes }}</span>
+                <span style="height:26px; display:inline-flex; align-items:center; padding:0 10px; border-radius:999px; background:rgba(255,255,255,0.12); font-size:12px;">Resgates R$ 2.500,00</span>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px; display:flex; flex-direction:column; gap:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">
+                <div><p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Pode gastar por dia</p><p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">R$ 58,20</p></div>
+                <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:12px; font-weight:600;">26 dias</span>
+              </div>
+              <div style="height:8px; border-radius:4px; background:var(--divider); overflow:hidden;"><div style="width:16%; height:100%; border-radius:4px; background:var(--caution-fill);"></div></div>
+              <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-2);">Verba de R$ 1.800,00 até 09/11 · R$ 286,80 já usados</p>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:14px; display:flex; flex-direction:column; gap:8px;">
+                <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Reserva mínima</p>
+                <p style="margin:0; font-size:20px; line-height:26px; font-weight:600;">86%</p>
+                <div style="height:6px; border-radius:3px; background:var(--divider); overflow:hidden;"><div style="width:86%; height:100%; background:var(--accent); border-radius:3px;"></div></div>
+                <p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">faltam R$ 4.586,60</p>
+              </div>
+              <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:14px; display:flex; flex-direction:column; gap:8px;">
+                <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Meta R$ 100 mil</p>
+                <p style="margin:0; font-size:20px; line-height:26px; font-weight:600;">28%</p>
+                <div style="height:6px; border-radius:3px; background:var(--divider); overflow:hidden;"><div style="width:28.3%; height:100%; background:var(--accent); border-radius:3px;"></div></div>
+                <p style="margin:0; font-size:12px; line-height:16px; color:var(--text-3);">faltam R$ 71.700,00</p>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <div style="display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:14px 16px 8px;"><p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Para guardar</p><span style="font-size:13px; color:var(--text-3);">R$ 35.258,40 em 12 ciclos</span></div>
+              <sc-for list="{{ ciclosInv }}" as="c" hint-placeholder-count="4">
+                <div style="display:flex; justify-content:space-between; align-items:center; min-height:48px; padding:0 16px; border-top:1px solid var(--divider); font-size:14px; line-height:20px;"><span style="color:var(--text-2);">{{ c.periodo }}</span><span style="font-weight:600; color:var(--positive); font-variant-numeric:tabular-nums;">{{ c.valor }}</span></div>
+              </sc-for>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <p style="margin:0; padding:14px 16px 6px; font-size:17px; line-height:24px; font-weight:600;">Movimentações</p>
+              <sc-for list="{{ movInv }}" as="mv" hint-placeholder-count="4">
+                <div style="display:flex; align-items:center; gap:12px; min-height:60px; padding:6px 16px; border-top:1px solid var(--divider);">
+                  <span style="width:36px; height:36px; flex-shrink:0; border-radius:10px; display:flex; align-items:center; justify-content:center; background:{{ mv.tileBg }}; color:{{ mv.cor }};"><g-icon name="{{ mv.icone }}" size="18"></g-icon></span>
+                  <span style="flex:1; min-width:0;"><span style="display:block; font-size:15px; line-height:20px; font-weight:500;">{{ mv.nome }}</span><span style="display:block; font-size:12px; line-height:16px; color:var(--text-3);">{{ mv.sub }}</span></span>
+                  <span style="font-size:15px; line-height:20px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ mv.cor }};">{{ mv.valor }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{ temFab }}" hint-placeholder-val="{{ false }}">
+      <button type="button" onClick="{{ fab.acao }}" style="position:absolute; right:16px; bottom:{{ fabBottom }}; z-index:25; display:flex; align-items:center; gap:8px; height:56px; padding:0 20px 0 16px; border:none; border-radius:18px; background:var(--action); color:var(--action-text); box-shadow:var(--shadow-2); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; transition:bottom 200ms cubic-bezier(0.2, 0, 0, 1);"><g-icon name="plus" size="22"></g-icon>{{ fab.rotulo }}</button>
+    </sc-if>
+
+    <nav aria-label="Navegação principal" style="position:absolute; left:0; right:0; bottom:0; height:64px; z-index:30; display:flex; background:var(--surface-card); border-top:1px solid var(--border);">
+      <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+        <button type="button" onClick="{{ n.ir }}" style="flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:none; background:none; padding:0; font-family:inherit; cursor:pointer; color:{{ n.cor }};">
+          <span style="width:56px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center; background:{{ n.pill }}; color:{{ n.corIcone }}; transition:background 200ms;"><g-icon name="{{ n.icone }}" size="22" stroke="{{ n.traco }}"></g-icon></span>
+          <span style="font-size:12px; line-height:14px; font-weight:{{ n.peso }};">{{ n.rotulo }}</span>
+        </button>
+      </sc-for>
+    </nav>
+
+    <div style="position:absolute; left:12px; right:12px; bottom:76px; z-index:40; display:flex; align-items:center; gap:12px; min-height:52px; padding:0 8px 0 16px; border-radius:14px; background:var(--surface-inverse); color:var(--text-inverse); box-shadow:var(--shadow-2); transform:{{ snackY }}; opacity:{{ snackOp }}; pointer-events:{{ snackPE }}; transition:transform 200ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms;">
+      <g-icon name="circle-check" size="20"></g-icon>
+      <span style="flex:1; font-size:14px; line-height:20px;">{{ snack.texto }}</span>
+      <sc-if value="{{ snack.temDesfazer }}"><button type="button" onClick="{{ snack.desfazer }}" style="height:40px; padding:0 12px; border:none; background:none; color:var(--action-inverse); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;">Desfazer</button></sc-if>
+    </div>
+
+    <div style="position:absolute; inset:0; z-index:50; pointer-events:{{ shPE }};">
+      <div onClick="{{ fecharSheet }}" style="position:absolute; inset:0; background:var(--scrim); opacity:{{ scrimOp }}; transition:opacity 200ms;"></div>
+      <div role="dialog" aria-modal="true" style="position:absolute; left:0; right:0; bottom:0; top:{{ shTop }}; max-height:{{ shMaxH }}; display:flex; flex-direction:column; background:var(--surface-raised); border-radius:28px 28px 0 0; box-shadow:var(--shadow-3); transform:{{ shY }}; transition:{{ shTrans }};">
+
+        <sc-if value="{{ sh.confirmar }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; min-height:0; flex:1;">
+            <div style="padding:8px 0 0;"><div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto;"></div></div>
+            <div style="display:flex; align-items:center; height:56px; padding:0 8px 0 20px;">
+              <h2 style="flex:1; margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600;">{{ cf.titulo }}</h2>
+              <button type="button" onClick="{{ fecharSheet }}" aria-label="Fechar" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="x" size="22"></g-icon></button>
+            </div>
+            <div style="overflow-y:auto; padding:0 20px 8px; display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px; background:var(--surface-field);">
+                <div style="flex:1; min-width:0;">
+                  <p style="margin:0; font-size:16px; line-height:22px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ cf.nome }}</p>
+                  <p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--text-3); overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ cf.meta }}</p>
+                </div>
+                <sc-if value="{{ cf.temBadge }}"><span style="flex-shrink:0; display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; font-size:12px; font-weight:600; background:{{ cf.badgeBg }}; color:{{ cf.badgeCor }};">{{ cf.badge }}</span></sc-if>
+              </div>
+              <div style="text-align:center; padding:4px 0 2px;">
+                <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">{{ cf.rotuloValor }}</p>
+                <p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:40px; line-height:48px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;"><span style="font-size:22px; color:var(--text-2);">R$ </span>{{ cf.valor }}</p>
+                <button type="button" onClick="{{ cf.usarPrevisto }}" style="margin-top:6px; display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border:none; border-radius:999px; background:{{ cf.dicaBg }}; color:{{ cf.dicaCor }}; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;">{{ cf.dica }}</button>
+              </div>
+              <sc-if value="{{ cf.mostrarQuitacao }}">
+                <button type="button" role="switch" onClick="{{ cf.alternarQuitacao }}" style="display:flex; align-items:center; gap:12px; min-height:56px; padding:0 14px; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); font-family:inherit; color:var(--text-1); cursor:pointer; text-align:left;">
+                  <span style="flex:1;"><span style="display:block; font-size:15px; line-height:20px; font-weight:500;">Inclui quitação antecipada</span><span style="display:block; font-size:12px; line-height:16px; color:var(--text-3);">O valor acima da parcela abate o saldo</span></span>
+                  <span style="position:relative; width:52px; height:32px; flex-shrink:0; border-radius:16px; background:{{ cf.quitTrilho }}; transition:background 120ms;"><span style="position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#FFFFFF; box-shadow:0 1px 2px rgba(0,0,0,0.2); transform:{{ cf.quitBola }}; transition:transform 120ms cubic-bezier(0.2, 0, 0, 1);"></span></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{ cf.mostrarEstrategia }}">
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider);">
+                    <sc-for list="{{ cf.estrategias }}" as="e">
+                      <button type="button" onClick="{{ e.ir }}" style="flex:1; height:40px; border:none; border-radius:11px; font-family:inherit; font-size:14px; cursor:pointer; background:{{ e.bg }}; color:{{ e.cor }}; font-weight:{{ e.peso }}; box-shadow:{{ e.sombra }};">{{ e.rotulo }}</button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ cf.temPrevia }}">
+                <div style="display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; background:var(--info-bg); color:var(--info); font-size:14px; line-height:20px; font-weight:500;"><g-icon name="calculator" size="18"></g-icon>{{ cf.previa }}</div>
+              </sc-if>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+                <sc-for list="{{ teclas }}" as="k" hint-placeholder-count="12">
+                  <button type="button" onClick="{{ k.tocar }}" aria-label="{{ k.rotulo }}" style="height:52px; border:none; border-radius:14px; background:var(--surface-field); color:var(--text-1); font-family:inherit; font-size:22px; font-weight:500; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                    <sc-if value="{{ k.apagar }}"><g-icon name="delete" size="22"></g-icon></sc-if>
+                    <sc-if value="{{ k.digito }}">{{ k.rotulo }}</sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+            <div style="padding:12px 20px 16px; border-top:1px solid var(--divider);">
+              <button type="button" onClick="{{ cf.confirmar }}" style="width:100%; height:52px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:16px; font-weight:600; cursor:pointer; opacity:{{ cf.botaoOp }};">{{ cf.botao }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sh.detalhe }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; min-height:0; flex:1;">
+            <div style="padding:8px 0 0;"><div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto;"></div></div>
+            <div style="display:flex; align-items:center; height:56px; padding:0 8px 0 20px;">
+              <h2 style="flex:1; min-width:0; margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">{{ dt.titulo }}</h2>
+              <button type="button" onClick="{{ fecharSheet }}" aria-label="Fechar" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="x" size="22"></g-icon></button>
+            </div>
+            <div style="overflow-y:auto; padding:0 20px 16px; display:flex; flex-direction:column; gap:16px;">
+              <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px;">
+                <div>
+                  <p style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:34px; line-height:40px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">{{ dt.destaque }}</p>
+                  <p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--text-3);">{{ dt.destaqueSub }}</p>
+                </div>
+                <sc-if value="{{ dt.temBadge }}"><span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; font-size:12px; font-weight:600; background:{{ dt.badgeBg }}; color:{{ dt.badgeCor }}; margin-bottom:6px;">{{ dt.badge }}</span></sc-if>
+              </div>
+              <sc-if value="{{ dt.temProgresso }}">
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                  <div style="height:8px; border-radius:4px; background:var(--divider); overflow:hidden;"><div style="height:100%; border-radius:4px; background:var(--accent); width:{{ dt.progresso }};"></div></div>
+                  <span style="font-size:13px; line-height:18px; color:var(--text-2);">{{ dt.progressoRotulo }}</span>
+                </div>
+              </sc-if>
+              <div style="border:1px solid var(--border); border-radius:14px; overflow:hidden;">
+                <sc-for list="{{ dt.linhas }}" as="l" hint-placeholder-count="4">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:16px; min-height:48px; padding:10px 14px; box-sizing:border-box; border-top:{{ l.borda }}; background:{{ l.fundo }};">
+                    <span style="font-size:14px; line-height:20px; color:var(--text-2);">{{ l.rotulo }}</span>
+                    <span style="font-size:14px; line-height:20px; text-align:right; font-variant-numeric:tabular-nums; color:{{ l.cor }}; font-weight:{{ l.peso }};">{{ l.valor }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <sc-if value="{{ dt.temSwitch }}">
+                <button type="button" role="switch" onClick="{{ dt.alternarSwitch }}" style="display:flex; align-items:center; gap:12px; min-height:60px; padding:0 14px; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); font-family:inherit; color:var(--text-1); cursor:pointer; text-align:left;">
+                  <span style="flex:1;"><span style="display:block; font-size:15px; line-height:20px; font-weight:500;">Essencial na reserva</span><span style="display:block; font-size:12px; line-height:16px; color:var(--text-3);">Entra no cálculo da reserva mínima de 6 meses</span></span>
+                  <span style="position:relative; width:52px; height:32px; flex-shrink:0; border-radius:16px; background:{{ dt.switchTrilho }}; transition:background 120ms;"><span style="position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#FFFFFF; box-shadow:0 1px 2px rgba(0,0,0,0.2); transform:{{ dt.switchBola }}; transition:transform 120ms cubic-bezier(0.2, 0, 0, 1);"></span></span>
+                </button>
+              </sc-if>
+              <sc-if value="{{ dt.temConfirmExcluir }}">
+                <div style="display:flex; flex-direction:column; gap:12px; padding:14px; border-radius:14px; background:var(--negative-bg);">
+                  <p style="margin:0; font-size:14px; line-height:20px; color:var(--negative); font-weight:500;">Excluir “{{ dt.titulo }}” de outubro? Dá para desfazer logo em seguida.</p>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" onClick="{{ dt.cancelarExcluir }}" style="flex:1; height:48px; border-radius:14px; border:1px solid var(--border-strong); background:var(--surface-card); color:var(--text-1); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer;">Cancelar</button>
+                    <button type="button" onClick="{{ dt.excluir }}" style="flex:1; height:48px; border-radius:14px; border:none; background:var(--negative-fill); color:#FFFFFF; font-family:inherit; font-size:15px; font-weight:600; cursor:pointer;">Excluir</button>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ dt.temAcoes }}">
+                <div style="display:flex; flex-direction:column;">
+                  <sc-for list="{{ dt.acoes }}" as="a">
+                    <button type="button" onClick="{{ a.acao }}" style="display:flex; align-items:center; gap:14px; min-height:52px; padding:0 4px; border:none; background:none; font-family:inherit; font-size:16px; color:{{ a.cor }}; cursor:pointer; text-align:left; border-top:{{ a.borda }};"><g-icon name="{{ a.icone }}" size="22"></g-icon>{{ a.rotulo }}</button>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <sc-if value="{{ dt.temPrimario }}">
+              <div style="padding:12px 20px 16px; border-top:1px solid var(--divider);">
+                <button type="button" onClick="{{ dt.primarioAcao }}" style="width:100%; height:52px; display:flex; align-items:center; justify-content:center; gap:8px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:16px; font-weight:600; cursor:pointer;"><g-icon name="{{ dt.primarioIcone }}" size="20"></g-icon>{{ dt.primario }}</button>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sh.acoes }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:8px 0 16px;">
+            <div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto 8px;"></div>
+            <h2 style="margin:0; padding:8px 20px 8px; font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600;">{{ ac.titulo }}</h2>
+            <sc-for list="{{ ac.itens }}" as="a">
+              <button type="button" onClick="{{ a.acao }}" style="width:100%; display:flex; align-items:center; gap:14px; min-height:68px; padding:8px 20px; border:none; background:none; font-family:inherit; color:var(--text-1); cursor:pointer; text-align:left;">
+                <span style="width:40px; height:40px; flex-shrink:0; border-radius:12px; background:var(--surface-brand-soft); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="{{ a.icone }}" size="20"></g-icon></span>
+                <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:500;">{{ a.rotulo }}</span><span style="display:block; font-size:13px; line-height:18px; color:var(--text-3);">{{ a.sub }}</span></span>
+                <g-icon name="chevron-right" size="20" style="color:var(--text-3);"></g-icon>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sh.mais }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:8px 0 12px; overflow-y:auto;">
+            <div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto 8px;"></div>
+            <div style="display:flex; align-items:center; gap:12px; padding:12px 20px 16px;">
+              <span style="width:44px; height:44px; border-radius:50%; background:var(--surface-brand); color:var(--text-on-brand); display:flex; align-items:center; justify-content:center; font-family:'Source Serif 4', Georgia, serif; font-size:20px; font-weight:600;">L</span>
+              <span style="flex:1; min-width:0;"><span style="display:block; font-size:16px; line-height:22px; font-weight:600;">Lucas</span><span style="display:block; font-size:13px; line-height:18px; color:var(--text-3);">lucas@email.com</span></span>
+              <button type="button" onClick="{{ fora }}" style="height:40px; padding:0 12px; border:1px solid var(--border-strong); border-radius:12px; background:none; color:var(--text-1); font-family:inherit; font-size:14px; font-weight:600; cursor:pointer;">Conta</button>
+            </div>
+            <div style="height:1px; background:var(--divider); margin:0 20px 4px;"></div>
+            <sc-for list="{{ maisItens }}" as="mi" hint-placeholder-count="5">
+              <button type="button" onClick="{{ mi.ir }}" style="width:calc(100% - 24px); margin:0 12px; display:flex; align-items:center; gap:14px; min-height:52px; padding:0 8px; border:none; border-radius:12px; background:{{ mi.bg }}; font-family:inherit; font-size:16px; color:var(--text-1); cursor:pointer; text-align:left;">
+                <g-icon name="{{ mi.icone }}" size="22" style="color:var(--text-2);"></g-icon>
+                <span style="flex:1; font-weight:{{ mi.peso }};">{{ mi.rotulo }}</span>
+                <g-icon name="chevron-right" size="18" style="color:var(--text-3);"></g-icon>
+              </button>
+            </sc-for>
+            <div style="height:1px; background:var(--divider); margin:4px 20px;"></div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:56px; padding:0 20px;">
+              <span style="display:flex; align-items:center; gap:14px; font-size:16px;"><g-icon name="sun-moon" size="22" style="color:var(--text-2);"></g-icon>Tema</span>
+              <div style="display:flex; padding:4px; gap:4px; border-radius:12px; background:var(--divider);">
+                <sc-for list="{{ temaSeg }}" as="ts">
+                  <button type="button" onClick="{{ ts.ir }}" style="display:flex; align-items:center; gap:6px; height:36px; padding:0 12px; border:none; border-radius:9px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; background:{{ ts.bg }}; color:{{ ts.cor }}; box-shadow:{{ ts.sombra }};"><g-icon name="{{ ts.icone }}" size="16"></g-icon>{{ ts.rotulo }}</button>
+                </sc-for>
+              </div>
+            </div>
+            <button type="button" onClick="{{ fora }}" style="width:calc(100% - 24px); margin:0 12px; display:flex; align-items:center; gap:14px; min-height:52px; padding:0 8px; border:none; border-radius:12px; background:none; font-family:inherit; font-size:16px; color:var(--negative); cursor:pointer; text-align:left;"><g-icon name="log-out" size="22"></g-icon>Sair</button>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sh.gerar }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; min-height:0; flex:1;">
+            <div style="padding:8px 0 0;"><div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto;"></div></div>
+            <div style="display:flex; align-items:center; height:56px; padding:0 8px 0 20px;">
+              <h2 style="flex:1; margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600;">Gerar projeção</h2>
+              <button type="button" onClick="{{ fecharSheet }}" aria-label="Fechar" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="x" size="22"></g-icon></button>
+            </div>
+            <div style="overflow-y:auto; padding:0 20px 12px; display:flex; flex-direction:column; gap:18px;">
+              <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2); text-wrap:pretty;">Cria os lançamentos previstos de contas, dívidas e rendas ativas. Meses já projetados não são duplicados.</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <span style="font-size:13px; line-height:16px; font-weight:500; color:var(--text-2);">Quantos meses</span>
+                <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider);">
+                  <sc-for list="{{ gp.meses }}" as="o">
+                    <button type="button" onClick="{{ o.ir }}" style="flex:1; height:44px; border:none; border-radius:11px; font-family:inherit; font-size:16px; cursor:pointer; background:{{ o.bg }}; color:{{ o.cor }}; font-weight:{{ o.peso }}; box-shadow:{{ o.sombra }};">{{ o.rotulo }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <span style="font-size:13px; line-height:16px; font-weight:500; color:var(--text-2);">A partir de</span>
+                <div style="display:flex; gap:8px; overflow-x:auto; margin:0 -20px; padding:2px 20px 4px;">
+                  <sc-for list="{{ gp.inicios }}" as="o">
+                    <button type="button" onClick="{{ o.ir }}" style="flex-shrink:0; width:64px; height:64px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:14px; border:1px solid {{ o.borda }}; background:{{ o.bg }}; color:{{ o.cor }}; font-family:inherit; cursor:pointer; position:relative;">
+                      <span style="font-size:15px; line-height:20px; font-weight:600;">{{ o.rotulo }}</span>
+                      <span style="font-size:12px; line-height:14px; opacity:0.8;">{{ o.ano }}</span>
+                      <sc-if value="{{ o.projetado }}"><span style="position:absolute; top:6px; right:6px; width:6px; height:6px; border-radius:50%; background:var(--accent);"></span></sc-if>
+                    </button>
+                  </sc-for>
+                </div>
+                <span style="font-size:13px; line-height:18px; color:var(--text-3);">{{ gp.resumo }}</span>
+              </div>
+              <button type="button" role="switch" onClick="{{ gp.alternarSim }}" style="display:flex; align-items:center; gap:12px; min-height:60px; padding:0 14px; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); font-family:inherit; color:var(--text-1); cursor:pointer; text-align:left;">
+                <span style="flex:1;"><span style="display:block; font-size:15px; line-height:20px; font-weight:500;">Simular salário desejado</span><span style="display:block; font-size:12px; line-height:16px; color:var(--text-3);">Substitui as fontes de renda só nesta geração</span></span>
+                <span style="position:relative; width:52px; height:32px; flex-shrink:0; border-radius:16px; background:{{ gp.simTrilho }}; transition:background 120ms;"><span style="position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#FFFFFF; box-shadow:0 1px 2px rgba(0,0,0,0.2); transform:{{ gp.simBola }}; transition:transform 120ms cubic-bezier(0.2, 0, 0, 1);"></span></span>
+              </button>
+              <sc-if value="{{ gp.simular }}">
+                <div style="display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider);">
+                    <sc-for list="{{ gp.tipos }}" as="o">
+                      <button type="button" onClick="{{ o.ir }}" style="flex:1; height:40px; border:none; border-radius:11px; font-family:inherit; font-size:14px; cursor:pointer; background:{{ o.bg }}; color:{{ o.cor }}; font-weight:{{ o.peso }}; box-shadow:{{ o.sombra }};">{{ o.rotulo }}</button>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; height:52px; padding:0 16px; border-radius:14px; border:1px solid var(--border); background:var(--surface-field);">
+                    <span style="font-size:14px; color:var(--text-2);">{{ gp.rotuloValorSim }}</span>
+                    <span style="font-family:'Source Serif 4', Georgia, serif; font-size:20px; font-weight:600;">R$ 18.000,00</span>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="display:flex; gap:10px; padding:12px 14px; border-radius:12px; background:var(--info-bg); color:var(--info); font-size:13px; line-height:18px;"><g-icon name="info" size="18"></g-icon><span>Contas variáveis sem histórico são puladas e você recebe um aviso.</span></div>
+            </div>
+            <div style="padding:12px 20px 16px; border-top:1px solid var(--divider);">
+              <button type="button" onClick="{{ gp.gerar }}" style="width:100%; height:52px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:16px; font-weight:600; cursor:pointer;">{{ gp.botao }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ sh.despesa }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex; flex-direction:column; min-height:0; flex:1;">
+            <div style="display:flex; align-items:center; height:60px; padding:4px 8px 0 4px; border-bottom:1px solid var(--divider);">
+              <button type="button" onClick="{{ fecharSheet }}" aria-label="Fechar" style="width:48px; height:48px; border:none; background:none; color:var(--text-2); display:flex; align-items:center; justify-content:center; cursor:pointer;"><g-icon name="x" size="22"></g-icon></button>
+              <h2 style="flex:1; margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600;">{{ dp.titulo }}</h2>
+              <button type="button" onClick="{{ dp.salvar }}" style="height:44px; padding:0 14px; border:none; border-radius:12px; background:none; color:var(--link); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; opacity:{{ dp.salvarOp }};">Salvar</button>
+            </div>
+            <div onClick="{{ dp.tocarFundo }}" style="flex:1; min-height:0; overflow-y:auto; padding:16px 20px; display:flex; flex-direction:column; gap:16px;">
+              <button type="button" onClick="{{ dp.focarValor }}" style="display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px; border-radius:14px; border:{{ dp.valorBorda }}; background:var(--surface-field); font-family:inherit; color:var(--text-1); cursor:pointer;">
+                <span style="font-size:13px; line-height:18px; color:var(--text-3);">Valor</span>
+                <span style="display:flex; align-items:baseline; gap:6px; font-family:'Source Serif 4', Georgia, serif; font-weight:600; font-variant-numeric:lining-nums tabular-nums;"><span style="font-size:20px; line-height:44px; color:var(--text-2);">R$</span><span style="font-size:36px; line-height:44px;">{{ dp.valor }}</span></span>
+              </button>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <label style="font-size:13px; line-height:16px; font-weight:500; color:var(--text-2);">Descrição (opcional)</label>
+                <input type="text" value="{{ dp.desc }}" onChange="{{ dp.mudarDesc }}" onClick="{{ dp.focarDesc }}" onFocus="{{ dp.focarDesc }}" placeholder="Ex.: conserto da geladeira" style="height:52px; box-sizing:border-box; padding:0 15px; border-radius:14px; border:{{ dp.descBorda }}; background:var(--surface-field); color:var(--text-1); font-family:inherit; font-size:16px; outline:none;">
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <span style="font-size:13px; line-height:16px; font-weight:500; color:var(--text-2);">Categoria</span>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  <sc-for list="{{ dp.cats }}" as="c">
+                    <button type="button" onClick="{{ c.ir }}" style="white-space:nowrap; height:40px; padding:0 14px; border-radius:999px; border:1px solid {{ c.borda }}; background:{{ c.bg }}; color:{{ c.cor }}; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer;">{{ c.rotulo }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider); flex:1;">
+                  <sc-for list="{{ dp.quando }}" as="q">
+                    <button type="button" onClick="{{ q.ir }}" style="flex:1; height:40px; border:none; border-radius:11px; font-family:inherit; font-size:14px; cursor:pointer; background:{{ q.bg }}; color:{{ q.cor }}; font-weight:{{ q.peso }}; box-shadow:{{ q.sombra }};">{{ q.rotulo }}</button>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ dp.mostrarPaga }}">
+                  <button type="button" role="switch" onClick="{{ dp.alternarPaga }}" style="display:flex; align-items:center; gap:10px; height:48px; border:none; background:none; font-family:inherit; font-size:14px; color:var(--text-1); cursor:pointer; padding:0;">
+                    Já paga
+                    <span style="position:relative; width:52px; height:32px; flex-shrink:0; border-radius:16px; background:{{ dp.pagaTrilho }}; transition:background 120ms;"><span style="position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#FFFFFF; box-shadow:0 1px 2px rgba(0,0,0,0.2); transform:{{ dp.pagaBola }}; transition:transform 120ms cubic-bezier(0.2, 0, 0, 1);"></span></span>
+                  </button>
+                </sc-if>
+              </div>
+            </div>
+            <sc-if value="{{ dp.mostrarTeclado }}">
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; padding:8px 20px 4px; border-top:1px solid var(--divider);">
+                <sc-for list="{{ teclas }}" as="k">
+                  <button type="button" onClick="{{ k.tocar }}" aria-label="{{ k.rotulo }}" style="height:48px; border:none; border-radius:14px; background:var(--surface-field); color:var(--text-1); font-family:inherit; font-size:22px; font-weight:500; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                    <sc-if value="{{ k.apagar }}"><g-icon name="delete" size="22"></g-icon></sc-if>
+                    <sc-if value="{{ k.digito }}">{{ k.rotulo }}</sc-if>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-if>
+            <div style="padding:10px 20px 12px; border-top:1px solid var(--divider); background:var(--surface-raised);">
+              <button type="button" onClick="{{ dp.salvar }}" style="width:100%; height:52px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:16px; font-weight:600; cursor:pointer; opacity:{{ dp.salvarOp }};">{{ dp.botao }}</button>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </div>
+  </div>
+</x-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;428px&quot;,&quot;height&quot;:&quot;908px&quot;},&quot;inicio&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],&quot;default&quot;:&quot;b&quot;,&quot;tsType&quot;:&quot;'a' | 'b' | 'c'&quot;},&quot;tema&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;claro&quot;,&quot;escuro&quot;],&quot;default&quot;:&quot;escuro&quot;,&quot;tsType&quot;:&quot;'claro' | 'escuro'&quot;}}">
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const m = (v) => BRL.format(v);
+const semRS = (v) => BRL.format(v).replace(/^R\$\s?/, '');
+const mk = (v) => { const a = Math.abs(v); const s = a >= 1000 ? `${(a / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : `${Math.round(a)}`; return (v < 0 ? '−' : '') + s; };
+const MESC = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const MESF = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DSEM = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const ATUAL = '2026-10';
+const HOJE = new Date(2026, 9, 15);
+const ESC = 7000;
+const pad = (n) => String(n).padStart(2, '0');
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const ymd = (s) => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+const dd = (s) => `${s.slice(8, 10)}/${s.slice(5, 7)}`;
+const diasAte = (s) => Math.round((ymd(s) - HOJE) / 86400000);
+const addMes = (ym, n) => { const [a, b] = ym.split('-').map(Number); const d = new Date(a, b - 1 + n, 1); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; };
+const mi = (ym) => +ym.slice(5, 7) - 1;
+const mesAbrev = (ym) => `${MESC[mi(ym)].toLowerCase()}/${ym.slice(0, 4)}`;
+const mesCurto = (ym) => `${MESC[mi(ym)].toLowerCase()}/${ym.slice(2, 4)}`;
+const fmtData = (s) => `${+s.slice(8, 10)} de ${MESF[mi(s.slice(0, 7))]}`;
+const MESES = Array.from({ length: 24 }, (_, i) => addMes('2025-11', i));
+const REAL = { '2025-11': 1980, '2025-12': 3240, '2026-01': 1420, '2026-02': 2650, '2026-03': 2890, '2026-04': 2180, '2026-05': 2940, '2026-06': 1320, '2026-07': 2560, '2026-08': 3105, '2026-09': 2470 };
+
+const TX0 = [
+  ['t1', '2026-10-03', 'Streaming', 'Assinaturas', 'despesa', 55.9, null, true, 'gerado', null, false, false],
+  ['t2', '2026-10-05', 'Nota fiscal — Acme', 'Nota fiscal Acme', 'receita', 15000, 12380, true, 'gerado', null, false, false],
+  ['t3', '2026-10-05', 'Aluguel', 'Aluguel', 'despesa', 2400, null, true, 'gerado', null, false, false],
+  ['t4', '2026-10-06', 'Diarista', 'Diarista', 'despesa', 600, null, true, 'gerado', null, false, true],
+  ['t5', '2026-10-07', 'Seguro do carro', 'Seguro auto', 'despesa', 238, null, true, 'gerado', null, false, false],
+  ['t6', '2026-10-08', 'Condomínio', 'Condomínio', 'despesa', 690, null, true, 'gerado', null, false, true],
+  ['t7', '2026-10-09', 'Conserto da geladeira', 'Manutenção da casa', 'despesa', 350, null, true, 'manual', null, false, true],
+  ['t8', '2026-10-10', 'Aluguel do apartamento', 'Aluguel recebido', 'receita', 1200, 1200, true, 'gerado', null, false, false],
+  ['t9', '2026-10-10', 'Plano de saúde', 'Saúde', 'despesa', 890, null, true, 'gerado', null, false, false],
+  ['t10', '2026-10-10', 'Escola de inglês', 'Educação', 'despesa', 420, null, true, 'gerado', null, false, false],
+  ['t11', '2026-10-10', 'Empréstimo pessoal', 'Empréstimos', 'despesa', 612, null, true, 'gerado', 'd2', false, false],
+  ['t12', '2026-10-11', 'Aporte — Reserva', 'Investimentos', 'despesa', 2000, null, true, 'manual', null, false, false],
+  ['t13', '2026-10-12', 'Água', 'Água', 'despesa', 94.7, null, false, 'gerado', null, true, true],
+  ['t14', '2026-10-15', 'Internet', 'Internet', 'despesa', 119.9, null, false, 'gerado', null, false, true],
+  ['t15', '2026-10-17', 'Luz', 'Luz', 'despesa', 286.4, null, false, 'gerado', null, true, true],
+  ['t16', '2026-10-18', 'Financiamento do carro', 'Financiamento', 'despesa', 1120, null, false, 'gerado', 'd1', false, false],
+  ['t17', '2026-10-20', 'Contabilidade', 'Contabilidade', 'despesa', 389, null, false, 'gerado', null, false, false],
+  ['t18', '2026-10-22', 'Celular', 'Telefone', 'despesa', 59.9, null, false, 'gerado', null, false, false],
+  ['t19', '2026-10-25', 'Academia', 'Academia', 'despesa', 129.9, null, false, 'gerado', null, false, false],
+  ['t20', '2026-10-28', 'Notebook', 'Equipamentos', 'despesa', 480, null, false, 'gerado', 'd3', false, false],
+].map(([id, data, nome, cat, tipo, valor, liquido, pago, origem, divida, variavel, casa]) => ({ id, data, nome, cat, tipo, valor, previsto: valor, liquido, pago, origem, divida, variavel, casa }));
+
+const DIVIDAS = [
+  { id: 'd1', nome: 'Financiamento do carro', cat: 'Financiamento', parcela: 1120, pagas: 8, total: 36, essencial: true, dia: 18 },
+  { id: 'd2', nome: 'Empréstimo pessoal', cat: 'Empréstimos', parcela: 612, pagas: 14, total: 24, essencial: false, dia: 10 },
+  { id: 'd3', nome: 'Notebook', cat: 'Equipamentos', parcela: 480, pagas: 3, total: 10, essencial: false, dia: 28 },
+];
+
+const REGRAS = [
+  ['r1', 'Streaming', 'Assinaturas', 55.9, 3, false, false], ['r2', 'Aluguel', 'Aluguel', 2400, 5, true, false],
+  ['r3', 'Diarista', 'Diarista', 600, 6, false, true], ['r4', 'Seguro do carro', 'Seguro auto', 238, 7, false, false],
+  ['r5', 'Condomínio', 'Condomínio', 690, 8, true, true], ['r6', 'Plano de saúde', 'Saúde', 890, 10, true, false],
+  ['r7', 'Escola de inglês', 'Educação', 420, 10, false, false], ['r8', 'Água', 'Água', null, 12, true, true, 94.7],
+  ['r9', 'Internet', 'Internet', 119.9, 15, false, true], ['r10', 'Luz', 'Luz', null, 17, true, true, 286.4],
+  ['r11', 'Contabilidade', 'Contabilidade', 389, 20, false, false], ['r12', 'Celular', 'Telefone', 59.9, 22, false, false],
+  ['r13', 'Academia', 'Academia', 129.9, 25, false, false],
+].map(([id, nome, cat, valor, dia, essencial, casa, est]) => ({ id, nome, cat, valor, dia, essencial, casa, est: est ?? valor }));
+
+const TEMA_ESCURO = {
+  '--surface-app': '#0C1712', '--surface-card': '#13221A', '--surface-field': '#0F1C15', '--surface-raised': '#1A2B21',
+  '--surface-brand': '#163A27', '--surface-brand-soft': '#173325', '--surface-inverse': '#E8EEE9',
+  '--border': '#26392E', '--border-strong': '#3A5144', '--divider': '#1C2E24',
+  '--text-1': '#E8EEE9', '--text-2': '#B4C2B8', '--text-3': '#8FA197', '--text-on-brand': '#F1F5F2', '--text-on-brand-2': '#A9C2B2', '--text-inverse': '#13231B',
+  '--action': '#8FD1A6', '--action-pressed': '#7BC496', '--action-text': '#0C1F15', '--action-tonal': '#1E3A2B', '--action-tonal-text': '#B7E2C5', '--action-inverse': '#2F7049',
+  '--accent': '#5DB27F', '--link': '#7CC79A', '--focus': '#7CC79A', '--gold': '#D9AE5E',
+  '--positive': '#7CC79A', '--positive-bg': '#173325', '--positive-fill': '#4FA570',
+  '--negative': '#F0A285', '--negative-bg': '#3A1F17', '--negative-fill': '#D2734F',
+  '--caution': '#E7C27A', '--caution-bg': '#352A14', '--caution-fill': '#D9AE5E',
+  '--info': '#9CC6E8', '--info-bg': '#172B3A', '--info-fill': '#6AA3D1',
+  '--scrim': 'rgba(0,0,0,0.6)', '--shadow-1': '0 1px 2px rgba(0,0,0,0.4)', '--shadow-2': '0 6px 16px rgba(0,0,0,0.5)', '--shadow-3': '0 -8px 32px rgba(0,0,0,0.6)',
+  '--d1': '#4FB27F', '--d2': '#D9AE5E', '--d3': '#6AA3D1', '--d4': '#D2734F', '--d5': '#B78FCB', '--d6': '#9BBB45',
+  '--hero-pago': '#7CC79A', '--hero-apagar': '#D9AE5E', '--hero-sobra': 'rgba(255,255,255,0.22)',
+};
+
+function plano(restantes, parcela, abatido, incluiAtual, estrategia) {
+  const apos = restantes * parcela - abatido;
+  if (apos <= 0.004) return { quitada: true };
+  const consideradas = restantes - (incluiAtual ? 1 : 0);
+  const qtd = estrategia === 'manter_valor_parcela' ? Math.ceil(apos / parcela) : Math.max(1, consideradas);
+  return { quitada: false, qtd, valor: Math.round((apos / qtd) * 100) / 100 };
+}
+
+function dadosMes(ym, atual, projAte) {
+  if (ym < ATUAL) { const v = REAL[ym]; return v == null ? { tipo: 'sem' } : { tipo: 'real', sobra: v, receita: 13580, despesa: 13580 - v }; }
+  if (ym === ATUAL) return { tipo: 'atual', ...atual };
+  if (ym > projAte) return { tipo: 'sem' };
+  const desp = 6373.6 + 1120 + (ym <= '2027-08' ? 612 : 0) + (ym <= '2027-04' ? 480 : 0);
+  return { tipo: 'prev', sobra: 13580 - desp, receita: 13580, despesa: desp };
+}
+
+function gerarMes(ym, divs) {
+  const passado = ym < ATUAL;
+  const base = { liquido: null, pago: passado, origem: 'gerado', gerado: true, divida: null, variavel: false, casa: false };
+  const itens = REGRAS.map((r) => ({ ...base, id: `${ym}-${r.id}`, data: `${ym}-${pad(r.dia)}`, nome: r.nome, cat: r.cat, tipo: 'despesa', valor: r.est, variavel: r.valor === null, casa: r.casa }));
+  divs.forEach((d) => { if (ym <= d.ultimo) itens.push({ ...base, id: `${ym}-${d.id}`, data: `${ym}-${pad(d.dia)}`, nome: d.nome, cat: d.cat, tipo: 'despesa', valor: d.parcela, divida: d.id }); });
+  itens.push({ ...base, id: `${ym}-f1`, data: `${ym}-05`, nome: 'Nota fiscal — Acme', cat: 'Nota fiscal Acme', tipo: 'receita', valor: 15000, liquido: 12380 });
+  itens.push({ ...base, id: `${ym}-f2`, data: `${ym}-10`, nome: 'Aluguel do apartamento', cat: 'Aluguel recebido', tipo: 'receita', valor: 1200, liquido: 1200 });
+  return itens.sort((a, b) => a.data.localeCompare(b.data));
+}
+
+function rotuloVenc(t) {
+  if (t.pago) return `${t.tipo === 'receita' ? 'Recebido' : 'Pago'} em ${dd(t.data)}`;
+  if (t.data.slice(0, 7) !== ATUAL) return `${t.tipo === 'receita' ? 'Previsto' : 'Vence'} ${dd(t.data)}`;
+  const n = diasAte(t.data);
+  if (n < 0) return `Atrasada ${-n} ${-n === 1 ? 'dia' : 'dias'}`;
+  if (n === 0) return t.tipo === 'receita' ? 'Cai hoje' : 'Vence hoje';
+  if (n === 1) return 'Vence amanhã';
+  if (n <= 6) return `Vence ${DSEM[ymd(t.data).getDay()]}, ${+t.data.slice(8)}`;
+  return `Vence ${dd(t.data)}`;
+}
+
+function statusDe(t) {
+  if (t.pago) return [t.tipo === 'receita' ? 'Recebido' : 'Pago', 'var(--positive-bg)', 'var(--positive)'];
+  if (t.tipo === 'receita') return ['A receber', 'var(--info-bg)', 'var(--info)'];
+  const n = t.data.slice(0, 7) === ATUAL ? diasAte(t.data) : 99;
+  if (n < 0) return ['Atrasada', 'var(--negative-bg)', 'var(--negative)'];
+  if (n === 0) return ['Vence hoje', 'var(--caution-bg)', 'var(--caution)'];
+  return ['A pagar', 'var(--caution-bg)', 'var(--caution)'];
+}
+
+function segmento(ativo) {
+  return { bg: ativo ? 'var(--surface-card)' : 'transparent', cor: ativo ? 'var(--text-1)' : 'var(--text-2)', peso: ativo ? 600 : 500, sombra: ativo ? 'var(--shadow-1)' : 'none' };
+}
+function chip(ativo) {
+  return { bg: ativo ? 'var(--action)' : 'var(--surface-card)', cor: ativo ? 'var(--action-text)' : 'var(--text-1)', borda: ativo ? 'var(--action)' : 'var(--border-strong)' };
+}
+function trilho(on) { return { trilho: on ? 'var(--accent)' : 'var(--border-strong)', bola: on ? 'translateX(20px)' : 'translateX(0)' }; }
+
+function barraMes(ym, d, ativo) {
+  const t = d.tipo;
+  return {
+    rotulo: MESC[mi(ym)],
+    altura: t === 'sem' ? '22px' : `${Math.max(6, Math.round((d.sobra / ESC) * 132))}px`,
+    fundo: t === 'real' ? 'var(--accent)' : t === 'atual' ? 'var(--surface-brand)' : t === 'prev' ? 'repeating-linear-gradient(135deg, var(--surface-brand-soft) 0 4px, var(--border-strong) 4px 6px)' : 'transparent',
+    borda: t === 'prev' ? '1.5px solid var(--accent)' : t === 'sem' ? '1.5px dashed var(--border-strong)' : 'none',
+    contorno: ativo ? '2px solid var(--gold)' : '2px solid transparent',
+    corRotulo: ativo ? 'var(--text-1)' : 'var(--text-3)', pesoRotulo: ativo ? 600 : 400,
+  };
+}
+
+class Component extends DCLogic {
+  state = {
+    tela: 'inicio', tema: null, tx: TX0, divs: DIVIDAS.map((d) => ({ ...d })), regras: REGRAS.map((r) => ({ ...r })),
+    sheet: null, aberto: false, snack: null,
+    janela: 8, selA: ATUAL, mesB: ATUAL, pagasB: false, mesT: ATUAL, filtroT: 'todas', segReg: 'todas', abaCasa: 'lanc', projAte: '2027-08',
+  };
+  scrollRef = React.createRef();
+
+  componentWillUnmount() { clearTimeout(this._fs); clearTimeout(this._sn); }
+
+  ir(tela) {
+    this.setState({ tela });
+    this.fecharSheet();
+    if (this.scrollRef.current) this.scrollRef.current.scrollTop = 0;
+  }
+  abrirSheet(sheet) {
+    clearTimeout(this._fs);
+    if (this.state.sheet && this.state.aberto) { this.setState({ sheet }); return; }
+    this.setState({ sheet, aberto: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ aberto: true })));
+  }
+  fecharSheet() {
+    if (!this.state.sheet) return;
+    this.setState({ aberto: false });
+    clearTimeout(this._fs);
+    this._fs = setTimeout(() => this.setState({ sheet: null }), 260);
+  }
+  setSheet(patch) { this.setState((p) => ({ sheet: p.sheet ? { ...p.sheet, ...patch } : p.sheet })); }
+  avisar(texto, desfazer) {
+    clearTimeout(this._sn);
+    this.setState({ snack: { texto, desfazer: desfazer || null } });
+    this._sn = setTimeout(() => this.setState({ snack: null }), 4200);
+  }
+  fora() { this.fecharSheet(); this.avisar('Essa tela fica fora deste protótipo'); }
+  ultimo(d, tx) { const pagou = tx.some((t) => t.divida === d.id && t.pago); return addMes(ATUAL, d.total - d.pagas - (pagou ? 0 : 1)); }
+
+  abrirConfirmar(id) {
+    const t = this.state.tx.find((x) => x.id === id);
+    if (!t || t.pago) return;
+    this.abrirSheet({ tipo: 'confirmar', id, modo: 'confirmar', digitos: String(Math.round(t.valor * 100)), quitacao: false, estrategia: 'manter_quantidade_parcelas' });
+  }
+  abrirQuitar(id) { this.abrirSheet({ tipo: 'confirmar', id, modo: 'quitar', digitos: '', quitacao: true, estrategia: 'manter_valor_parcela' }); }
+  abrirDetalhe(k, id) { this.abrirSheet({ tipo: 'detalhe', k, id, excluir: false }); }
+  abrirGerar() { this.abrirSheet({ tipo: 'gerar', meses: 3, inicio: addMes(this.state.projAte, 1), simular: false, tipoSim: 'PJ' }); }
+  abrirDespesa(modo) { this.abrirSheet({ tipo: 'despesa', modo, digitos: '', desc: '', cat: modo === 'aporte' ? 'Investimentos' : null, quando: 'hoje', paga: true, campo: 'valor' }); }
+
+  digitar(k) {
+    this.setState((p) => {
+      const sh = p.sheet;
+      if (!sh) return null;
+      let d = sh.digitos || '';
+      d = k === 'apagar' ? d.slice(0, -1) : (d + k).replace(/^0+/, '');
+      if (d.length > 9) return null;
+      return { sheet: { ...sh, digitos: d } };
+    });
+  }
+
+  confirmar() {
+    const p = this.state;
+    const sh = p.sheet;
+    const v = parseInt(sh.digitos || '0', 10) / 100;
+    if (!(v > 0)) return;
+    const antes = { tx: p.tx, divs: p.divs };
+    if (sh.modo === 'quitar') {
+      const d = p.divs.find((x) => x.id === sh.id);
+      const pl = plano(d.total - d.pagas, d.parcela, v, false, sh.estrategia);
+      const divs = p.divs.map((x) => (x.id !== d.id ? x : pl.quitada ? { ...x, quitada: true, pagas: x.total } : { ...x, parcela: pl.valor, total: x.pagas + pl.qtd }));
+      const tx = pl.quitada ? p.tx.filter((t) => !(t.divida === d.id && !t.pago)) : p.tx.map((t) => (t.divida === d.id && !t.pago ? { ...t, valor: pl.valor, previsto: pl.valor } : t));
+      this.setState({ divs, tx });
+      this.fecharSheet();
+      this.avisar(pl.quitada ? `${d.nome} quitada` : `Parcelas de ${d.nome} recalculadas`, () => this.setState(antes));
+      return;
+    }
+    const t = p.tx.find((x) => x.id === sh.id);
+    let divs = p.divs;
+    if (t.divida) {
+      const d = p.divs.find((x) => x.id === t.divida);
+      divs = p.divs.map((x) => (x.id === d.id ? { ...x, pagas: x.pagas + 1 } : x));
+      if (sh.quitacao) {
+        const pl = plano(d.total - d.pagas, d.parcela, v, true, sh.estrategia);
+        divs = divs.map((x) => (x.id !== d.id ? x : pl.quitada ? { ...x, quitada: true, pagas: x.total } : { ...x, parcela: pl.valor, total: x.pagas + pl.qtd }));
+      }
+    }
+    this.setState({ tx: p.tx.map((x) => (x.id === t.id ? { ...x, pago: true, valor: v } : x)), divs });
+    this.fecharSheet();
+    this.avisar(`${t.tipo === 'receita' ? 'Recebimento' : 'Pagamento'} de ${t.nome} confirmado`, () => this.setState(antes));
+  }
+
+  excluir(id) {
+    const p = this.state;
+    const t = p.tx.find((x) => x.id === id);
+    const antes = { tx: p.tx };
+    this.setState({ tx: p.tx.filter((x) => x.id !== id) });
+    this.fecharSheet();
+    this.avisar(`${t.nome} excluído`, () => this.setState(antes));
+  }
+
+  salvarDespesa() {
+    const p = this.state;
+    const sh = p.sheet;
+    const v = parseInt(sh.digitos || '0', 10) / 100;
+    if (!(v > 0) || !sh.cat) return;
+    const nova = {
+      id: `n${Date.now()}`, data: sh.quando === 'ontem' ? '2026-10-14' : '2026-10-15', nome: sh.desc.trim() || (sh.modo === 'aporte' ? 'Aporte' : sh.cat), cat: sh.cat,
+      tipo: 'despesa', valor: v, previsto: v, liquido: null, pago: sh.modo === 'aporte' ? true : sh.paga, origem: 'manual', divida: null, variavel: false, casa: sh.modo === 'casa',
+    };
+    const antes = { tx: p.tx };
+    this.setState({ tx: [...p.tx, nova].sort((a, b) => a.data.localeCompare(b.data)) });
+    this.fecharSheet();
+    this.avisar(sh.modo === 'aporte' ? 'Aporte registrado' : 'Despesa salva', () => this.setState(antes));
+  }
+
+  gerar() {
+    const p = this.state;
+    const sh = p.sheet;
+    const fim = addMes(sh.inicio, sh.meses - 1);
+    let n = 0;
+    for (let i = 0; i < sh.meses; i++) {
+      const ym = addMes(sh.inicio, i);
+      if (ym <= p.projAte) continue;
+      n += 15 + p.divs.filter((d) => !d.quitada && ym <= this.ultimo(d, p.tx)).length;
+    }
+    const antes = { projAte: p.projAte };
+    if (fim > p.projAte) this.setState({ projAte: fim });
+    this.fecharSheet();
+    this.avisar(n > 0 ? `${n} lançamentos gerados · ${mesCurto(sh.inicio)} a ${mesCurto(fim)}` : 'Esses meses já estavam projetados', n > 0 ? () => this.setState(antes) : null);
+  }
+
+  renderVals() {
+    const s = this.state;
+    const variante = ['a', 'b', 'c'].includes(this.props.inicio) ? this.props.inicio : 'a';
+    const tema = s.tema ?? (this.props.tema === 'escuro' ? 'escuro' : 'claro');
+    const escuro = tema === 'escuro';
+    const tx = s.tx;
+    const desp = tx.filter((t) => t.tipo === 'despesa');
+    const rec = tx.filter((t) => t.tipo === 'receita');
+    const receita = rec.reduce((a, t) => a + (t.liquido ?? t.valor), 0);
+    const despesa = desp.reduce((a, t) => a + t.valor, 0);
+    const pago = desp.filter((t) => t.pago).reduce((a, t) => a + t.valor, 0);
+    const aPagar = despesa - pago;
+    const sobra = receita - despesa;
+    const atual = { receita, despesa, sobra };
+    const divsAtivas = s.divs.filter((d) => !d.quitada).map((d) => ({ ...d, ultimo: this.ultimo(d, tx) }));
+    const pend = desp.filter((t) => !t.pago).sort((a, b) => a.data.localeCompare(b.data));
+    const sh = s.sheet;
+    const fora = () => this.fora();
+
+    const linha = (t, i) => {
+      const n = t.data.slice(0, 7) === ATUAL ? diasAte(t.data) : 99;
+      const atrasada = !t.pago && t.tipo === 'despesa' && n < 0;
+      const hoje = !t.pago && n === 0;
+      const d = t.divida ? s.divs.find((x) => x.id === t.divida) : null;
+      const sufixo = t.divida && d ? ` · parcela ${t.pago ? d.pagas : d.pagas + 1}/${d.total}` : t.variavel && !t.pago ? ' · estimado' : ` · ${t.cat}`;
+      const anel = t.pago ? '2px solid var(--positive-fill)' : t.tipo === 'receita' ? '2px dashed var(--accent)' : atrasada ? '2px solid var(--negative-fill)' : hoje ? '2px solid var(--caution-fill)' : '2px solid var(--border-strong)';
+      return {
+        nome: t.nome, meta: `${rotuloVenc(t)}${sufixo}`,
+        corMeta: atrasada ? 'var(--negative)' : hoje ? 'var(--caution)' : 'var(--text-3)', pesoMeta: atrasada || hoje ? 500 : 400,
+        valor: `${t.tipo === 'receita' ? '+ ' : ''}${m(t.tipo === 'receita' ? (t.liquido ?? t.valor) : t.valor)}`,
+        corValor: t.pago ? 'var(--text-2)' : t.tipo === 'receita' ? 'var(--positive)' : 'var(--text-1)',
+        corTitulo: t.pago ? 'var(--text-2)' : 'var(--text-1)',
+        anel, anelFundo: t.pago ? 'var(--positive-fill)' : atrasada ? 'var(--negative-bg)' : 'transparent',
+        pago: t.pago, temDivisor: i > 0,
+        checkRotulo: t.pago ? `${t.nome}: pago` : `Confirmar ${t.nome}`,
+        check: () => (t.gerado ? null : t.pago ? this.abrirDetalhe('tx', t.id) : this.abrirConfirmar(t.id)),
+        abrir: () => (t.gerado ? null : this.abrirDetalhe('tx', t.id)),
+      };
+    };
+
+    const fSobra = m(sobra);
+    const ci = fSobra.lastIndexOf(',');
+    const pct = (v) => `${Math.max(0, Math.min(100, (v / receita) * 100)).toFixed(1)}%`;
+    const divTotal = divsAtivas.reduce((a, d) => a + (d.total - d.pagas) * d.parcela, 0);
+    const divMes = divsAtivas.reduce((a, d) => a + d.parcela, 0);
+    const divRow = (d, i) => ({
+      nome: d.nome, quita: `quita em ${mesAbrev(d.ultimo)}`, pct: `${Math.round((d.pagas / d.total) * 100)}%`, parcelas: `${d.pagas}/${d.total}`,
+      restante: m((d.total - d.pagas) * d.parcela), parcela: m(d.parcela), essencial: d.essencial, temDivisor: i > 0,
+      meta: `Quita em ${mesAbrev(d.ultimo)} · restam ${m((d.total - d.pagas) * d.parcela)}`,
+      abrir: () => this.abrirDetalhe('div', d.id),
+    });
+
+    // Início A
+    const janela = MESES.slice(s.janela, s.janela + 6);
+    const dSel = dadosMes(s.selA, atual, s.projAte);
+    const tSel = dSel.tipo;
+    const anoSel = s.selA.slice(0, 4);
+
+    // Início B
+    const dB = dadosMes(s.mesB, atual, s.projAte);
+    let gruposB = [];
+    const grupo = (titulo, cor, lista, extra = {}) => ({ titulo, cor, total: '', colapsavel: false, fixo: true, aberto: true, alternar: null, seta: 'chevron-down', ...extra, itens: lista.map(linha), temItens: lista.length > 0 });
+    if (s.mesB === ATUAL) {
+      const pendTodos = tx.filter((t) => !t.pago).sort((a, b) => a.data.localeCompare(b.data));
+      const atras = pendTodos.filter((t) => t.tipo === 'despesa' && diasAte(t.data) < 0);
+      if (atras.length) gruposB.push(grupo('Atrasadas', 'var(--negative)', atras, { total: m(atras.reduce((a, t) => a + t.valor, 0)) }));
+      const porDia = {};
+      pendTodos.filter((t) => !atras.includes(t)).forEach((t) => { (porDia[t.data] = porDia[t.data] || []).push(t); });
+      Object.keys(porDia).sort().forEach((dt) => {
+        const n = diasAte(dt);
+        const wd = DSEM[ymd(dt).getDay()];
+        const titulo = n === 0 ? `Hoje · ${wd}, ${+dt.slice(8)}` : n === 1 ? `Amanhã · ${wd}, ${+dt.slice(8)}` : `${cap(wd)}, ${+dt.slice(8)}`;
+        gruposB.push(grupo(titulo, n === 0 ? 'var(--caution)' : 'var(--text-2)', porDia[dt], { total: m(porDia[dt].reduce((a, t) => a + t.valor, 0)) }));
+      });
+      const pagos = tx.filter((t) => t.pago);
+      gruposB.push({ ...grupo(`Pagas e recebidas · ${pagos.length}`, 'var(--text-2)', s.pagasB ? pagos : []), colapsavel: true, fixo: false, aberto: s.pagasB, alternar: () => this.setState((p) => ({ pagasB: !p.pagasB })), seta: s.pagasB ? 'chevron-up' : 'chevron-down' });
+    } else if (dB.tipo !== 'sem') {
+      const itens = gerarMes(s.mesB, divsAtivas);
+      gruposB.push(grupo(dB.tipo === 'real' ? 'Pagas e recebidas' : 'Previstas', 'var(--text-2)', itens));
+    }
+
+    // Início C
+    const atrasadas = pend.filter((t) => diasAte(t.data) < 0);
+    const semana = pend.filter((t) => { const n = diasAte(t.data); return n >= 0 && n <= 3; });
+    const tonal = { botaoBg: 'var(--action-tonal)', botaoCor: 'var(--action-tonal-text)' };
+    const atencao = [];
+    if (atrasadas.length) atencao.push({ icone: 'clock-alert', tileBg: 'var(--negative-bg)', tileCor: 'var(--negative)', titulo: atrasadas.length === 1 ? '1 conta atrasada' : `${atrasadas.length} contas atrasadas`, sub: `${atrasadas[0].nome} · ${m(atrasadas[0].valor)}`, temBotao: true, botao: 'Pagar', acao: () => this.abrirConfirmar(atrasadas[0].id), botaoBg: 'var(--negative-fill)', botaoCor: '#FFFFFF' });
+    if (semana.length) {
+      const nomes = semana.map((t) => t.nome);
+      atencao.push({ icone: 'calendar-clock', tileBg: 'var(--caution-bg)', tileCor: 'var(--caution)', titulo: `${semana.length} ${semana.length === 1 ? 'conta vence' : 'contas vencem'} até domingo`, sub: `${m(semana.reduce((a, t) => a + t.valor, 0))} · ${nomes.length > 2 ? `${nomes.slice(0, 2).join(', ')} e mais ${nomes.length - 2}` : nomes.join(' e ')}`, temBotao: true, botao: 'Ver', acao: () => this.ir('transacoes'), ...tonal });
+    }
+    const primeiroSem = addMes(s.projAte, 1);
+    if (primeiroSem <= addMes(ATUAL, 12)) atencao.push({ icone: 'calendar-plus', tileBg: 'var(--info-bg)', tileCor: 'var(--info)', titulo: `Sem projeção a partir de ${mesCurto(primeiroSem)}`, sub: 'A sobra desses meses ainda não aparece', temBotao: true, botao: 'Gerar', acao: () => this.abrirGerar(), ...tonal });
+    if (!atencao.length) atencao.push({ icone: 'circle-check', tileBg: 'var(--positive-bg)', tileCor: 'var(--positive)', titulo: 'Tudo em dia', sub: 'Nada atrasado ou vencendo esta semana', temBotao: false });
+
+    // Transações
+    const dT = dadosMes(s.mesT, atual, s.projAte);
+    const itensT = s.mesT === ATUAL ? tx : dT.tipo === 'sem' ? [] : gerarMes(s.mesT, divsAtivas);
+    const desT = itensT.filter((t) => t.tipo === 'despesa');
+    const recT = itensT.filter((t) => t.tipo === 'receita');
+    const atrasT = desT.filter((t) => !t.pago && s.mesT === ATUAL && diasAte(t.data) < 0);
+    const apagarT = desT.filter((t) => !t.pago && !atrasT.includes(t));
+    const receberT = recT.filter((t) => !t.pago);
+    const pagasT = itensT.filter((t) => t.pago);
+    const f = s.filtroT;
+    const gruposT = [];
+    const soma = (l) => m(l.reduce((a, t) => a + (t.tipo === 'receita' ? (t.liquido ?? t.valor) : t.valor), 0));
+    if ((f === 'todas' || f === 'apagar') && atrasT.length) gruposT.push(grupo('Atrasadas', 'var(--negative)', atrasT, { total: soma(atrasT) }));
+    if ((f === 'todas' || f === 'apagar') && apagarT.length) gruposT.push(grupo('A pagar', 'var(--text-2)', apagarT, { total: soma(apagarT) }));
+    if ((f === 'todas' || f === 'receitas') && receberT.length) gruposT.push(grupo('A receber', 'var(--text-2)', receberT, { total: soma(receberT) }));
+    const pagasF = f === 'receitas' ? pagasT.filter((t) => t.tipo === 'receita') : pagasT;
+    if ((f === 'todas' || f === 'pagas' || f === 'receitas') && pagasF.length) gruposT.push(grupo(f === 'receitas' ? 'Recebidas' : 'Pagas e recebidas', 'var(--text-2)', pagasF, { total: soma(pagasF) }));
+    const somaRecT = recT.reduce((a, t) => a + (t.liquido ?? t.valor), 0);
+    const somaDesT = desT.reduce((a, t) => a + t.valor, 0);
+
+    // Casa
+    const casaTx = tx.filter((t) => t.casa);
+    const casaTotal = casaTx.reduce((a, t) => a + t.valor, 0);
+    const casaPago = casaTx.filter((t) => t.pago).reduce((a, t) => a + t.valor, 0);
+    const CASA12 = [['Condomínio', 6900], ['Diarista', 6000], ['Luz', 2864], ['Internet', 1199], ['Água', 947]];
+    const regRow = (r, i) => ({ dia: pad(r.dia), nome: r.nome, meta: `${r.cat} · ${r.valor === null ? 'média de 3 meses' : 'fixo'}`, valor: r.valor === null ? `≈ ${m(r.est)}` : m(r.valor), essencial: r.essencial, temDivisor: i > 0, abrir: () => this.abrirDetalhe('reg', r.id) });
+    const novosAportes = tx.filter((t) => t.cat === 'Investimentos' && t.id.startsWith('n')).reduce((a, t) => a + t.valor, 0);
+
+    // Sheets
+    let cf = {};
+    if (sh && sh.tipo === 'confirmar') {
+      const v = parseInt(sh.digitos || '0', 10) / 100;
+      const estrategias = [['manter_valor_parcela', 'Menos parcelas'], ['manter_quantidade_parcelas', 'Parcela menor']].map(([k, rotulo]) => ({ rotulo, ir: () => this.setSheet({ estrategia: k }), ...segmento(sh.estrategia === k) }));
+      if (sh.modo === 'quitar') {
+        const d = s.divs.find((x) => x.id === sh.id);
+        const rest = d.total - d.pagas;
+        const pl = plano(rest, d.parcela, v, false, sh.estrategia);
+        cf = {
+          titulo: 'Quitar antecipadamente', nome: d.nome, meta: `${d.pagas} de ${d.total} pagas · parcela ${m(d.parcela)}`, temBadge: false,
+          rotuloValor: 'Valor extra para abater', dica: `Saldo devedor ${m(rest * d.parcela)}`, dicaBg: 'var(--divider)', dicaCor: 'var(--text-2)',
+          usarPrevisto: () => this.setSheet({ digitos: String(Math.round(rest * d.parcela * 100)) }),
+          mostrarQuitacao: false, mostrarEstrategia: v > 0 && !pl.quitada, temPrevia: true,
+          previa: v <= 0 ? 'Digite um valor para ver o novo plano' : pl.quitada ? 'Esse valor quita a dívida inteira' : `Novo plano: ${pl.qtd}x de ${m(pl.valor)}`,
+          botao: v > 0 ? `Abater ${m(v)}` : 'Digite um valor', botaoOp: v > 0 ? 1 : 0.4,
+        };
+      } else {
+        const t = s.tx.find((x) => x.id === sh.id) || {};
+        const d = t.divida ? s.divs.find((x) => x.id === t.divida) : null;
+        const [badge, badgeBg, badgeCor] = t.id ? statusDe(t) : ['', '', ''];
+        const igual = Math.abs(v - (t.previsto ?? 0)) < 0.005;
+        const pl = d ? plano(d.total - d.pagas, d.parcela, v, true, sh.estrategia) : null;
+        cf = {
+          titulo: t.tipo === 'receita' ? 'Confirmar recebimento' : 'Confirmar pagamento', nome: t.nome, meta: t.id ? `${rotuloVenc(t)} · ${t.cat}` : '',
+          temBadge: true, badge, badgeBg, badgeCor,
+          rotuloValor: t.tipo === 'receita' ? 'Valor recebido' : 'Valor pago',
+          dica: igual ? `Previsto ${m(t.previsto ?? 0)}${t.variavel ? ' · média de 3 meses' : ''}` : `${m(Math.abs(v - t.previsto))} ${v > t.previsto ? 'acima' : 'abaixo'} do previsto · usar ${m(t.previsto)}`,
+          dicaBg: igual ? 'var(--divider)' : 'var(--caution-bg)', dicaCor: igual ? 'var(--text-2)' : 'var(--caution)',
+          usarPrevisto: () => this.setSheet({ digitos: String(Math.round((t.previsto ?? 0) * 100)) }),
+          mostrarQuitacao: !!d, quitTrilho: trilho(sh.quitacao).trilho, quitBola: trilho(sh.quitacao).bola,
+          alternarQuitacao: () => this.setSheet({ quitacao: !sh.quitacao }),
+          mostrarEstrategia: !!d && sh.quitacao && pl && !pl.quitada, temPrevia: !!d && sh.quitacao,
+          previa: pl ? (pl.quitada ? 'Esse valor quita a dívida inteira' : `Depois deste pagamento: ${pl.qtd}x de ${m(pl.valor)}`) : '',
+          botao: v > 0 ? `Confirmar ${m(v)}` : 'Digite um valor', botaoOp: v > 0 ? 1 : 0.4,
+        };
+      }
+      cf.valor = semRS(v);
+      cf.estrategias = estrategias;
+      cf.confirmar = () => this.confirmar();
+    }
+
+    let dt = {};
+    if (sh && sh.tipo === 'detalhe') {
+      const L = (rotulo, valor, forte) => ({ rotulo, valor, cor: forte ? 'var(--text-1)' : 'var(--text-1)', peso: forte ? 600 : 500 });
+      const acao = (rotulo, icone, fn, perigo) => ({ rotulo, icone, acao: fn, cor: perigo ? 'var(--negative)' : 'var(--text-1)' });
+      if (sh.k === 'tx') {
+        const t = s.tx.find((x) => x.id === sh.id) || { nome: '', data: '2026-10-01', cat: '', valor: 0 };
+        const d = t.divida ? s.divs.find((x) => x.id === t.divida) : null;
+        const [badge, badgeBg, badgeCor] = statusDe(t);
+        const origem = t.origem === 'manual' ? 'Despesa avulsa' : d ? `Dívida · parcela ${t.pago ? d.pagas : d.pagas + 1} de ${d.total}` : t.tipo === 'receita' ? 'Fonte de renda' : `Conta recorrente · ${t.variavel ? 'variável' : 'fixa'}`;
+        dt = {
+          titulo: t.nome, destaque: m(t.tipo === 'receita' ? (t.liquido ?? t.valor) : t.valor),
+          destaqueSub: t.pago ? (t.tipo === 'receita' ? 'Recebido' : 'Pago') : t.variavel ? 'Valor estimado' : 'Valor previsto',
+          temBadge: true, badge, badgeBg, badgeCor, temProgresso: false,
+          linhas: [L(t.pago ? 'Data' : 'Vencimento', fmtData(t.data)), L('Categoria', t.cat), L('Origem', origem), ...(t.variavel ? [L('Estimativa', 'Média dos últimos 3 pagamentos')] : []), ...(t.tipo === 'receita' && t.liquido !== t.valor ? [L('Valor da nota', m(t.valor))] : [])],
+          temPrimario: !t.pago && !sh.excluir, primario: t.tipo === 'receita' ? 'Confirmar recebimento' : 'Confirmar pagamento', primarioIcone: 'circle-check', primarioAcao: () => this.abrirConfirmar(t.id),
+          acoes: t.pago ? [] : [acao('Editar valor previsto', 'pencil', fora), acao('Excluir lançamento', 'trash-2', () => this.setSheet({ excluir: true }), true)],
+          temConfirmExcluir: !!sh.excluir, cancelarExcluir: () => this.setSheet({ excluir: false }), excluir: () => this.excluir(t.id),
+        };
+      } else if (sh.k === 'div') {
+        const d = s.divs.find((x) => x.id === sh.id);
+        const rest = d.total - d.pagas;
+        dt = {
+          titulo: d.nome, destaque: m(d.parcela), destaqueSub: 'por mês', temBadge: d.essencial, badge: 'Essencial', badgeBg: 'var(--surface-brand-soft)', badgeCor: 'var(--action-tonal-text)',
+          temProgresso: true, progresso: `${Math.round((d.pagas / d.total) * 100)}%`, progressoRotulo: `${d.pagas} de ${d.total} parcelas pagas`,
+          linhas: [L('Restante', m(rest * d.parcela), true), L('Quitação prevista', mesAbrev(this.ultimo(d, s.tx))), L('Valor total', m(d.total * d.parcela)), L('Vencimento', `Todo dia ${d.dia}`), L('Categoria', d.cat)],
+          temPrimario: !d.quitada, primario: 'Quitar antecipadamente', primarioIcone: 'hand-coins', primarioAcao: () => this.abrirQuitar(d.id),
+          acoes: [acao('Editar dívida', 'pencil', fora), acao('Pausar e mover para o Arquivo', 'archive', fora)],
+        };
+      } else if (sh.k === 'reg') {
+        const r = s.regras.find((x) => x.id === sh.id);
+        const tr = trilho(r.essencial);
+        dt = {
+          titulo: r.nome, destaque: r.valor === null ? `≈ ${m(r.est)}` : m(r.valor), destaqueSub: r.valor === null ? 'média dos últimos 3 pagamentos' : 'valor fixo por mês', temBadge: false, temProgresso: false,
+          linhas: [L('Vencimento', `Todo dia ${r.dia}`), L('Frequência', 'Mensal'), L('Categoria', r.cat), L('Tipo', r.valor === null ? 'Variável' : 'Fixo')],
+          temSwitch: true, switchTrilho: tr.trilho, switchBola: tr.bola,
+          alternarSwitch: () => this.setState((p) => ({ regras: p.regras.map((x) => (x.id === r.id ? { ...x, essencial: !x.essencial } : x)) })),
+          temPrimario: false, acoes: [acao('Editar conta', 'pencil', fora), acao('Pausar e mover para o Arquivo', 'archive', fora)],
+        };
+      } else if (sh.k === 'fonte') {
+        const pj = sh.id === 'f1';
+        dt = {
+          titulo: pj ? 'Nota fiscal — Acme' : 'Aluguel do apartamento', destaque: pj ? m(12380) : m(1200), destaqueSub: 'líquido por mês', temBadge: true, badge: pj ? 'PJ (ME)' : 'Outros', badgeBg: 'var(--info-bg)', badgeCor: 'var(--info)', temProgresso: false,
+          linhas: pj ? [L('Nota fiscal', m(15000)), L('Simples Nacional · 15,5%', '− R$ 2.325,00'), L('INSS · 11% do pró-labore', '− R$ 295,00'), { ...L('Líquido', m(12380), true), fundo: 'var(--surface-brand-soft)' }, L('Distribuição de lucros', `${m(9993.18)} · isenta`), L('Recebimento', 'Todo dia 5')]
+            : [L('Tipo', 'Outros · fixo, já líquido'), L('Recebimento', 'Todo dia 10'), L('Categoria', 'Aluguel recebido')],
+          temPrimario: false, acoes: [acao('Editar fonte', 'pencil', fora), acao('Pausar e mover para o Arquivo', 'archive', fora)],
+        };
+      }
+      dt.linhas = (dt.linhas || []).map((l, i) => ({ fundo: 'transparent', ...l, borda: i ? '1px solid var(--divider)' : 'none' }));
+      dt.acoes = (dt.acoes || []).map((a, i) => ({ ...a, borda: i ? '1px solid var(--divider)' : 'none' }));
+      dt.temAcoes = dt.acoes.length > 0 && !sh.excluir;
+    }
+
+    const ACOES = {
+      trans: ['Transações', [['calendar-plus', 'Gerar projeção', 'Cria os lançamentos dos próximos meses', () => this.abrirGerar()], ['pencil-line', 'Editar receita em massa', 'Atualiza várias receitas futuras de uma vez', fora], ['list-checks', 'Gerenciar projeções', 'Revise e exclua projeções em lote', fora]]],
+      inv: ['Investimentos', [['settings', 'Configurar', 'Verba mensal, meta e saldo inicial', fora], ['arrow-down-to-line', 'Registrar resgate', 'Tira um valor do guardado', fora]]],
+      casa: ['Nova conta da casa', [['repeat', 'Conta recorrente', 'Água, luz, internet — se repete todo mês.', fora], ['receipt', 'Despesa avulsa', 'Um móvel, um conserto — acontece uma vez.', () => this.abrirDespesa('casa')]]],
+    };
+    const acDef = sh && sh.tipo === 'acoes' ? ACOES[sh.k] : ['', []];
+
+    let gp = {};
+    if (sh && sh.tipo === 'gerar') {
+      const fim = addMes(sh.inicio, sh.meses - 1);
+      const jaFeitos = Array.from({ length: sh.meses }, (_, i) => addMes(sh.inicio, i)).filter((ym) => ym <= s.projAte).length;
+      const tr = trilho(sh.simular);
+      gp = {
+        meses: [1, 3, 6, 12].map((n) => ({ rotulo: String(n), ir: () => this.setSheet({ meses: n }), ...segmento(sh.meses === n) })),
+        inicios: Array.from({ length: 15 }, (_, i) => addMes(ATUAL, i)).map((ym) => {
+          const a = sh.inicio === ym;
+          return { rotulo: MESC[mi(ym)], ano: ym.slice(0, 4), projetado: ym <= s.projAte, ir: () => this.setSheet({ inicio: ym }), bg: a ? 'var(--action)' : 'var(--surface-card)', cor: a ? 'var(--action-text)' : 'var(--text-1)', borda: a ? 'var(--action)' : 'var(--border)' };
+        }),
+        resumo: `De ${mesAbrev(sh.inicio)} a ${mesAbrev(fim)}${jaFeitos ? ` · ${jaFeitos} ${jaFeitos === 1 ? 'mês já projetado será ignorado' : 'meses já projetados serão ignorados'}` : ''}. ● = já projetado.`,
+        simular: sh.simular, simTrilho: tr.trilho, simBola: tr.bola, alternarSim: () => this.setSheet({ simular: !sh.simular }),
+        tipos: ['PJ', 'MEI', 'CLT', 'Outros'].map((k) => ({ rotulo: k, ir: () => this.setSheet({ tipoSim: k }), ...segmento(sh.tipoSim === k) })),
+        rotuloValorSim: sh.tipoSim === 'PJ' ? 'Valor total da nota' : 'Valor líquido',
+        botao: `Gerar ${sh.meses} ${sh.meses === 1 ? 'mês' : 'meses'}`, gerar: () => this.gerar(),
+      };
+    }
+
+    let dp = {};
+    if (sh && sh.tipo === 'despesa') {
+      const v = parseInt(sh.digitos || '0', 10) / 100;
+      const cats = sh.modo === 'aporte' ? ['Investimentos'] : sh.modo === 'casa' ? ['Manutenção da casa', 'Diarista', 'Condomínio', 'Móveis'] : ['Mercado', 'Manutenção da casa', 'Saúde', 'Educação', 'Lazer', 'Presentes'];
+      const ok = v > 0 && !!sh.cat;
+      const tr = trilho(sh.paga);
+      dp = {
+        titulo: sh.modo === 'aporte' ? 'Registrar aporte' : sh.modo === 'casa' ? 'Despesa da casa' : 'Nova despesa',
+        valor: semRS(v), valorBorda: sh.campo === 'valor' ? '2px solid var(--focus)' : '1px solid var(--border)',
+        focarValor: (e) => { e.stopPropagation(); this.setSheet({ campo: 'valor' }); if (document.activeElement) document.activeElement.blur(); },
+        desc: sh.desc, mudarDesc: (e) => this.setSheet({ desc: e.target.value }),
+        focarDesc: (e) => { e.stopPropagation(); if (this.state.sheet && this.state.sheet.campo !== 'desc') this.setSheet({ campo: 'desc' }); },
+        descBorda: sh.campo === 'desc' ? '2px solid var(--focus)' : '1px solid var(--border)',
+        tocarFundo: () => { if (this.state.sheet && this.state.sheet.campo === 'desc') { this.setSheet({ campo: 'nenhum' }); if (document.activeElement) document.activeElement.blur(); } },
+        cats: cats.map((c) => ({ rotulo: c, ir: (e) => { e.stopPropagation(); this.setSheet({ cat: c, campo: 'nenhum' }); if (document.activeElement) document.activeElement.blur(); }, ...chip(sh.cat === c) })),
+        quando: [['hoje', 'Hoje, 15/10'], ['ontem', 'Ontem']].map(([k, rotulo]) => ({ rotulo, ir: () => this.setSheet({ quando: k }), ...segmento(sh.quando === k) })),
+        mostrarPaga: sh.modo !== 'aporte', pagaTrilho: tr.trilho, pagaBola: tr.bola, alternarPaga: () => this.setSheet({ paga: !sh.paga }),
+        mostrarTeclado: sh.campo === 'valor', salvarOp: ok ? 1 : 0.4, botao: v > 0 ? `Salvar ${m(v)}` : 'Salvar', salvar: () => this.salvarDespesa(),
+      };
+    }
+
+    const navDef = [['inicio', 'Início', 'house'], ['transacoes', 'Transações', 'arrow-left-right'], ['dividas', 'Dívidas', 'landmark'], ['recorrentes', 'Recorrentes', 'repeat'], ['mais', 'Mais', 'layout-grid']];
+    const emMais = ['fontes', 'casa', 'investimentos'].includes(s.tela) || (sh && sh.tipo === 'mais');
+    const fabDef = {
+      transacoes: ['Despesa', () => this.abrirDespesa('despesa')], dividas: ['Nova dívida', fora], recorrentes: ['Nova conta', fora],
+      fontes: ['Nova fonte', fora], casa: ['Nova conta', () => this.abrirSheet({ tipo: 'acoes', k: 'casa' })], investimentos: ['Aporte', () => this.abrirDespesa('aporte')],
+    }[s.tela];
+    const telaA = s.tela === 'inicio' && variante === 'a';
+
+    return {
+      temaVars: escuro ? TEMA_ESCURO : {}, escuro, scrollRef: this.scrollRef,
+      teclado: !!(s.aberto && sh && sh.tipo === 'despesa' && sh.campo === 'desc'),
+      statusBg: telaA ? 'var(--surface-brand)' : 'var(--surface-app)', statusClaro: telaA || escuro,
+      saudacao: (() => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; })(),
+      isInicioA: telaA, isInicioB: s.tela === 'inicio' && variante === 'b', isInicioC: s.tela === 'inicio' && variante === 'c',
+      isTransacoes: s.tela === 'transacoes', isDividas: s.tela === 'dividas', isRecorrentes: s.tela === 'recorrentes', isFontes: s.tela === 'fontes', isCasa: s.tela === 'casa', isInvest: s.tela === 'investimentos',
+      irTransacoes: () => this.ir('transacoes'), irDividas: () => this.ir('dividas'), abrirGerar: () => this.abrirGerar(),
+
+      mes: { sobraInt: fSobra.slice(0, ci), sobraCent: fSobra.slice(ci), receita: m(receita), despesa: m(despesa), pago: m(pago), aPagar: m(aPagar), sobra: fSobra, pctPago: pct(pago), pctAPagar: pct(aPagar) },
+      resumoAPagar: pend.length ? `${pend.length} ${pend.length === 1 ? 'conta' : 'contas'} · ${m(aPagar)}` : 'Tudo pago este mês',
+      proximasContas: pend.slice(0, 4).map(linha), temMaisContas: pend.length > 4,
+      maisContasRotulo: pend.length > 4 ? `Mais ${pend.length - 4} ${pend.length - 4 === 1 ? 'conta' : 'contas'} até ${dd(pend[pend.length - 1].data)}` : '', semContas: pend.length === 0,
+      barsA: janela.map((ym) => ({ ...barraMes(ym, dadosMes(ym, atual, s.projAte), s.selA === ym), tocar: () => this.setState({ selA: ym }) })),
+      janelaAntes: () => this.setState((p) => { const j = Math.max(0, p.janela - 3); const w = MESES.slice(j, j + 6); return { janela: j, selA: w.includes(p.selA) ? p.selA : w[w.length - 1] }; }),
+      janelaDepois: () => this.setState((p) => { const j = Math.min(18, p.janela + 3); const w = MESES.slice(j, j + 6); return { janela: j, selA: w.includes(p.selA) ? p.selA : w[0] }; }),
+      janelaAntesOp: s.janela <= 0 ? 0.35 : 1, janelaDepoisOp: s.janela >= 18 ? 0.35 : 1,
+      leitura: {
+        titulo: `${cap(MESF[mi(s.selA)])} ${anoSel} · ${tSel === 'real' ? 'sobrou' : tSel === 'atual' ? 'mês atual' : tSel === 'prev' ? 'previsto' : 'sem projeção'}`,
+        valor: tSel === 'sem' ? 'Sem projeção' : m(dSel.sobra), cor: tSel === 'sem' ? 'var(--text-3)' : 'var(--text-1)',
+        sub1: tSel === 'sem' ? '' : `Receita ${mk(dSel.receita)}`, sub2: tSel === 'sem' ? '' : `Despesas ${mk(dSel.despesa)}`,
+        semProjecao: tSel === 'sem' && s.selA > ATUAL,
+      },
+      dividasResumo: divsAtivas.map(divRow), dividasTotal: m(divTotal), dividasSub: `em ${divsAtivas.length} ${divsAtivas.length === 1 ? 'dívida' : 'dívidas'} · ${m(divMes)} por mês`,
+
+      agenda: {
+        mesNome: `${cap(MESF[mi(s.mesB)])}${s.mesB.slice(0, 4) !== '2026' ? ` ${s.mesB.slice(0, 4)}` : ''}`,
+        rotuloSobra: dB.tipo === 'real' ? 'Sobrou' : dB.tipo === 'sem' ? 'Sem projeção' : 'Vai sobrar',
+        sobra: dB.tipo === 'sem' ? '—' : m(dB.sobra), receita: dB.tipo === 'sem' ? '—' : mk(dB.receita), despesa: dB.tipo === 'sem' ? '—' : mk(dB.despesa),
+        terceiroRotulo: s.mesB === ATUAL ? 'A pagar' : 'Dívidas', terceiro: s.mesB === ATUAL ? mk(aPagar) : dB.tipo === 'sem' ? '—' : mk(divsAtivas.filter((d) => s.mesB <= d.ultimo).reduce((a, d) => a + d.parcela, 0)),
+        badge: s.mesB === ATUAL ? 'Mês atual' : dB.tipo === 'real' ? 'Fechado' : dB.tipo === 'prev' ? 'Previsto' : 'Sem projeção',
+        semProjecao: dB.tipo === 'sem' && s.mesB > ATUAL, dica: s.mesB === ATUAL,
+      },
+      mesesStrip: Array.from({ length: 10 }, (_, i) => addMes('2026-07', i)).map((ym) => {
+        const d = dadosMes(ym, atual, s.projAte);
+        const a = s.mesB === ym;
+        return {
+          rotulo: MESC[mi(ym)], valor: d.tipo === 'sem' ? '—' : mk(d.sobra), altura: d.tipo === 'sem' ? '4px' : `${Math.max(4, Math.round((d.sobra / ESC) * 28))}px`,
+          barra: a ? 'var(--gold)' : d.tipo === 'real' ? 'var(--accent)' : d.tipo === 'atual' ? 'var(--surface-brand)' : d.tipo === 'prev' ? 'var(--border-strong)' : 'transparent',
+          bg: a ? 'var(--surface-brand)' : 'var(--surface-card)', cor: a ? 'var(--text-on-brand)' : 'var(--text-1)', borda: a ? 'var(--surface-brand)' : 'var(--border)', sub: a ? 'var(--text-on-brand-2)' : 'var(--text-3)',
+          ir: () => this.setState({ mesB: ym, pagasB: false }),
+        };
+      }),
+      gruposB,
+
+      atencao,
+      linhasSobra: MESES.slice(8, 15).map((ym) => {
+        const d = dadosMes(ym, atual, s.projAte);
+        const b = barraMes(ym, d, false);
+        return { rotulo: MESC[mi(ym)], largura: d.tipo === 'sem' ? '36%' : `${Math.max(3, (d.sobra / ESC) * 100).toFixed(1)}%`, fundo: b.fundo, borda: b.borda, valor: d.tipo === 'sem' ? 'Sem projeção' : m(d.sobra), corValor: d.tipo === 'sem' ? 'var(--text-3)' : 'var(--text-1)', hoje: d.tipo === 'atual', bgLinha: d.tipo === 'atual' ? 'var(--surface-brand-soft)' : 'transparent' };
+      }),
+
+      trans: {
+        mesRotulo: `${cap(MESF[mi(s.mesT)])} ${s.mesT.slice(0, 4)}`, mesSub: s.mesT === ATUAL ? 'mês atual' : s.mesT < ATUAL ? 'fechado' : dT.tipo === 'sem' ? 'sem projeção' : 'previsto',
+        antes: () => this.setState((p) => ({ mesT: p.mesT > '2026-08' ? addMes(p.mesT, -1) : p.mesT })), depois: () => this.setState((p) => ({ mesT: p.mesT < '2027-10' ? addMes(p.mesT, 1) : p.mesT })),
+        receitas: dT.tipo === 'sem' ? '—' : mk(somaRecT), despesas: dT.tipo === 'sem' ? '—' : mk(somaDesT), sobra: dT.tipo === 'sem' ? '—' : mk(somaRecT - somaDesT),
+        vazio: dT.tipo === 'sem', temDica: s.mesT === ATUAL && f !== 'pagas', semResultado: dT.tipo !== 'sem' && gruposT.length === 0,
+      },
+      chipsTrans: [['todas', 'Todas', null], ['apagar', 'A pagar', desT.filter((t) => !t.pago).length], ['pagas', 'Pagas', pagasT.length], ['receitas', 'Receitas', recT.length]].map(([k, rotulo, n]) => {
+        const a = f === k;
+        return { rotulo, ir: () => this.setState({ filtroT: k }), temContagem: n !== null, contagem: n, ...chip(a), contBg: a ? 'rgba(255,255,255,0.18)' : 'var(--divider)', contCor: a ? 'var(--action-text)' : 'var(--text-2)' };
+      }),
+      gruposT,
+      abrirAcoesTrans: () => this.abrirSheet({ tipo: 'acoes', k: 'trans' }),
+
+      divLista: divsAtivas.map(divRow),
+      divResumo: { restante: m(divTotal), sub: `em ${divsAtivas.length} ${divsAtivas.length === 1 ? 'dívida' : 'dívidas'} · ${m(divMes)} por mês`, quitadas: String(2 + s.divs.filter((d) => d.quitada).length), jaPago: mk(s.divs.reduce((a, d) => a + d.pagas * d.parcela, 0) + 9840) },
+
+      regSeg: [['todas', 'Todas'], ['fixas', 'Fixas'], ['variaveis', 'Variáveis']].map(([k, rotulo]) => ({ rotulo, ir: () => this.setState({ segReg: k }), ...segmento(s.segReg === k) })),
+      regLista: s.regras.filter((r) => s.segReg === 'todas' || (s.segReg === 'fixas' ? r.valor !== null : r.valor === null)).map(regRow),
+      regResumo: { total: m(s.regras.reduce((a, r) => a + r.est, 0)), sub: `${s.regras.length} contas · ${s.regras.filter((r) => r.valor === null).length} variáveis estimadas pela média` },
+
+      fontesLista: [
+        { sigla: 'PJ', nome: 'Nota fiscal — Acme', meta: 'Nota de R$ 15.000 · todo dia 5', valor: m(12380), temDivisor: false, abrir: () => this.abrirDetalhe('fonte', 'f1') },
+        { sigla: 'Out', nome: 'Aluguel do apartamento', meta: 'Outros · todo dia 10', valor: m(1200), temDivisor: true, abrir: () => this.abrirDetalhe('fonte', 'f2') },
+      ],
+
+      casa: { total: m(casaTotal), pago: m(casaPago), aPagar: m(casaTotal - casaPago), pctPago: `${((casaPago / casaTotal) * 100).toFixed(1)}%`, isLanc: s.abaCasa === 'lanc', isContas: s.abaCasa === 'contas', isCat: s.abaCasa === 'cat' },
+      casaSeg: [['lanc', 'Lançamentos'], ['contas', 'Contas'], ['cat', 'Categorias']].map(([k, rotulo]) => ({ rotulo, ir: () => this.setState({ abaCasa: k }), ...segmento(s.abaCasa === k) })),
+      casaLanc: casaTx.map(linha),
+      casaContas: s.regras.filter((r) => r.casa).map(regRow),
+      casaCats: CASA12.map(([nome, v], i) => ({ nome, valor: m(v), pct: `${Math.round((v / 17910) * 100)}%`, largura: `${((v / 6900) * 100).toFixed(1)}%`, cor: `var(--d${i + 1})` })),
+
+      inv: { guardado: m(28300 + novosAportes), aportes: m(12800 + novosAportes) },
+      ciclosInv: [['10/11 a 09/12', 3194.4], ['10/12 a 09/01', 3194.4], ['10/01 a 09/02', 3194.4], ['10/02 a 09/03', 3194.4]].map(([periodo, v], i) => ({ periodo, valor: m(v), temDivisor: i > 0 })),
+      movInv: [
+        ...tx.filter((t) => t.cat === 'Investimentos' && t.id.startsWith('n')).map((t) => ['Aporte', t.data, true, t.valor]),
+        ['Aporte — Reserva', '2026-10-11', true, 2000], ['Aporte — Reserva', '2026-09-11', true, 2000], ['Resgate', '2026-08-22', false, 2500], ['Aporte — Reserva', '2026-08-11', true, 2000],
+      ].slice(0, 5).map(([nome, data, aporte, v], i) => ({ nome, sub: `${dd(data)} · ${aporte ? 'Aporte' : 'Resgate'}`, valor: `${aporte ? '+' : '−'} ${m(v)}`, cor: aporte ? 'var(--positive)' : 'var(--caution)', icone: aporte ? 'arrow-up-right' : 'arrow-down-left', tileBg: aporte ? 'var(--positive-bg)' : 'var(--caution-bg)', temDivisor: i > 0 })),
+      abrirAcoesInv: () => this.abrirSheet({ tipo: 'acoes', k: 'inv' }),
+
+      nav: navDef.map(([k, rotulo, icone]) => {
+        const a = k === 'mais' ? emMais : s.tela === k;
+        return { rotulo, icone, ir: () => (k === 'mais' ? this.abrirSheet({ tipo: 'mais' }) : this.ir(k)), pill: a ? 'var(--action-tonal)' : 'transparent', corIcone: a ? 'var(--action-tonal-text)' : 'var(--text-3)', cor: a ? 'var(--text-1)' : 'var(--text-3)', peso: a ? 600 : 500, traco: a ? '2.2' : '1.8' };
+      }),
+      temFab: !!fabDef, fab: fabDef ? { rotulo: fabDef[0], acao: fabDef[1] } : { rotulo: '', acao: null },
+      fabBottom: s.snack ? '144px' : '80px',
+      snack: { texto: s.snack ? s.snack.texto : '', temDesfazer: !!(s.snack && s.snack.desfazer), desfazer: () => { if (s.snack && s.snack.desfazer) s.snack.desfazer(); clearTimeout(this._sn); this.setState({ snack: null }); } },
+      snackY: s.snack ? 'translateY(0)' : 'translateY(16px)', snackOp: s.snack ? 1 : 0, snackPE: s.snack ? 'auto' : 'none',
+
+      shPE: s.aberto ? 'auto' : 'none', scrimOp: s.aberto ? 1 : 0,
+      shY: s.aberto ? 'translateY(0)' : 'translateY(105%)',
+      shTrans: s.aberto ? 'transform 320ms cubic-bezier(0.2, 0, 0, 1)' : 'transform 240ms cubic-bezier(0.3, 0, 1, 1)',
+      shTop: sh && sh.tipo === 'despesa' ? '8px' : 'auto', shMaxH: sh && sh.tipo === 'despesa' ? 'none' : '92%',
+      fecharSheet: () => this.fecharSheet(), fora,
+      sh: { confirmar: !!sh && sh.tipo === 'confirmar', detalhe: !!sh && sh.tipo === 'detalhe', acoes: !!sh && sh.tipo === 'acoes', mais: !!sh && sh.tipo === 'mais', gerar: !!sh && sh.tipo === 'gerar', despesa: !!sh && sh.tipo === 'despesa' },
+      cf, dt, gp, dp,
+      ac: { titulo: acDef[0], itens: acDef[1].map(([icone, rotulo, sub, acao]) => ({ icone, rotulo, sub, acao })) },
+      teclas: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'apagar'].map((k) => ({ rotulo: k === 'apagar' ? 'Apagar' : k, apagar: k === 'apagar', digito: k !== 'apagar', tocar: () => this.digitar(k) })),
+      maisItens: [['casa', 'Casa', 'house'], ['investimentos', 'Investimentos', 'piggy-bank'], ['fontes', 'Fontes de renda', 'wallet'], ['cat', 'Categorias', 'tags'], ['arq', 'Arquivo', 'archive']].map(([k, rotulo, icone]) => ({
+        rotulo, icone, bg: s.tela === k ? 'var(--surface-brand-soft)' : 'transparent', peso: s.tela === k ? 600 : 400,
+        ir: () => (['casa', 'investimentos', 'fontes'].includes(k) ? this.ir(k) : this.fora()),
+      })),
+      temaSeg: [['claro', 'Claro', 'sun'], ['escuro', 'Escuro', 'moon']].map(([k, rotulo, icone]) => ({ rotulo, icone, ir: () => this.setState({ tema: k }), bg: tema === k ? 'var(--surface-card)' : 'transparent', cor: tema === k ? 'var(--text-1)' : 'var(--text-3)', sombra: tema === k ? 'var(--shadow-1)' : 'none' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

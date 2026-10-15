@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Campo, ErroCampo, Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useChangePassword } from "@/hooks/use-change-password";
 import {
@@ -28,7 +28,7 @@ export function ChangePasswordForm() {
   function onSubmit(data: ChangePasswordInput) {
     changePassword.mutate(data, {
       onSuccess: () => {
-        toast.success("Senha atualizada com sucesso.");
+        toast.success("Senha atualizada.");
         reset();
       },
       onError: (error) => {
@@ -38,12 +38,8 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="w-full max-w-[380px] space-y-4"
-    >
-      <div className="space-y-1.5">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex w-full flex-col gap-5">
+      <Campo>
         <Label htmlFor="password">Nova senha</Label>
         <PasswordInput
           id="password"
@@ -51,12 +47,10 @@ export function ChangePasswordForm() {
           aria-invalid={!!errors.password}
           {...register("password")}
         />
-        {errors.password && (
-          <p className="text-sm text-destructive">{errors.password.message}</p>
-        )}
-      </div>
+        <ErroCampo>{errors.password?.message}</ErroCampo>
+      </Campo>
 
-      <div className="space-y-1.5">
+      <Campo>
         <Label htmlFor="confirmPassword">Confirmar nova senha</Label>
         <PasswordInput
           id="confirmPassword"
@@ -64,15 +58,11 @@ export function ChangePasswordForm() {
           aria-invalid={!!errors.confirmPassword}
           {...register("confirmPassword")}
         />
-        {errors.confirmPassword && (
-          <p className="text-sm text-destructive">
-            {errors.confirmPassword.message}
-          </p>
-        )}
-      </div>
+        <ErroCampo>{errors.confirmPassword?.message}</ErroCampo>
+      </Campo>
 
-      <Button type="submit" disabled={changePassword.isPending}>
-        {changePassword.isPending ? "Salvando..." : "Salvar nova senha"}
+      <Button type="submit" size="lg" carregando={changePassword.isPending}>
+        {changePassword.isPending ? "Salvando…" : "Salvar nova senha"}
       </Button>
     </form>
   );

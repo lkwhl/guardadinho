@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 
+import { BotaoIcone } from "@/components/ui/app-bar";
 import type { AlteracaoInput } from "@/lib/schemas/simulador.schema";
 
 export type AlteracaoLocal = AlteracaoInput & { localId: string };
@@ -54,8 +55,8 @@ export function AlteracoesList({
 }: AlteracoesListProps) {
   if (alteracoes.length === 0) {
     return (
-      <p className="text-sm text-ink-muted-text">
-        Nenhuma alteração hipotética ainda — adicione uma acima.
+      <p className="rounded-[14px] border border-dashed border-border-strong px-4 py-5 text-center text-body-m text-text-2">
+        Nenhuma alteração hipotética ainda. Adicione uma acima.
       </p>
     );
   }
@@ -65,17 +66,16 @@ export function AlteracoesList({
       {alteracoes.map((alteracao) => (
         <li
           key={alteracao.localId}
-          className="flex items-center justify-between gap-3 rounded-[10px] border border-border bg-card-bg px-3 py-2 text-sm"
+          className="flex min-h-14 items-center justify-between gap-2 rounded-[14px] border border-border bg-surface-card py-1 pl-4 pr-1 text-body-m"
         >
-          <span className="text-ink">{descricao(alteracao, nomesDividas, nomesFontes)}</span>
-          <button
-            type="button"
-            aria-label="Remover alteração"
+          <span className="min-w-0 text-text-1 [overflow-wrap:anywhere]">{descricao(alteracao, nomesDividas, nomesFontes)}</span>
+          <BotaoIcone
+            rotulo="Remover alteração"
             onClick={() => onRemover(alteracao.localId)}
-            className="alvo-toque shrink-0 rounded-[6px] p-1.5 text-ink-muted hover:bg-muted hover:text-destructive"
+            className="text-text-3 hover:text-negative"
           >
-            <X className="size-4" />
-          </button>
+            <X className="size-5" />
+          </BotaoIcone>
         </li>
       ))}
     </ul>

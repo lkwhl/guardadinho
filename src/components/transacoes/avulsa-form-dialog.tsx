@@ -6,18 +6,11 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { CategoriaSelect } from "@/components/categorias/categoria-select";
-import { Button } from "@/components/ui/button";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { DateInput } from "@/components/ui/date-input";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo, ErroCampo, Label } from "@/components/ui/label";
+import { SheetFormulario } from "@/components/ui/sheet-formulario";
 import { useAtualizarAvulsa, useCriarAvulsa } from "@/hooks/use-transacoes";
 import type { SubtipoCategoria } from "@/lib/schemas/categoria.schema";
 import {
@@ -44,7 +37,11 @@ interface AvulsaFormDialogProps {
   mensagemSucesso?: string;
 }
 
-/** Cadastro/edição de despesa avulsa (spec 036, RF09/RF12). */
+/**
+ * Cadastro/edição de despesa avulsa (spec 036, RF09/RF12) em sheet de tela
+ * cheia (spec 038, RF52). O lançamento rápido usa `SheetDespesa`; este
+ * formulário fica para a edição de uma avulsa a pagar.
+ */
 export function AvulsaFormDialog({
   open,
   onOpenChange,
@@ -105,101 +102,79 @@ export function AvulsaFormDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <DialogHeader>
-            <DialogTitle>{isEditing ? tituloEdicao : tituloNova}</DialogTitle>
-          </DialogHeader>
+    <SheetFormulario
+      open={open}
+      onOpenChange={onOpenChange}
+      titulo={isEditing ? tituloEdicao : tituloNova}
+      onSubmit={handleSubmit(onSubmit)}
+      salvando={isPending}
+    >
+      <Campo>
+        <Label htmlFor="avulsa_valor">Valor</Label>
+        <Controller
+          control={control}
+          name="valor"
+          render={({ field }) => (
+            <CurrencyInput
+              id="avulsa_valor"
+              aria-invalid={!!errors.valor}
+              value={field.value ?? null}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <ErroCampo>{errors.valor?.message}</ErroCampo>
+      </Campo>
 
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor="avulsa_descricao">Descrição (opcional)</Label>
-              <Input
-                id="avulsa_descricao"
-                maxLength={DESCRICAO_MAX}
-                aria-invalid={!!errors.descricao}
-                {...register("descricao", {
-                  setValueAs: (valor: string | null) => (valor ? valor : null),
-                })}
-              />
-              {errors.descricao && (
-                <p className="text-sm text-destructive">{errors.descricao.message}</p>
-              )}
-            </div>
+      <Campo>
+        <Label htmlFor="avulsa_descricao">Descrição (opcional)</Label>
+        <Input
+          id="avulsa_descricao"
+          maxLength={DESCRICAO_MAX}
+          placeholder="Ex.: conserto da geladeira"
+          aria-invalid={!!errors.descricao}
+          {...register("descricao", {
+            setValueAs: (valor: string | null) => (valor ? valor : null),
+          })}
+        />
+        <ErroCampo>{errors.descricao?.message}</ErroCampo>
+      </Campo>
 
-            <div className="space-y-2">
-              <Label htmlFor="avulsa_categoria_id">Categoria</Label>
-              <Controller
-                control={control}
-                name="categoria_id"
-                render={({ field }) => (
-                  <CategoriaSelect
-                    id="avulsa_categoria_id"
-                    tipo="despesa"
-                    subtipo={subtipoCategoria}
-                    aria-invalid={!!errors.categoria_id}
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
-                )}
-              />
-              {errors.categoria_id && (
-                <p className="text-sm text-destructive">{errors.categoria_id.message}</p>
-              )}
-            </div>
+      <Campo>
+        <Label htmlFor="avulsa_categoria_id">Categoria</Label>
+        <Controller
+          control={control}
+          name="categoria_id"
+          render={({ field }) => (
+            <CategoriaSelect
+              id="avulsa_categoria_id"
+              tipo="despesa"
+              subtipo={subtipoCategoria}
+              aria-invalid={!!errors.categoria_id}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <ErroCampo>{errors.categoria_id?.message}</ErroCampo>
+      </Campo>
 
-            <div className="grid grid-cols-1 gap-4 min-[980px]:grid-cols-2">
-              <div className="space-y-2">
-                <Label htmlFor="avulsa_valor">Valor</Label>
-                <Controller
-                  control={control}
-                  name="valor"
-                  render={({ field }) => (
-                    <CurrencyInput
-                      id="avulsa_valor"
-                      aria-invalid={!!errors.valor}
-                      value={field.value ?? null}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-                {errors.valor && (
-                  <p className="text-sm text-destructive">{errors.valor.message}</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="avulsa_data">Data</Label>
-                <Controller
-                  control={control}
-                  name="data"
-                  render={({ field }) => (
-                    <DateInput
-                      id="avulsa_data"
-                      aria-invalid={!!errors.data}
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  )}
-                />
-                {errors.data && (
-                  <p className="text-sm text-destructive">{errors.data.message}</p>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+      <Campo>
+        <Label htmlFor="avulsa_data">Data</Label>
+        <Controller
+          control={control}
+          name="data"
+          render={({ field }) => (
+            <DateInput
+              id="avulsa_data"
+              aria-invalid={!!errors.data}
+              value={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+        <ErroCampo>{errors.data?.message}</ErroCampo>
+      </Campo>
+    </SheetFormulario>
   );
 }

@@ -1,148 +1,455 @@
 @import "tailwindcss";
 
 /*
- * Paleta verde-floresta (spec 011 — ADR-001/ADR-002), reverte a paleta
- * monocromática zinc da spec 001-auth-login (ADR-003) / PRD (ADR-007).
- * Modo claro apenas — dark mode permanece fora de escopo.
+ * Guardadinho Design System v1.0 — tokens (Tailwind v4).
+ * Substitui src/app/globals.css. Evolui a paleta verde-floresta (spec 011):
+ * mesmos valores-âncora (#14301F, #3E8B5C, #C9973F, #B5502E, #F6F7F3) em
+ * escalas completas, papéis semânticos e modo escuro.
  *
- * Tokens com sufixo -text/-link/-indicator são variações mais escuras
- * (mesma família de cor) usadas só onde o hex literal do protótipo não
- * atinge WCAG AA em texto pequeno/link/indicador não-textual (ADR-002).
- * O hex literal correspondente permanece para uso decorativo/texto ≥18px.
+ * Tema: <html data-theme="light|dark">. Sem atributo, segue o sistema.
  */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --bg: #f6f7f3;
-  --card-bg: #ffffff;
-  --border: #e2e7de;
-  --divider: #eff2ec;
+  /* ── Escalas da marca ─────────────────────────────────────────── */
+  --floresta-50: #eef5f0;
+  --floresta-100: #e4f0e8;
+  --floresta-200: #c8dfd0;
+  --floresta-300: #9cc5aa;
+  --floresta-400: #6ba882;
+  --floresta-500: #3e8b5c;
+  --floresta-600: #2f7049;
+  --floresta-700: #245c3c;
+  --floresta-800: #1b4530;
+  --floresta-900: #14301f;
+  --floresta-950: #0e241a;
 
-  --ink: #13231b;
-  --ink-secondary: #5e6b62;
-  --ink-muted: #8a9690; /* decorativo / texto ≥18px */
-  --ink-muted-text: #67746b; /* texto ≤14px — AA (4.90:1 sobre branco) */
+  --ouro-50: #fbf6ec;
+  --ouro-100: #f6efe0;
+  --ouro-200: #ebd9b4;
+  --ouro-300: #ddbf82;
+  --ouro-400: #c9973f;
+  --ouro-500: #b98c37;
+  --ouro-600: #9a7428;
+  --ouro-700: #87671e;
+  --ouro-800: #5e4815;
 
-  --primary: #14301f;
-  --primary-dark: #0e241a;
-  --primary-foreground: #ffffff;
+  --terracota-50: #fcf1ec;
+  --terracota-100: #f7e0d6;
+  --terracota-300: #de977c;
+  --terracota-500: #b5502e;
+  --terracota-600: #9c4426;
+  --terracota-700: #7e361e;
 
-  --accent: #3e8b5c; /* barras, ícones, toggles ativos — não-textual */
-  --accent-link: #3a8457; /* accent usado como texto/link — AA (4.55:1) */
-  --accent-soft-bg: #e4f0e8;
-  --accent-soft-text: #245c3c;
+  --musgo-0: #ffffff;
+  --musgo-25: #fafbf8;
+  --musgo-50: #f6f7f3;
+  --musgo-100: #eff2ec;
+  --musgo-200: #e2e7de;
+  --musgo-300: #c9d6cb;
+  --musgo-400: #a3b0a7;
+  --musgo-500: #8a9690;
+  --musgo-600: #67746b;
+  --musgo-700: #56635a;
+  --musgo-800: #2a3830;
+  --musgo-900: #13231b;
+  --musgo-950: #0c1712;
 
-  --gold: #c9973f; /* decorativo / texto ≥18px */
-  --gold-indicator: #b98c37; /* barra de progresso/indicador — AA (3.06:1) */
+  /* ── Papéis semânticos (claro) ────────────────────────────────── */
+  --surface-app: var(--musgo-50);
+  --surface-card: var(--musgo-0);
+  --surface-field: var(--musgo-50);
+  --surface-raised: var(--musgo-0);
+  --surface-brand: var(--floresta-900);
+  --surface-brand-soft: var(--floresta-100);
 
-  --warn: #b5502e;
-  --warn-soft-bg: #f6efe0;
-  --warn-soft-text: #87671e; /* ajustado de #8A6A1F — AA em badge 12px bold (4.60:1) */
+  --border: var(--musgo-200);
+  --border-strong: var(--musgo-300);
+  --divider: var(--musgo-100);
 
-  --nav-inactive: #c9d6cb;
+  --text-1: var(--musgo-900);       /* 16.4:1 sobre card */
+  --text-2: var(--musgo-700);       /* 6.3:1 */
+  --text-3: var(--musgo-600);       /* 4.9:1 — mínimo para texto ≤14px */
+  --text-on-brand: #ffffff;         /* 14.2:1 sobre surface-brand */
+  --text-on-brand-2: var(--musgo-300); /* 9.5:1 */
 
-  /* Aliases estruturais — nomes shadcn mantidos, valores repontados */
-  --muted: var(--bg);
-  --input: var(--border);
-  --ring: var(--accent);
-  --destructive: var(--warn);
+  --action: var(--floresta-900);
+  --action-hover: var(--floresta-800);
+  --action-pressed: var(--floresta-950);
+  --action-text: #ffffff;
+  --action-tonal: var(--floresta-100);
+  --action-tonal-text: var(--floresta-700); /* 6.7:1 */
+
+  --accent: var(--floresta-500);    /* não-textual: barras, ícones, switch */
+  --link: var(--floresta-600);      /* 5.9:1 */
+  --focus: var(--floresta-500);
+  --brand-gold: var(--ouro-400);
+
+  --positive: var(--floresta-600);
+  --positive-bg: var(--floresta-100);
+  --positive-fill: var(--floresta-500);
+  --negative: var(--terracota-600); /* 5.8:1 sobre negative-bg */
+  --negative-bg: var(--terracota-50);
+  --negative-fill: var(--terracota-500);
+  --caution: var(--ouro-700);       /* 4.6:1 sobre caution-bg */
+  --caution-bg: var(--ouro-100);
+  --caution-fill: var(--ouro-400);
+  --info: #2c5f86;
+  --info-bg: #e3eef6;
+  --info-fill: #3f7fb0;
+
+  --surface-inverse: #1f2e26;       /* snackbar */
+  --text-inverse: #e8eee9;
+  --action-inverse: #9cd3ae;
+
+  --scrim: rgb(14 36 26 / 0.48);
+
+  /* Barra pago / a pagar / sobra sobre superfície de marca (protótipo). */
+  --hero-pago: #9cc5aa;
+  --hero-apagar: #c9973f;
+  --hero-sobra: rgb(255 255 255 / 0.28);
+
+  /* Dados — ordem fixa, nunca ciclar; acima de 6 séries agrupar em "Outras" */
+  --data-1: #2f8f5e;
+  --data-2: #c9973f;
+  --data-3: #3f7fb0;
+  --data-4: #b5502e;
+  --data-5: #9a6fb0;
+  --data-6: #7a9a2a;
+
+  /* ── Tipografia ───────────────────────────────────────────────── */
+  --font-sans: var(--font-ibm-plex-sans), "IBM Plex Sans", system-ui, sans-serif;
+  --font-serif: var(--font-source-serif-4), "Source Serif 4", Georgia, serif;
+
+  /* ── Forma, espaço, elevação, movimento ───────────────────────── */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-1: 0 1px 2px rgb(19 35 27 / 0.06), 0 1px 1px rgb(19 35 27 / 0.04);
+  --shadow-2: 0 6px 16px rgb(19 35 27 / 0.12), 0 2px 4px rgb(19 35 27 / 0.06);
+  --shadow-3: 0 -8px 32px rgb(19 35 27 / 0.16);
+
+  --dur-1: 120ms;  /* toque, switch */
+  --dur-2: 200ms;  /* cor, fade */
+  --dur-3: 320ms;  /* sheet entrando */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  --target-min: 48px;
+  --gutter: 20px;
+  --appbar-h: 56px;
+  --navbar-h: 64px;
+
+  color-scheme: light;
+}
+
+/* ── Papéis semânticos (escuro) ─────────────────────────────────── */
+[data-theme="dark"] {
+  --surface-app: #0c1712;
+  --surface-card: #13221a;
+  --surface-field: #0f1c15;
+  --surface-raised: #1a2b21;
+  --surface-brand: #163a27;
+  --surface-brand-soft: #173325;
+
+  --border: #26392e;
+  --border-strong: #3a5144;
+  --divider: #1c2e24;
+
+  --text-1: #e8eee9;      /* 14.0:1 sobre card */
+  --text-2: #b4c2b8;      /* 8.9:1 */
+  --text-3: #8fa197;      /* 6.1:1 */
+  --text-on-brand: #f1f5f2;
+  --text-on-brand-2: #a9c2b2;
+
+  --action: #8fd1a6;
+  --action-hover: #a6ddb9;
+  --action-pressed: #7bc496;
+  --action-text: #0c1f15; /* 9.7:1 */
+  --action-tonal: #1e3a2b;
+  --action-tonal-text: #b7e2c5;
+
+  --accent: #5db27f;
+  --link: #7cc79a;
+  --focus: #7cc79a;
+  --brand-gold: #d9ae5e;
+
+  --positive: #7cc79a;
+  --positive-bg: #173325;
+  --positive-fill: #4fa570;
+  --negative: #f0a285;
+  --negative-bg: #3a1f17;
+  --negative-fill: #d2734f;
+  --caution: #e7c27a;
+  --caution-bg: #352a14;
+  --caution-fill: #d9ae5e;
+  --info: #9cc6e8;
+  --info-bg: #172b3a;
+  --info-fill: #6aa3d1;
+
+  --surface-inverse: #e8eee9;
+  --text-inverse: #13231b;
+  --action-inverse: #2f7049;
+
+  --scrim: rgb(0 0 0 / 0.6);
+
+  --hero-pago: #7cc79a;
+  --hero-apagar: #d9ae5e;
+  --hero-sobra: rgb(255 255 255 / 0.22);
+
+  --data-1: #4fb27f;
+  --data-2: #d9ae5e;
+  --data-3: #6aa3d1;
+  --data-4: #d2734f;
+  --data-5: #b78fcb;
+  --data-6: #9bbb45;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 6px 16px rgb(0 0 0 / 0.5);
+  --shadow-3: 0 -8px 32px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-bg: var(--bg);
-  --color-card-bg: var(--card-bg);
+  --color-surface-app: var(--surface-app);
+  --color-surface-card: var(--surface-card);
+  --color-surface-field: var(--surface-field);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-brand: var(--surface-brand);
+  --color-surface-brand-soft: var(--surface-brand-soft);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-divider: var(--divider);
-
-  --color-ink: var(--ink);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-ink-muted: var(--ink-muted);
-  --color-ink-muted-text: var(--ink-muted-text);
-
-  --color-primary: var(--primary);
-  --color-primary-dark: var(--primary-dark);
-  --color-primary-foreground: var(--primary-foreground);
-
+  --color-text-1: var(--text-1);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-on-brand: var(--text-on-brand);
+  --color-on-brand-2: var(--text-on-brand-2);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-pressed: var(--action-pressed);
+  --color-action-text: var(--action-text);
+  --color-action-tonal: var(--action-tonal);
+  --color-action-tonal-text: var(--action-tonal-text);
   --color-accent: var(--accent);
-  --color-accent-link: var(--accent-link);
-  --color-accent-soft-bg: var(--accent-soft-bg);
-  --color-accent-soft-text: var(--accent-soft-text);
+  --color-link: var(--link);
+  --color-focus: var(--focus);
+  --color-brand-gold: var(--brand-gold);
+  --color-positive: var(--positive);
+  --color-positive-bg: var(--positive-bg);
+  --color-positive-fill: var(--positive-fill);
+  --color-negative: var(--negative);
+  --color-negative-bg: var(--negative-bg);
+  --color-negative-fill: var(--negative-fill);
+  --color-caution: var(--caution);
+  --color-caution-bg: var(--caution-bg);
+  --color-caution-fill: var(--caution-fill);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-fill: var(--info-fill);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-text-inverse: var(--text-inverse);
+  --color-action-inverse: var(--action-inverse);
+  --color-scrim: var(--scrim);
+  --color-data-1: var(--data-1);
+  --color-data-2: var(--data-2);
+  --color-data-3: var(--data-3);
+  --color-data-4: var(--data-4);
+  --color-data-5: var(--data-5);
+  --color-data-6: var(--data-6);
+  --color-hero-pago: var(--hero-pago);
+  --color-hero-apagar: var(--hero-apagar);
+  --color-hero-sobra: var(--hero-sobra);
 
-  --color-gold: var(--gold);
-  --color-gold-indicator: var(--gold-indicator);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
 
-  --color-warn: var(--warn);
-  --color-warn-soft-bg: var(--warn-soft-bg);
-  --color-warn-soft-text: var(--warn-soft-text);
+  /* Escala tipográfica mobile: tamanho / altura de linha */
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+  --text-title-xl: 32px;
+  --text-title-xl--line-height: 38px;
+  --text-title-l: 26px;
+  --text-title-l--line-height: 32px;
+  --text-title-m: 20px;
+  --text-title-m--line-height: 26px;
+  --text-title-s: 17px;
+  --text-title-s--line-height: 24px;
+  --text-body-l: 16px;
+  --text-body-l--line-height: 24px;
+  --text-body-m: 14px;
+  --text-body-m--line-height: 20px;
+  --text-label: 15px;
+  --text-label--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
 
-  --color-nav-inactive: var(--nav-inactive);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
 
-  --color-muted: var(--muted);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-destructive: var(--destructive);
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
 
-  --font-sans: var(--font-ibm-plex-sans);
-  --font-serif: var(--font-source-serif-4);
-}
-
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  --ease-standard: var(--ease-standard);
+  --ease-exit: var(--ease-exit);
 }
 
 /*
- * Área de toque mínima de 44×44px abaixo de 980px (spec 035, RF19), sem
- * mudar o tamanho visual: um pseudo-elemento invisível centralizado amplia
- * a área clicável de botões de ícone, switches e checkboxes.
+ * O tema efetivo (sistema/claro/escuro) é sempre gravado em data-theme pelo
+ * script inline do layout raiz (spec 038, ADR-002); a media query só cobre o
+ * instante antes do script, sem JS.
  */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+body {
+  background: var(--surface-app);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+/* Área de toque mínima de 48×48 (Android) sem mudar o tamanho visual. */
 @utility alvo-toque {
   position: relative;
 
-  @media (width < 980px) {
-    &::after {
-      content: "";
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, 44px);
-      height: max(100%, 44px);
-      transform: translate(-50%, -50%);
-    }
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--target-min));
+    height: max(100%, var(--target-min));
+    transform: translate(-50%, -50%);
   }
 }
 
-/* Calendário dos campos de data (react-day-picker), nas cores do app. */
+/* Barra "previsto" dos gráficos: hachurada (DS, Gráficos). */
+@utility hachura {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--surface-brand-soft) 0 4px,
+    var(--border-strong) 4px 6px
+  );
+}
+
+/* Valores monetários: algarismos tabulares e alinhados. */
+@utility valor {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Calendário (react-day-picker) nas cores do sistema. */
 .calendario-guardadinho {
-  --rdp-accent-color: var(--primary);
-  --rdp-accent-background-color: var(--accent-soft-bg);
-  --rdp-today-color: var(--accent-link);
-  --rdp-day-height: 44px;
-  --rdp-day-width: 44px;
-  --rdp-day_button-height: 42px;
-  --rdp-day_button-width: 42px;
-  --rdp-nav-height: 44px;
-  color: var(--ink);
-  font-size: 14px;
-}
-
-@media (width >= 980px) {
-  .calendario-guardadinho {
-    --rdp-day-height: 38px;
-    --rdp-day-width: 38px;
-    --rdp-day_button-height: 36px;
-    --rdp-day_button-width: 36px;
-    --rdp-nav-height: 38px;
-  }
+  --rdp-accent-color: var(--action);
+  --rdp-accent-background-color: var(--action-tonal);
+  --rdp-today-color: var(--link);
+  --rdp-day-height: 48px;
+  --rdp-day-width: 48px;
+  --rdp-day_button-height: 44px;
+  --rdp-day_button-width: 44px;
+  --rdp-nav-height: 48px;
+  color: var(--text-1);
+  font-size: 15px;
 }
 
 .calendario-guardadinho .rdp-selected .rdp-day_button {
-  background-color: var(--primary);
-  border-color: var(--primary);
-  color: var(--primary-foreground);
+  background-color: var(--action);
+  border-color: var(--action);
+  color: var(--action-text);
   font-weight: 600;
 }
 
 .calendario-guardadinho .rdp-dropdowns {
   font-weight: 600;
   text-transform: capitalize;
+}
+
+/*
+ * Sheet do DS sobre <dialog> nativo (spec 038, RNF08): sobe da borda inferior
+ * em 320ms e sai em 240ms; ≥980px vira diálogo centrado (ADR-008).
+ */
+dialog.sheet {
+  translate: 0 100%;
+  transition:
+    translate var(--dur-3) var(--ease-standard),
+    overlay var(--dur-3) allow-discrete,
+    display var(--dur-3) allow-discrete;
+}
+
+dialog.sheet[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  dialog.sheet[open] {
+    translate: 0 100%;
+  }
+}
+
+dialog.sheet:not([open]) {
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-exit);
+}
+
+dialog.sheet::backdrop {
+  background: var(--scrim);
+  opacity: 0;
+  transition:
+    opacity var(--dur-2) var(--ease-standard),
+    overlay var(--dur-3) allow-discrete,
+    display var(--dur-3) allow-discrete;
+}
+
+dialog.sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+@media (width >= 980px) {
+  dialog.sheet {
+    translate: none;
+    opacity: 0;
+    scale: 0.98;
+    transition:
+      opacity var(--dur-2) var(--ease-standard),
+      scale var(--dur-2) var(--ease-standard),
+      overlay var(--dur-2) allow-discrete,
+      display var(--dur-2) allow-discrete;
+  }
+
+  dialog.sheet[open] {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @starting-style {
+    dialog.sheet[open] {
+      opacity: 0;
+      scale: 0.98;
+    }
+  }
 }

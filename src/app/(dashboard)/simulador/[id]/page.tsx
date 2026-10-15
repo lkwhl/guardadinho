@@ -10,9 +10,12 @@ import { AlteracaoForm } from "@/components/simulador/alteracao-form";
 import { AlteracoesList, type AlteracaoLocal } from "@/components/simulador/alteracoes-list";
 import { CenarioDespesasChart } from "@/components/simulador/cenario-despesas-chart";
 import { CenarioSaldoChart } from "@/components/simulador/cenario-saldo-chart";
+import { AppBar } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { BannerOffline, Esqueleto, EsqueletoLista, EstadoErro } from "@/components/ui/estados";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo, Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useDividas } from "@/hooks/use-dividas";
 import { useFontesRenda } from "@/hooks/use-fontes-renda";
@@ -61,6 +64,19 @@ function paraAlteracaoInput(alteracao: AlteracaoLocal): AlteracaoInput {
   };
 }
 
+function VoltarSimulador() {
+  return (
+    <Link
+      href="/simulador"
+      aria-label="Voltar ao Simulador"
+      title="Voltar ao Simulador"
+      className="flex size-12 shrink-0 items-center justify-center rounded-full text-text-1 hover:bg-divider"
+    >
+      <ArrowLeft className="size-[22px]" />
+    </Link>
+  );
+}
+
 export default function CenarioDetalhePage() {
   const params = useParams<{ id: string }>();
   const id = params.id;
@@ -68,7 +84,7 @@ export default function CenarioDetalhePage() {
   const [anos, setAnos] = useState(1);
   const meses = anos * 12;
 
-  const { data, isLoading, isError } = useCenario(id, meses);
+  const { data, isLoading, isError, refetch, dataUpdatedAt } = useCenario(id, meses);
   const atualizar = useAtualizarCenario();
   const { data: dividas } = useDividas();
   const { data: fontesRenda } = useFontesRenda();
@@ -126,33 +142,48 @@ export default function CenarioDetalhePage() {
   }
 
   if (isLoading) {
-    return <p className="text-sm text-ink-muted-text">Carregando cenário...</p>;
+    return (
+      <>
+        <AppBar titulo="Cenário" inicio={<VoltarSimulador />} />
+        <EsqueletoLista linhas={3} />
+      </>
+    );
   }
 
   if (isError || !data) {
     return (
-      <p className="text-sm text-destructive">
-        Não foi possível carregar este cenário. Tente novamente.
-      </p>
+      <>
+        <AppBar titulo="Cenário" inicio={<VoltarSimulador />} />
+        <EstadoErro conteudo="este cenário" onTentarDeNovo={() => void refetch()} />
+      </>
     );
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div>
-        <Link
-          href="/simulador"
-          className="mb-2 inline-flex items-center gap-1 text-sm text-ink-muted-text hover:text-ink"
-        >
-          <ArrowLeft className="size-4" />
-          Voltar ao Simulador
-        </Link>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="max-w-md flex-1 space-y-2">
+    <>
+      <AppBar
+        titulo={nome || "Cenário"}
+        inicio={<VoltarSimulador />}
+        acoes={
+          <Button
+            type="button"
+            variant="texto"
+            onClick={salvar}
+            carregando={atualizar.isPending}
+            className="px-3"
+          >
+            Salvar
+          </Button>
+        }
+      />
+      <div className="flex flex-1 flex-col gap-6 pb-6 pt-2">
+        <BannerOffline atualizadoEm={dataUpdatedAt || undefined} />
+        <div className="flex flex-wrap items-end gap-4">
+          <Campo className="min-w-0 flex-1 basis-56">
             <Label htmlFor="cenario_nome">Nome do cenário</Label>
             <Input id="cenario_nome" value={nome} onChange={(e) => setNome(e.target.value)} />
-          </div>
-          <div className="space-y-2">
+          </Campo>
+          <Campo className="basis-32">
             <Label htmlFor="horizonte">Horizonte</Label>
             <Select
               id="horizonte"
@@ -165,63 +196,60 @@ export default function CenarioDetalhePage() {
                 </option>
               ))}
             </Select>
+          </Campo>
+        </div>
+
+        {preview.data && preview.data.avisos.length > 0 && (
+          <div className="space-y-1 rounded-[14px] bg-caution-bg px-4 py-3 text-body-m text-caution">
+            {preview.data.avisos.map((aviso) => (
+              <p key={aviso}>{aviso}</p>
+            ))}
           </div>
-          <Button type="button" onClick={salvar} disabled={atualizar.isPending}>
-            {atualizar.isPending ? "Salvando..." : "Salvar cenário"}
-          </Button>
-        </div>
+        )}
+
+        <section className="space-y-3">
+          <h2 className="text-title-s font-semibold text-text-1">Alterações hipotéticas</h2>
+          <AlteracaoForm onAdicionar={adicionarAlteracao} />
+          <AlteracoesList
+            alteracoes={alteracoesLocais}
+            onRemover={removerAlteracao}
+            nomesDividas={nomesDividas}
+            nomesFontes={nomesFontes}
+          />
+        </section>
+
+        <Card className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-title-s font-semibold text-text-1">
+              Saldo projetado: real vs. cenário
+            </h2>
+            {preview.isFetching && <span className="text-caption text-text-3">recalculando…</span>}
+          </div>
+          {preview.data ? (
+            <CenarioSaldoChart projecao={preview.data.projecao} />
+          ) : (
+            <Esqueleto className="h-[260px]" />
+          )}
+        </Card>
+
+        <Card className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-title-s font-semibold text-text-1">
+              Despesas por dívida e por conta recorrente
+            </h2>
+            {preview.isFetching && <span className="text-caption text-text-3">recalculando…</span>}
+          </div>
+          {preview.data ? (
+            <CenarioDespesasChart projecao={preview.data.projecao} />
+          ) : (
+            <Esqueleto className="h-[260px]" />
+          )}
+        </Card>
+
+        <Button type="button" size="lg" onClick={salvar} carregando={atualizar.isPending}>
+          Salvar cenário
+        </Button>
       </div>
-
-      {preview.data && preview.data.avisos.length > 0 && (
-        <div className="space-y-1 rounded-[10px] bg-warn-soft-bg px-4 py-3 text-sm text-warn-soft-text">
-          {preview.data.avisos.map((aviso) => (
-            <p key={aviso}>{aviso}</p>
-          ))}
-        </div>
-      )}
-
-      <section className="space-y-3">
-        <h2 className="font-serif text-lg font-semibold text-ink">Alterações hipotéticas</h2>
-        <AlteracaoForm onAdicionar={adicionarAlteracao} />
-        <AlteracoesList
-          alteracoes={alteracoesLocais}
-          onRemover={removerAlteracao}
-          nomesDividas={nomesDividas}
-          nomesFontes={nomesFontes}
-        />
-      </section>
-
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h2 className="font-serif text-lg font-semibold text-ink">
-            Saldo projetado: real vs. cenário
-          </h2>
-          {preview.isFetching && (
-            <span className="text-xs text-ink-muted-text">recalculando...</span>
-          )}
-        </div>
-        {preview.data ? (
-          <CenarioSaldoChart projecao={preview.data.projecao} />
-        ) : (
-          <p className="text-sm text-ink-muted-text">Calculando...</p>
-        )}
-      </section>
-
-      <section className="space-y-3">
-        <div className="flex items-center gap-2">
-          <h2 className="font-serif text-lg font-semibold text-ink">
-            Despesas por dívida e por conta recorrente
-          </h2>
-          {preview.isFetching && (
-            <span className="text-xs text-ink-muted-text">recalculando...</span>
-          )}
-        </div>
-        {preview.data ? (
-          <CenarioDespesasChart projecao={preview.data.projecao} />
-        ) : (
-          <p className="text-sm text-ink-muted-text">Calculando...</p>
-        )}
-      </section>
-    </div>
+    </>
   );
 }

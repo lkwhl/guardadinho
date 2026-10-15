@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Protótipo/handoff de referência do DS (spec 038), não é código do app.
+    "design-system/**",
   ]),
 ]);
 

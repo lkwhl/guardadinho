@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo, ErroCampo, Label } from "@/components/ui/label";
+import { Segmentado } from "@/components/ui/segmentado";
 import { Select } from "@/components/ui/select";
-import { useAtualizarCategoria, useCriarCategoria } from "@/hooks/use-categorias";
+import { SheetFormulario } from "@/components/ui/sheet-formulario";
+import {
+  useAtualizarCategoria,
+  useCriarCategoria,
+  useExcluirCategoria,
+} from "@/hooks/use-categorias";
 import {
   CategoriaInputSchema,
   SUBTIPO_LABEL,
@@ -33,8 +33,16 @@ interface CategoriaFormDialogProps {
   /** Pré-seleciona o subtipo em categoria nova (ex.: criada a partir da Casa). */
   subtipoInicial?: CategoriaInput["subtipo"];
   onSaved?: (categoria: Categoria) => void;
+  /** Mostra "Excluir categoria" na edição (tela Categorias — spec 038, RF53). */
+  permitirExcluir?: boolean;
 }
 
+/**
+ * Formulário de categoria em sheet de tela cheia (spec 038, RF52). Excluir
+ * confirma dentro do próprio sheet (RF29) e envia na hora — não é
+ * desfazível porque o servidor pode recusar (categoria em uso) e a
+ * mensagem dele precisa chegar ao usuário.
+ */
 export function CategoriaFormDialog({
   open,
   onOpenChange,
@@ -42,14 +50,16 @@ export function CategoriaFormDialog({
   tipoInicial,
   subtipoInicial,
   onSaved,
+  permitirExcluir,
 }: CategoriaFormDialogProps) {
   const criar = useCriarCategoria();
   const atualizar = useAtualizarCategoria();
+  const excluir = useExcluirCategoria();
   const isEditing = !!categoria;
   const isPending = criar.isPending || atualizar.isPending;
   const nomeId = useId();
-  const tipoId = useId();
   const subtipoId = useId();
+  const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
 
   const {
     register,
@@ -65,6 +75,7 @@ export function CategoriaFormDialog({
 
   useEffect(() => {
     if (open) {
+      setConfirmandoExclusao(false);
       reset({
         nome: categoria?.nome ?? "",
         tipo: categoria?.tipo ?? tipoInicial ?? "despesa",
@@ -90,82 +101,109 @@ export function CategoriaFormDialog({
     }
   }
 
+  function confirmarExclusao() {
+    if (!categoria) return;
+    excluir.mutate(categoria.id, {
+      onSuccess: () => {
+        toast.success(`Categoria "${categoria.nome}" excluída`);
+        onOpenChange(false);
+      },
+      onError: (error) => {
+        setConfirmandoExclusao(false);
+        toast.error(error.message);
+      },
+    });
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <DialogHeader>
-            <DialogTitle>
-              {isEditing ? "Editar categoria" : "Nova categoria"}
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label htmlFor={nomeId}>Nome</Label>
-              <Input
-                id={nomeId}
-                aria-invalid={!!errors.nome}
-                {...register("nome")}
-              />
-              {errors.nome && (
-                <p className="text-sm text-destructive">{errors.nome.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor={tipoId}>Tipo</Label>
-              <Select
-                id={tipoId}
-                aria-invalid={!!errors.tipo}
-                {...register("tipo", {
-                  // RF09: trocar o tipo invalida o subtipo escolhido.
-                  onChange: () =>
-                    setValue("subtipo", "" as CategoriaInput["subtipo"]),
-                })}
-              >
-                <option value="receita">Receita</option>
-                <option value="despesa">Despesa</option>
-              </Select>
-              {errors.tipo && (
-                <p className="text-sm text-destructive">{errors.tipo.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor={subtipoId}>Subtipo</Label>
-              <Select
-                id={subtipoId}
-                aria-invalid={!!errors.subtipo}
-                {...register("subtipo")}
-              >
-                <option value="">Selecione</option>
-                {SUBTIPOS_POR_TIPO[tipoSelecionado].map((subtipo) => (
-                  <option key={subtipo} value={subtipo}>
-                    {SUBTIPO_LABEL[subtipo]}
-                  </option>
-                ))}
-              </Select>
-              {errors.subtipo && (
-                <p className="text-sm text-destructive">{errors.subtipo.message}</p>
-              )}
-            </div>
-          </div>
-
-          <DialogFooter>
+    <SheetFormulario
+      open={open}
+      onOpenChange={onOpenChange}
+      titulo={isEditing ? "Editar categoria" : "Nova categoria"}
+      // O formulário pode abrir de dentro de outro (CategoriaSelect): o submit
+      // não pode subir para o formulário pai pela árvore do React.
+      onSubmit={(event) => {
+        event.stopPropagation();
+        void handleSubmit(onSubmit)(event);
+      }}
+      salvando={isPending}
+      rodapeExtra={
+        isEditing && permitirExcluir && !confirmandoExclusao ? (
+          <Button
+            type="button"
+            variant="destrutivo"
+            size="lg"
+            onClick={() => setConfirmandoExclusao(true)}
+          >
+            <Trash2 className="size-5" />
+            Excluir
+          </Button>
+        ) : undefined
+      }
+    >
+      {confirmandoExclusao && categoria && (
+        <div role="alert" className="flex flex-col gap-4 rounded-[14px] bg-negative-bg p-4">
+          <p className="text-body-l text-text-1 text-pretty">
+            Excluir a categoria &ldquo;{categoria.nome}&rdquo;?
+          </p>
+          <div className="flex gap-2 [&>*]:flex-1">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => setConfirmandoExclusao(false)}
+              disabled={excluir.isPending}
             >
               Cancelar
             </Button>
-            <Button type="submit" disabled={isPending}>
-              {isPending ? "Salvando..." : "Salvar"}
+            <Button
+              type="button"
+              variant="perigo"
+              onClick={confirmarExclusao}
+              carregando={excluir.isPending}
+            >
+              Excluir
             </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          </div>
+        </div>
+      )}
+
+      <Campo>
+        <Label htmlFor={nomeId}>Nome</Label>
+        <Input id={nomeId} aria-invalid={!!errors.nome} {...register("nome")} />
+        <ErroCampo>{errors.nome?.message}</ErroCampo>
+      </Campo>
+
+      <Campo>
+        <Label>Tipo</Label>
+        <Segmentado
+          rotulo="Tipo da categoria"
+          opcoes={[
+            { valor: "despesa", rotulo: "Despesa" },
+            { valor: "receita", rotulo: "Receita" },
+          ]}
+          valor={tipoSelecionado}
+          onChange={(tipo) => {
+            if (tipo === tipoSelecionado) return;
+            setValue("tipo", tipo);
+            // RF09: trocar o tipo invalida o subtipo escolhido.
+            setValue("subtipo", "" as CategoriaInput["subtipo"]);
+          }}
+        />
+        <ErroCampo>{errors.tipo?.message}</ErroCampo>
+      </Campo>
+
+      <Campo>
+        <Label htmlFor={subtipoId}>Subtipo</Label>
+        <Select id={subtipoId} aria-invalid={!!errors.subtipo} {...register("subtipo")}>
+          <option value="">Selecione</option>
+          {SUBTIPOS_POR_TIPO[tipoSelecionado].map((subtipo) => (
+            <option key={subtipo} value={subtipo}>
+              {SUBTIPO_LABEL[subtipo]}
+            </option>
+          ))}
+        </Select>
+        <ErroCampo>{errors.subtipo?.message}</ErroCampo>
+      </Campo>
+    </SheetFormulario>
   );
 }

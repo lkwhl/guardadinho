@@ -5,7 +5,8 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis } f
 import type { ComparacaoCenario } from "@/hooks/use-simulador";
 import { formatarMesLabel } from "@/lib/utils";
 
-const CORES = ["var(--primary)", "#B79A5B", "#B7C9BC", "#8A9A93", "#C97B5F", "#6B8A9A"];
+/** Paleta categórica do DS em ordem fixa (spec 038, RF54) — funciona nos dois temas. */
+const CORES = ["var(--data-1)", "var(--data-2)", "var(--data-3)", "var(--data-4)", "var(--data-5)", "var(--data-6)"];
 
 const formatterMoeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -28,10 +29,11 @@ function TooltipComparacao({
   const dado = payload[0].payload;
 
   return (
-    <div className="rounded-md border border-border bg-card-bg px-3 py-2 text-xs shadow-sm">
-      <p className="font-medium text-ink">{formatarMesLabel(String(dado.mes_referencia))}</p>
+    <div className="rounded-[12px] border border-border bg-surface-raised px-3 py-2 text-caption shadow-2">
+      <p className="font-medium text-text-1">{formatarMesLabel(String(dado.mes_referencia))}</p>
       {cenarios.map(({ cenario }, indice) => (
-        <p key={cenario.id} style={{ color: CORES[indice % CORES.length] }}>
+        <p key={cenario.id} className="flex items-center gap-1.5 text-text-2">
+          <span className="inline-block size-2.5 rounded-[3px]" style={{ backgroundColor: CORES[indice % CORES.length] }} />
           {cenario.nome}: {formatterMoeda.format(Number(dado[cenario.id] ?? 0))}
         </p>
       ))}
@@ -47,7 +49,7 @@ interface ComparacaoChartProps {
 export function ComparacaoChart({ cenarios }: ComparacaoChartProps) {
   if (cenarios.length === 0) {
     return (
-      <p className="text-sm text-ink-muted-text">
+      <p className="text-body-m text-text-3">
         Selecione ao menos um cenário para comparar.
       </p>
     );
@@ -64,11 +66,11 @@ export function ComparacaoChart({ cenarios }: ComparacaoChartProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-4 text-xs text-ink-muted-text">
+      <div className="flex flex-wrap items-center gap-4 text-caption text-text-3">
         {cenarios.map(({ cenario }, indice) => (
           <span key={cenario.id} className="flex items-center gap-1">
             <span
-              className="inline-block size-2 rounded-full"
+              className="inline-block size-2.5 rounded-[3px]"
               style={{ backgroundColor: CORES[indice % CORES.length] }}
             />
             {cenario.nome}
@@ -81,7 +83,7 @@ export function ComparacaoChart({ cenarios }: ComparacaoChartProps) {
           <XAxis
             dataKey="mes_referencia"
             tickFormatter={formatarMesLabel}
-            tick={{ fill: "var(--ink-muted-text)", fontSize: 10 }}
+            tick={{ fill: "var(--text-3)", fontSize: 12 }}
             axisLine={{ stroke: "var(--border)" }}
             tickLine={false}
             minTickGap={24}

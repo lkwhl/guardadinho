@@ -5,14 +5,18 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { ComparacaoChart } from "@/components/simulador/comparacao-chart";
-import { Label } from "@/components/ui/label";
+import { AppBar } from "@/components/ui/app-bar";
+import { Card } from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip";
+import { BannerOffline, EsqueletoLista, EstadoErro, EstadoVazio } from "@/components/ui/estados";
+import { Campo, Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { useCenarios, useComparacaoCenarios } from "@/hooks/use-simulador";
 
 const OPCOES_HORIZONTE = [1, 2, 3, 5, 10];
 
 export default function CompararCenariosPage() {
-  const { data: cenarios, isLoading, isError } = useCenarios();
+  const { data: cenarios, isLoading, isError, refetch, dataUpdatedAt } = useCenarios();
   const [selecionados, setSelecionados] = useState<string[]>([]);
   const [anos, setAnos] = useState(1);
   const meses = anos * 12;
@@ -26,54 +30,54 @@ export default function CompararCenariosPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div>
-        <Link
-          href="/simulador"
-          className="mb-2 inline-flex items-center gap-1 text-sm text-ink-muted-text hover:text-ink"
-        >
-          <ArrowLeft className="size-4" />
-          Voltar ao Simulador
-        </Link>
-        <h1 className="font-serif text-[26px] font-semibold text-ink">Comparar cenários</h1>
-      </div>
+    <>
+      <AppBar
+        titulo="Comparar cenários"
+        inicio={
+          <Link
+            href="/simulador"
+            aria-label="Voltar ao Simulador"
+            title="Voltar ao Simulador"
+            className="flex size-12 shrink-0 items-center justify-center rounded-full text-text-1 hover:bg-divider"
+          >
+            <ArrowLeft className="size-[22px]" />
+          </Link>
+        }
+      />
+      <div className="flex flex-1 flex-col gap-4 pb-6 pt-2">
+        <BannerOffline atualizadoEm={dataUpdatedAt || undefined} />
 
-      {isLoading && <p className="text-sm text-ink-muted-text">Carregando cenários...</p>}
-      {isError && (
-        <p className="text-sm text-destructive">
-          Não foi possível carregar os cenários. Tente novamente.
-        </p>
-      )}
+        {isLoading && <EsqueletoLista linhas={3} />}
+        {isError && <EstadoErro conteudo="os cenários" onTentarDeNovo={() => void refetch()} />}
 
-      {cenarios && cenarios.length === 0 && (
-        <p className="text-sm text-ink-muted-text">
-          Nenhum cenário criado ainda — crie ao menos um no Simulador para comparar.
-        </p>
-      )}
+        {cenarios && cenarios.length === 0 && (
+          <EstadoVazio
+            tracejado
+            titulo="Nenhum cenário ainda"
+            descricao="Crie ao menos um cenário no Simulador para comparar."
+          />
+        )}
 
-      {cenarios && cenarios.length > 0 && (
-        <>
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <fieldset className="flex flex-wrap gap-3">
-              <legend className="mb-2 w-full text-sm font-medium text-ink">
+        {cenarios && cenarios.length > 0 && (
+          <>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-2 text-body-m font-semibold text-text-2">
                 Cenários a comparar
               </legend>
-              {cenarios.map((cenario) => (
-                <label
-                  key={cenario.id}
-                  className="flex min-h-11 items-center gap-2 rounded-[10px] border border-border bg-card-bg px-3 py-2 text-sm text-ink"
-                >
-                  <input
-                    type="checkbox"
-                    checked={selecionados.includes(cenario.id)}
-                    onChange={() => alternarSelecao(cenario.id)}
-                  />
-                  {cenario.nome}
-                </label>
-              ))}
+              <div className="flex flex-wrap gap-2">
+                {cenarios.map((cenario) => (
+                  <Chip
+                    key={cenario.id}
+                    ativo={selecionados.includes(cenario.id)}
+                    onClick={() => alternarSelecao(cenario.id)}
+                  >
+                    {cenario.nome}
+                  </Chip>
+                ))}
+              </div>
             </fieldset>
 
-            <div className="space-y-2">
+            <Campo className="max-w-40">
               <Label htmlFor="horizonte_comparacao">Horizonte</Label>
               <Select
                 id="horizonte_comparacao"
@@ -86,14 +90,18 @@ export default function CompararCenariosPage() {
                   </option>
                 ))}
               </Select>
-            </div>
-          </div>
+            </Campo>
 
-          {isFetching && <p className="text-sm text-ink-muted-text">Calculando comparação...</p>}
-
-          <ComparacaoChart cenarios={comparacao ?? []} />
-        </>
-      )}
-    </div>
+            <Card className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-title-s font-semibold text-text-1">Saldo projetado</h2>
+                {isFetching && <span className="text-caption text-text-3">calculando…</span>}
+              </div>
+              <ComparacaoChart cenarios={comparacao ?? []} />
+            </Card>
+          </>
+        )}
+      </div>
+    </>
   );
 }

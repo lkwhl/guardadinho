@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<script src="./g-icon.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;}
+html{scroll-behavior:smooth;}
+a{color:#2F7049;text-decoration:none;}
+a:hover{color:#245C3C;text-decoration:underline;}
+</style>
+</helmet>
+<div style="--surface-app:#F6F7F3; --surface-card:#FFFFFF; --surface-field:#F6F7F3; --surface-raised:#FFFFFF; --surface-brand:#14301F; --surface-brand-soft:#E4F0E8; --surface-inverse:#1F2E26; --border:#E2E7DE; --border-strong:#C9D6CB; --divider:#EFF2EC; --text-1:#13231B; --text-2:#56635A; --text-3:#67746B; --text-on-brand:#FFFFFF; --text-on-brand-2:#C9D6CB; --text-inverse:#E8EEE9; --action:#14301F; --action-pressed:#0E241A; --action-text:#FFFFFF; --action-tonal:#E4F0E8; --action-tonal-text:#245C3C; --action-inverse:#9CD3AE; --accent:#3E8B5C; --link:#2F7049; --focus:#3E8B5C; --gold:#C9973F; --positive:#2F7049; --positive-bg:#E4F0E8; --positive-fill:#3E8B5C; --negative:#9C4426; --negative-bg:#FCF1EC; --negative-fill:#B5502E; --caution:#87671E; --caution-bg:#F6EFE0; --caution-fill:#C9973F; --info:#2C5F86; --info-bg:#E3EEF6; --info-fill:#3F7FB0; --scrim:rgba(14,36,26,0.48); --shadow-1:0 1px 2px rgba(19,35,27,0.06), 0 1px 1px rgba(19,35,27,0.04); --shadow-2:0 6px 16px rgba(19,35,27,0.12), 0 2px 4px rgba(19,35,27,0.06); --shadow-3:0 -8px 32px rgba(19,35,27,0.16); --d1:#2F8F5E; --d2:#C9973F; --d3:#3F7FB0; --d4:#B5502E; --d5:#9A6FB0; --d6:#7A9A2A; --hero-pago:#9CC5AA; --hero-apagar:#C9973F; --hero-sobra:rgba(255,255,255,0.28);">
+<div style="{{ temaVars }}">
+<div id="inicio" style="min-height:100vh; background:var(--surface-app); color:var(--text-1); font-family:'IBM Plex Sans', system-ui, sans-serif; -webkit-font-smoothing:antialiased; transition:background 200ms, color 200ms;">
+
+  <header style="position:sticky; top:0; z-index:20; background:var(--surface-app); border-bottom:1px solid var(--border);">
+    <div style="max-width:1120px; margin:0 auto; padding:0 clamp(16px, 4vw, 40px); height:60px; display:flex; align-items:center; justify-content:space-between; gap:16px;">
+      <a href="#inicio" style="display:flex; align-items:center; gap:10px; color:var(--text-1); text-decoration:none; min-width:0;">
+        <img src="./assets/guardadinho-favicon.svg" width="28" height="28" alt="" style="display:block;">
+        <span style="font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600;">guardadinho</span>
+        <span style="font-size:13px; color:var(--text-3); padding-left:10px; border-left:1px solid var(--border); white-space:nowrap;">Design System</span>
+      </a>
+      <div role="radiogroup" aria-label="Tema" style="display:flex; padding:4px; gap:4px; border-radius:12px; background:var(--divider); flex-shrink:0;">
+        <button type="button" role="radio" onClick="{{ temaClaro }}" style="display:flex; align-items:center; gap:6px; height:36px; padding:0 12px; border:none; border-radius:9px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; background:{{ claroBg }}; color:{{ claroCor }}; box-shadow:{{ claroSombra }};"><g-icon name="sun" size="16"></g-icon>Claro</button>
+        <button type="button" role="radio" onClick="{{ temaEscuro }}" style="display:flex; align-items:center; gap:6px; height:36px; padding:0 12px; border:none; border-radius:9px; font-family:inherit; font-size:14px; font-weight:600; cursor:pointer; background:{{ escuroBg }}; color:{{ escuroCor }}; box-shadow:{{ escuroSombra }};"><g-icon name="moon" size="16"></g-icon>Escuro</button>
+      </div>
+    </div>
+    <nav style="max-width:1120px; margin:0 auto; padding:0 clamp(16px, 4vw, 40px) 10px; display:flex; gap:6px; overflow-x:auto;">
+      <a href="#principios" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Princípios</a>
+      <a href="#cores" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Cores</a>
+      <a href="#tipografia" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Tipografia</a>
+      <a href="#espaco" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Espaço e forma</a>
+      <a href="#movimento" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Movimento</a>
+      <a href="#componentes" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Componentes</a>
+      <a href="#padroes" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Padrões mobile</a>
+      <a href="#graficos" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Gráficos</a>
+      <a href="#tokens" style="flex-shrink:0; padding:6px 12px; border-radius:999px; border:1px solid var(--border); font-size:13px; color:var(--text-2); text-decoration:none;">Tokens</a>
+    </nav>
+  </header>
+
+  <main style="max-width:1120px; margin:0 auto; padding:0 clamp(16px, 4vw, 40px) 96px;">
+
+    <section style="padding:64px 0 56px; display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:40px; align-items:center;">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">Design System · v1.0 · outubro 2026</p>
+        <h1 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:clamp(34px, 5vw, 48px); line-height:1.1; font-weight:600; letter-spacing:-0.01em; text-wrap:balance;">Clareza sobre o que vem depois, no tamanho do polegar.</h1>
+        <p style="margin:0; font-size:17px; line-height:26px; color:var(--text-2); text-wrap:pretty; max-width:560px;">Fundamentos, componentes e padrões do Guardadinho para o celular. A identidade verde-floresta continua a mesma — cores-âncora, Plex Sans e Source Serif — agora em escalas completas, com papéis semânticos, modo escuro e regras de uso para telas de toque.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
+          <span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:13px; font-weight:600;"><g-icon name="smartphone" size="15"></g-icon>Mobile primeiro · Android</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:13px; font-weight:600;"><g-icon name="sun-moon" size="15"></g-icon>Claro e escuro</span>
+          <span style="display:inline-flex; align-items:center; gap:6px; height:32px; padding:0 12px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:13px; font-weight:600;"><g-icon name="code" size="15"></g-icon>Tokens para Tailwind v4</span>
+        </div>
+      </div>
+      <div style="position:relative; overflow:hidden; border-radius:20px; background:var(--surface-brand); padding:28px; color:var(--text-on-brand); display:flex; flex-direction:column; gap:18px;">
+        <div style="pointer-events:none; position:absolute; right:-64px; top:-96px; width:220px; height:220px; border-radius:50%; background:rgba(62,139,92,0.22);"></div>
+        <div style="position:relative; display:flex; align-items:center; gap:10px;">
+          <img src="./assets/guardadinho-icon.svg" width="44" height="44" alt="" style="display:block; border-radius:10px; box-shadow:0 0 0 1px rgba(255,255,255,0.12);">
+          <span style="font-family:'Source Serif 4', Georgia, serif; font-size:22px; font-weight:600;">guardadinho</span>
+        </div>
+        <div style="position:relative;">
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">Sobra prevista em outubro</p>
+          <p style="margin:4px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:44px; line-height:48px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;">R$ 2.644<span style="font-size:28px;">,30</span></p>
+        </div>
+        <div style="position:relative; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px;">
+            <div style="width:61%; background:var(--hero-pago);"></div>
+            <div style="width:19%; background:var(--hero-apagar);"></div>
+            <div style="flex:1; background:var(--hero-sobra);"></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; column-gap:16px; row-gap:4px; font-size:13px; line-height:18px; color:var(--text-on-brand-2);">
+            <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:2px; background:var(--hero-pago);"></span>Pago R$ 8.255,90</span>
+            <span style="display:flex; align-items:center; gap:6px;"><span style="width:8px; height:8px; border-radius:2px; background:var(--hero-apagar);"></span>A pagar R$ 2.679,80</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="principios" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">01 · Princípios</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Quatro regras para decidir</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:10px;">
+          <span style="width:40px; height:40px; border-radius:12px; background:var(--surface-brand-soft); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="telescope" size="20"></g-icon></span>
+          <p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">O futuro vem primeiro</p>
+          <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2); text-wrap:pretty;">A primeira informação de qualquer tela é quanto vai sobrar. O que já saiu é contexto, não manchete.</p>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:10px;">
+          <span style="width:40px; height:40px; border-radius:12px; background:var(--surface-brand-soft); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="pointer" size="20"></g-icon></span>
+          <p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Ao alcance do polegar</p>
+          <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2); text-wrap:pretty;">Ações principais na metade de baixo da tela. Todo alvo de toque tem pelo menos 48 × 48 px.</p>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:10px;">
+          <span style="width:40px; height:40px; border-radius:12px; background:var(--surface-brand-soft); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="align-horizontal-justify-start" size="20"></g-icon></span>
+          <p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Uma ação, um lugar</p>
+          <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2); text-wrap:pretty;">Em listas, confirmar fica sempre à esquerda e o valor sempre à direita. Editar, pausar e excluir moram no detalhe.</p>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:10px;">
+          <span style="width:40px; height:40px; border-radius:12px; background:var(--surface-brand-soft); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="keyboard" size="20"></g-icon></span>
+          <p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">O teclado não esconde nada</p>
+          <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2); text-wrap:pretty;">Valores usam um teclado numérico próprio. Formulários com texto ocupam a tela e a ação principal fica acima do teclado.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="cores" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">02 · Cores</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Verde-floresta, em escala</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">As cinco cores-âncora do app atual viraram escalas. Componentes nunca usam a escala direto: usam os papéis semânticos abaixo, que trocam de valor no modo escuro.</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:28px;">
+        <sc-for list="{{ escalas }}" as="e" hint-placeholder-count="4">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div style="display:flex; align-items:baseline; justify-content:space-between; gap:4px 16px; flex-wrap:wrap;">
+              <p style="margin:0; font-size:15px; line-height:20px; font-weight:600;">{{ e.nome }}</p>
+              <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">{{ e.uso }}</p>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:6px;">
+              <sc-for list="{{ e.passos }}" as="p">
+                <div style="height:78px; box-sizing:border-box; border-radius:10px; padding:8px; display:flex; flex-direction:column; justify-content:space-between; background:{{ p.hex }}; color:{{ p.txt }}; box-shadow:inset 0 0 0 1px rgba(19,35,27,0.08);">
+                  <span style="font-size:12px; line-height:16px; font-weight:600;">{{ p.passo }}</span>
+                  <span style="font-family:'IBM Plex Mono', ui-monospace, monospace; font-size:12px; line-height:16px;">{{ p.hex }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <h3 style="margin:48px 0 6px; font-size:20px; line-height:26px; font-family:'Source Serif 4', Georgia, serif; font-weight:600;">Papéis semânticos</h3>
+      <p style="margin:0 0 20px; font-size:14px; line-height:20px; color:var(--text-2); max-width:640px; text-wrap:pretty;">Contraste medido contra a superfície onde o token é usado (claro / escuro). Texto pequeno sempre ≥ 4,5:1.</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+        <sc-for list="{{ semanticos }}" as="g" hint-placeholder-count="4">
+          <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+            <div style="display:grid; grid-template-columns:minmax(0, 1fr) 56px 56px; gap:12px; padding:12px 16px; background:var(--surface-field); font-size:12px; line-height:16px; font-weight:600; color:var(--text-3);">
+              <span>{{ g.grupo }}</span><span style="text-align:center;">Claro</span><span style="text-align:center;">Escuro</span>
+            </div>
+            <sc-for list="{{ g.itens }}" as="t">
+              <div style="display:grid; grid-template-columns:minmax(0, 1fr) 56px 56px; gap:12px; align-items:center; padding:12px 16px; border-top:1px solid var(--divider);">
+                <div style="min-width:0;">
+                  <p style="margin:0; font-family:'IBM Plex Mono', ui-monospace, monospace; font-size:13px; line-height:18px; color:var(--text-1);">{{ t.token }}</p>
+                  <p style="margin:2px 0 0; font-size:12px; line-height:16px; color:var(--text-3);">{{ t.uso }}</p>
+                </div>
+                <div style="height:36px; border-radius:8px; background:{{ t.claro }}; box-shadow:inset 0 0 0 1px rgba(19,35,27,0.12);"></div>
+                <div style="height:36px; border-radius:8px; background:{{ t.escuro }}; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.1);"></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+
+      <h3 style="margin:48px 0 6px; font-size:20px; line-height:26px; font-family:'Source Serif 4', Georgia, serif; font-weight:600;">Dados</h3>
+      <p style="margin:0 0 20px; font-size:14px; line-height:20px; color:var(--text-2); max-width:640px; text-wrap:pretty;">Paleta categórica herdada da spec 029, com versão clara para o modo escuro. Ordem fixa; acima de seis séries, agrupe em “Outras”.</p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <p style="margin:0; font-size:13px; line-height:18px; font-weight:600; color:var(--text-2);">Categórica · claro / escuro</p>
+          <div style="display:grid; grid-template-columns:repeat(6, 1fr); gap:6px;">
+            <sc-for list="{{ dados }}" as="d">
+              <div style="display:flex; flex-direction:column; gap:4px;">
+                <div style="height:32px; border-radius:8px 8px 0 0; background:{{ d.claro }};"></div>
+                <div style="height:32px; border-radius:0 0 8px 8px; background:{{ d.escuro }};"></div>
+                <span style="font-size:12px; line-height:16px; color:var(--text-3); text-align:center;">{{ d.n }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <p style="margin:0; font-size:13px; line-height:18px; font-weight:600; color:var(--text-2);">Codificação de tempo</p>
+          <div style="display:flex; align-items:flex-end; gap:16px; height:64px;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:28px; height:44px; border-radius:6px 6px 2px 2px; background:var(--accent);"></div><span style="font-size:12px; color:var(--text-3);">Realizado</span></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:28px; height:52px; box-sizing:border-box; border-radius:6px 6px 2px 2px; background:var(--surface-brand); outline:2px solid var(--gold); outline-offset:2px;"></div><span style="font-size:12px; color:var(--text-3);">Mês atual</span></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:28px; height:56px; box-sizing:border-box; border-radius:6px 6px 2px 2px; background:repeating-linear-gradient(135deg, var(--surface-brand-soft) 0 4px, var(--border-strong) 4px 6px); border:1.5px solid var(--accent);"></div><span style="font-size:12px; color:var(--text-3);">Previsto</span></div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:6px;"><div style="width:28px; height:20px; box-sizing:border-box; border-radius:6px 6px 2px 2px; border:1.5px dashed var(--border-strong);"></div><span style="font-size:12px; color:var(--text-3);">Sem projeção</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tipografia" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">03 · Tipografia</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Serifa para valores, Plex para o resto</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">Source Serif 4 dá voz aos números e títulos; IBM Plex Sans cuida da interface. Corpo nunca abaixo de 16 px em campos (evita zoom no Android) e nunca abaixo de 12 px em legendas.</p>
+      </div>
+      <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Display</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Serif 600 · 44/48 · −1%</p></div>
+          <p style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:44px; line-height:48px; font-weight:600; letter-spacing:-0.01em; font-variant-numeric:lining-nums tabular-nums;">R$ 2.644<span style="font-size:28px;">,30</span></p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Título XL</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Serif 600 · 32/38</p></div>
+          <p style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">R$ 83.936,00</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Título L</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Serif 600 · 26/32 · título de tela</p></div>
+          <p style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:26px; line-height:32px; font-weight:600;">Aqui está como você está indo</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Título M</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Serif 600 · 20/26 · sheets e seções</p></div>
+          <p style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:20px; line-height:26px; font-weight:600;">Confirmar pagamento</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Título S</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Sans 600 · 17/24 · cards</p></div>
+          <p style="margin:0; font-size:17px; line-height:24px; font-weight:600;">Vence esta semana</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Corpo L</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Sans 400 · 16/24 · padrão, campos</p></div>
+          <p style="margin:0; font-size:16px; line-height:24px;">Contas variáveis usam a média dos últimos pagamentos.</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Corpo M</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Sans 400 · 14/20 · apoio</p></div>
+          <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2);">Vence sex, 17 · Luz · estimado pela média</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px; border-bottom:1px solid var(--divider);">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Rótulo</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Sans 600 · 15/20 · botões</p></div>
+          <p style="margin:0; font-size:15px; line-height:20px; font-weight:600;">Confirmar pagamento</p>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px 24px; align-items:center; padding:20px;">
+          <div><p style="margin:0; font-size:14px; font-weight:600;">Legenda</p><p style="margin:2px 0 0; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">Sans 500 · 12/16 · mínimo</p></div>
+          <p style="margin:0; font-size:12px; line-height:16px; font-weight:500; color:var(--text-3);">Atualizado às 9:12 · 2 meses sem projeção</p>
+        </div>
+      </div>
+      <div style="margin-top:16px; display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:12px;">
+          <p style="margin:0; font-size:15px; font-weight:600;">Valores em listas</p>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Algarismos tabulares, sempre alinhados à direita e com centavos.</p>
+          <div style="display:flex; flex-direction:column; font-variant-numeric:tabular-nums; font-size:16px; line-height:24px;">
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--divider);"><span>Internet</span><span style="font-weight:600;">R$ 119,90</span></div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--divider);"><span>Financiamento do carro</span><span style="font-weight:600;">R$ 1.120,00</span></div>
+            <div style="display:flex; justify-content:space-between; padding:6px 0;"><span>Aluguel</span><span style="font-weight:600;">R$ 2.400,00</span></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:12px;">
+          <p style="margin:0; font-size:15px; font-weight:600;">Tom da escrita</p>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Acolhedor nos destaques, direto nas ações.</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:14px; line-height:20px;">
+            <div style="border-radius:10px; background:var(--surface-brand-soft); padding:12px;"><p style="margin:0 0 4px; font-size:12px; font-weight:600; color:var(--action-tonal-text);">Destaque</p>“Vai sobrar R$ 2.644,30 este mês.”</div>
+            <div style="border-radius:10px; background:var(--surface-field); padding:12px;"><p style="margin:0 0 4px; font-size:12px; font-weight:600; color:var(--text-3);">Ação</p>“Confirmar pagamento”, “Gerar projeção”</div>
+            <div style="border-radius:10px; background:var(--surface-field); padding:12px;"><p style="margin:0 0 4px; font-size:12px; font-weight:600; color:var(--text-3);">Vazio</p>“Nenhuma conta para pagar esta semana.”</div>
+            <div style="border-radius:10px; background:var(--negative-bg); padding:12px;"><p style="margin:0 0 4px; font-size:12px; font-weight:600; color:var(--negative);">Erro</p>“Não deu para salvar. Tente de novo.”</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="espaco" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">04 · Espaço e forma</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Grade de 4 px, cantos generosos</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">Margem lateral de 20 px no celular. Cards são planos com borda; sombra só para o que flutua (FAB, sheet, menu).</p>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:8px;">
+          <p style="margin:0 0 6px; font-size:15px; font-weight:600;">Espaçamento</p>
+          <sc-for list="{{ espacos }}" as="s" hint-placeholder-count="10">
+            <div style="display:grid; grid-template-columns:76px 40px 1fr; align-items:center; gap:10px;">
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--text-3);">{{ s.token }}</span>
+              <span style="font-size:13px; font-variant-numeric:tabular-nums;">{{ s.px }}</span>
+              <div style="height:12px; border-radius:3px; background:var(--accent); width:{{ s.largura }};"></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:15px; font-weight:600;">Layout mobile e zona do polegar</p>
+          <div style="display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap;">
+            <div style="position:relative; width:150px; height:300px; border-radius:22px; border:6px solid var(--border-strong); overflow:hidden; background:linear-gradient(180deg, var(--negative-bg) 0%, var(--caution-bg) 38%, var(--positive-bg) 62%); flex-shrink:0;">
+              <div style="position:absolute; left:0; right:0; top:0; height:22px; background:var(--surface-card); border-bottom:1px solid var(--border); font-size:9px; display:flex; align-items:center; padding-left:8px; color:var(--text-3);">App bar 56</div>
+              <div style="position:absolute; left:8px; top:30px; bottom:40px; width:0; border-left:1px dashed var(--text-3);"></div>
+              <div style="position:absolute; right:8px; top:30px; bottom:40px; width:0; border-left:1px dashed var(--text-3);"></div>
+              <div style="position:absolute; right:10px; bottom:42px; height:18px; width:52px; border-radius:7px; background:var(--action);"></div>
+              <div style="position:absolute; left:0; right:0; bottom:0; height:30px; background:var(--surface-card); border-top:1px solid var(--border); font-size:9px; display:flex; align-items:center; justify-content:center; color:var(--text-3);">Navegação 64</div>
+            </div>
+            <div style="flex:1; min-width:150px; display:flex; flex-direction:column; gap:10px; font-size:13px; line-height:18px; color:var(--text-2);">
+              <span style="display:flex; gap:8px;"><span style="width:12px; height:12px; border-radius:3px; background:var(--positive-bg); box-shadow:inset 0 0 0 1px var(--positive); flex-shrink:0; margin-top:3px;"></span>Fácil: confirmar, salvar, FAB, navegação.</span>
+              <span style="display:flex; gap:8px;"><span style="width:12px; height:12px; border-radius:3px; background:var(--caution-bg); box-shadow:inset 0 0 0 1px var(--caution); flex-shrink:0; margin-top:3px;"></span>Alcançável: listas, filtros, leitura.</span>
+              <span style="display:flex; gap:8px;"><span style="width:12px; height:12px; border-radius:3px; background:var(--negative-bg); box-shadow:inset 0 0 0 1px var(--negative); flex-shrink:0; margin-top:3px;"></span>Difícil: só título, voltar e menu de opções.</span>
+              <span style="padding-top:6px; border-top:1px solid var(--divider);">Margens 20 · alvo mínimo 48 · FAB a 16 da borda, acima da navegação.</span>
+            </div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:15px; font-weight:600;">Raios</p>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+            <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:6px; background:var(--surface-brand-soft); border:1px solid var(--border-strong);"></div><span style="font-size:12px; color:var(--text-3);">xs · 6 · badge quadrado</span></div>
+            <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:10px; background:var(--surface-brand-soft); border:1px solid var(--border-strong);"></div><span style="font-size:12px; color:var(--text-3);">sm · 10 · botão compacto</span></div>
+            <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:14px; background:var(--surface-brand-soft); border:1px solid var(--border-strong);"></div><span style="font-size:12px; color:var(--text-3);">md · 14 · card, campo, botão</span></div>
+            <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:20px; background:var(--surface-brand-soft); border:1px solid var(--border-strong);"></div><span style="font-size:12px; color:var(--text-3);">lg · 20 · card de destaque</span></div>
+            <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:28px 28px 0 0; background:var(--surface-brand-soft); border:1px solid var(--border-strong); border-bottom:0;"></div><span style="font-size:12px; color:var(--text-3);">xl · 28 · topo do sheet</span></div>
+            <div style="display:flex; flex-direction:column; gap:6px;"><div style="height:56px; border-radius:999px; background:var(--surface-brand-soft); border:1px solid var(--border-strong);"></div><span style="font-size:12px; color:var(--text-3);">full · chips, badges</span></div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-field); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:15px; font-weight:600;">Elevação</p>
+          <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;">
+            <div style="height:72px; border-radius:14px; background:var(--surface-card); border:1px solid var(--border); display:flex; flex-direction:column; justify-content:center; padding:0 14px;"><span style="font-size:13px; font-weight:600;">0 · borda</span><span style="font-size:12px; color:var(--text-3);">cards, listas</span></div>
+            <div style="height:72px; border-radius:14px; background:var(--surface-card); box-shadow:var(--shadow-1); display:flex; flex-direction:column; justify-content:center; padding:0 14px;"><span style="font-size:13px; font-weight:600;">1 · sutil</span><span style="font-size:12px; color:var(--text-3);">segmento ativo</span></div>
+            <div style="height:72px; border-radius:14px; background:var(--surface-raised); box-shadow:var(--shadow-2); display:flex; flex-direction:column; justify-content:center; padding:0 14px;"><span style="font-size:13px; font-weight:600;">2 · flutuante</span><span style="font-size:12px; color:var(--text-3);">FAB, menu</span></div>
+            <div style="height:72px; border-radius:14px; background:var(--surface-raised); box-shadow:var(--shadow-3); display:flex; flex-direction:column; justify-content:center; padding:0 14px;"><span style="font-size:13px; font-weight:600;">3 · sheet</span><span style="font-size:12px; color:var(--text-3);">sombra para cima</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="movimento" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">05 · Movimento</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Rápido, sem pular</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">Movimento só para explicar de onde algo veio. Sem bounce. Com “reduzir movimento” ativo, tudo vira fade de 1 ms.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; background:var(--surface-field); font-size:12px; font-weight:600; color:var(--text-3);"><span>Token</span><span>Valor</span><span>Uso</span></div>
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--divider); font-size:13px; line-height:18px;"><span style="font-family:'IBM Plex Mono', monospace;">--dur-1</span><span>120 ms</span><span style="color:var(--text-2);">Toque, switch, check</span></div>
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--divider); font-size:13px; line-height:18px;"><span style="font-family:'IBM Plex Mono', monospace;">--dur-2</span><span>200 ms</span><span style="color:var(--text-2);">Cor, fade, troca de aba</span></div>
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--divider); font-size:13px; line-height:18px;"><span style="font-family:'IBM Plex Mono', monospace;">--dur-3</span><span>320 ms</span><span style="color:var(--text-2);">Sheet entrando (saída: 240 ms)</span></div>
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--divider); font-size:13px; line-height:18px;"><span style="font-family:'IBM Plex Mono', monospace;">--ease-standard</span><span>.2, 0, 0, 1</span><span style="color:var(--text-2);">Entradas e mudanças de estado</span></div>
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--divider); font-size:13px; line-height:18px;"><span style="font-family:'IBM Plex Mono', monospace;">--ease-exit</span><span>.3, 0, 1, 1</span><span style="color:var(--text-2);">Saídas</span></div>
+          <div style="display:grid; grid-template-columns:110px 80px 1fr; gap:12px; padding:12px 16px; border-top:1px solid var(--divider); font-size:13px; line-height:18px;"><span style="font-family:'IBM Plex Mono', monospace;">pressionar</span><span>scale .98</span><span style="color:var(--text-2);">Botões e linhas, com --action-pressed</span></div>
+        </div>
+        <div style="position:relative; height:280px; border:1px solid var(--border); border-radius:14px; background:var(--surface-field); overflow:hidden;">
+          <div style="padding:20px; display:flex; flex-direction:column; gap:10px; align-items:flex-start;">
+            <p style="margin:0; font-size:15px; font-weight:600;">Sheet · 320 ms · ease-standard</p>
+            <button type="button" onClick="{{ alternarSheetDemo }}" style="height:48px; padding:0 20px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer;">{{ sheetDemoRotulo }}</button>
+          </div>
+          <div style="position:absolute; inset:0; background:var(--scrim); pointer-events:none; opacity:{{ sheetDemoScrim }}; transition:opacity 200ms;"></div>
+          <div style="position:absolute; left:0; right:0; bottom:0; height:150px; box-sizing:border-box; border-radius:28px 28px 0 0; background:var(--surface-raised); box-shadow:var(--shadow-3); padding:8px 20px 20px; transform:{{ sheetDemoY }}; transition:{{ sheetDemoTransicao }};">
+            <div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto 14px;"></div>
+            <p style="margin:0 0 6px; font-family:'Source Serif 4', Georgia, serif; font-size:20px; font-weight:600;">Confirmar pagamento</p>
+            <p style="margin:0; font-size:14px; color:var(--text-2);">Entra de baixo, de onde o polegar está.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="componentes" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">06 · Componentes</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Peças com todos os estados</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">Os itens marcados como interativos respondem ao toque. Alterne o tema no topo para ver o modo escuro.</p>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+
+        <div style="grid-column:1 / -1; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;"><p style="margin:0; font-size:17px; font-weight:600;">Botões</p><p style="margin:0; font-size:13px; color:var(--text-3);">Grande 52 · Médio 48 · Compacto 36 (área de toque 48)</p></div>
+          <div style="overflow-x:auto;">
+            <div style="display:grid; grid-template-columns:90px repeat(4, minmax(150px, 1fr)); gap:12px; align-items:center; min-width:720px;">
+              <span></span>
+              <span style="font-size:12px; font-weight:600; color:var(--text-3);">Padrão</span>
+              <span style="font-size:12px; font-weight:600; color:var(--text-3);">Pressionado</span>
+              <span style="font-size:12px; font-weight:600; color:var(--text-3);">Desativado</span>
+              <span style="font-size:12px; font-weight:600; color:var(--text-3);">Carregando</span>
+
+              <span style="font-size:13px; font-weight:600;">Primário</span>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;"><g-icon name="check" size="18"></g-icon>Confirmar</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action-pressed); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; transform:scale(0.98);"><g-icon name="check" size="18"></g-icon>Confirmar</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; opacity:0.38;"><g-icon name="check" size="18"></g-icon>Confirmar</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px;"><span style="width:16px; height:16px; box-sizing:border-box; border-radius:50%; border:2px solid currentColor; border-right-color:transparent;"></span>Salvando…</button>
+
+              <span style="font-size:13px; font-weight:600;">Tonal</span>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action-tonal); color:var(--action-tonal-text); font-family:inherit; font-size:15px; font-weight:600;">Gerar projeção</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-family:inherit; font-size:15px; font-weight:600; transform:scale(0.98); box-shadow:inset 0 0 0 100px rgba(36,92,60,0.1);">Gerar projeção</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action-tonal); color:var(--action-tonal-text); font-family:inherit; font-size:15px; font-weight:600; opacity:0.38;">Gerar projeção</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--action-tonal); color:var(--action-tonal-text); font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:10px;"><span style="width:16px; height:16px; box-sizing:border-box; border-radius:50%; border:2px solid currentColor; border-right-color:transparent;"></span>Gerando…</button>
+
+              <span style="font-size:13px; font-weight:600;">Contorno</span>
+              <button type="button" style="height:48px; border:1px solid var(--border-strong); border-radius:14px; background:var(--surface-card); color:var(--text-1); font-family:inherit; font-size:15px; font-weight:600;">Cancelar</button>
+              <button type="button" style="height:48px; border:1px solid var(--border-strong); border-radius:14px; background:var(--divider); color:var(--text-1); font-family:inherit; font-size:15px; font-weight:600; transform:scale(0.98);">Cancelar</button>
+              <button type="button" style="height:48px; border:1px solid var(--border-strong); border-radius:14px; background:var(--surface-card); color:var(--text-1); font-family:inherit; font-size:15px; font-weight:600; opacity:0.38;">Cancelar</button>
+              <span style="font-size:12px; color:var(--text-3);">—</span>
+
+              <span style="font-size:13px; font-weight:600;">Texto</span>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:transparent; color:var(--link); font-family:inherit; font-size:15px; font-weight:600;">Ver todas</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--divider); color:var(--link); font-family:inherit; font-size:15px; font-weight:600;">Ver todas</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:transparent; color:var(--link); font-family:inherit; font-size:15px; font-weight:600; opacity:0.38;">Ver todas</button>
+              <span style="font-size:12px; color:var(--text-3);">—</span>
+
+              <span style="font-size:13px; font-weight:600;">Destrutivo</span>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--negative-bg); color:var(--negative); font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px;"><g-icon name="trash-2" size="18"></g-icon>Excluir</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--negative-fill); color:#FFFFFF; font-family:inherit; font-size:15px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:8px; transform:scale(0.98);"><g-icon name="trash-2" size="18"></g-icon>Excluir</button>
+              <button type="button" style="height:48px; border:none; border-radius:14px; background:var(--negative-bg); color:var(--negative); font-family:inherit; font-size:15px; font-weight:600; opacity:0.38; display:flex; align-items:center; justify-content:center; gap:8px;"><g-icon name="trash-2" size="18"></g-icon>Excluir</button>
+              <span style="font-size:12px; color:var(--text-3);">—</span>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--divider);">
+            <button type="button" style="height:52px; padding:0 28px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:16px; font-weight:600;">Grande · 52</button>
+            <button type="button" style="height:48px; padding:0 20px; border:none; border-radius:14px; background:var(--action); color:var(--action-text); font-family:inherit; font-size:15px; font-weight:600;">Médio · 48</button>
+            <button type="button" style="height:36px; padding:0 14px; border:none; border-radius:10px; background:var(--action-tonal); color:var(--action-tonal-text); font-family:inherit; font-size:14px; font-weight:600;">Compacto · 36</button>
+            <span style="display:flex; align-items:center; gap:4px;">
+              <span style="width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text-1);"><g-icon name="ellipsis-vertical" size="22"></g-icon></span>
+              <span style="width:48px; height:48px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--text-1); background:var(--divider);"><g-icon name="ellipsis-vertical" size="22"></g-icon></span>
+              <span style="font-size:12px; color:var(--text-3);">Ícone 48 · pressionado</span>
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:8px; height:56px; padding:0 20px 0 16px; border-radius:18px; background:var(--action); color:var(--action-text); box-shadow:var(--shadow-2); font-size:15px; font-weight:600;"><g-icon name="plus" size="22"></g-icon>Nova despesa</span>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Campos</p>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label style="font-size:13px; line-height:16px; font-weight:500; color:var(--text-2);">Descrição</label>
+            <div style="height:52px; box-sizing:border-box; display:flex; align-items:center; padding:0 16px; border-radius:14px; border:1px solid var(--border); background:var(--surface-field); font-size:16px; color:var(--text-3);">Ex.: conserto da geladeira</div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label style="font-size:13px; line-height:16px; font-weight:600; color:var(--link);">Descrição · foco</label>
+            <div style="height:52px; box-sizing:border-box; display:flex; align-items:center; padding:0 15px; border-radius:14px; border:2px solid var(--focus); background:var(--surface-card); font-size:16px; color:var(--text-1);">Conserto da geladeira<span style="width:2px; height:22px; background:var(--focus); margin-left:2px;"></span></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <label style="font-size:13px; line-height:16px; font-weight:500; color:var(--negative);">Categoria · erro</label>
+            <div style="height:52px; box-sizing:border-box; display:flex; align-items:center; justify-content:space-between; padding:0 15px; border-radius:14px; border:2px solid var(--negative-fill); background:var(--surface-field); font-size:16px; color:var(--text-3);">Selecione<g-icon name="chevron-down" size="20"></g-icon></div>
+            <span style="display:flex; align-items:center; gap:6px; font-size:13px; line-height:18px; color:var(--negative);"><g-icon name="circle-alert" size="15"></g-icon>Escolha uma categoria para salvar.</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px; opacity:0.5;">
+            <label style="font-size:13px; line-height:16px; font-weight:500; color:var(--text-2);">Data prevista · bloqueado</label>
+            <div style="height:52px; box-sizing:border-box; display:flex; align-items:center; gap:10px; padding:0 16px; border-radius:14px; border:1px solid var(--border); background:var(--surface-field); font-size:16px; color:var(--text-2);"><g-icon name="lock" size="18"></g-icon>17/10/2026</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><p style="margin:0; font-size:17px; font-weight:600;">Valor + teclado próprio</p><span style="font-size:12px; color:var(--link); font-weight:600;">interativo</span></div>
+          <div style="text-align:center; padding:6px 0;">
+            <p style="margin:0; font-size:13px; color:var(--text-3);">Valor pago</p>
+            <p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:40px; line-height:48px; font-weight:600; font-variant-numeric:lining-nums tabular-nums;"><span style="font-size:22px; color:var(--text-2);">R$ </span>{{ tecladoValor }}</p>
+            <span style="display:inline-flex; margin-top:6px; height:28px; align-items:center; padding:0 10px; border-radius:999px; background:var(--caution-bg); color:var(--caution); font-size:12px; font-weight:600;">Previsto R$ 286,40 · média de 3 meses</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;">
+            <sc-for list="{{ teclas }}" as="k" hint-placeholder-count="12">
+              <button type="button" onClick="{{ k.tocar }}" aria-label="{{ k.rotulo }}" style="height:52px; border:none; border-radius:14px; background:var(--surface-field); color:var(--text-1); font-family:inherit; font-size:22px; font-weight:500; display:flex; align-items:center; justify-content:center; cursor:pointer;">
+                <sc-if value="{{ k.apagar }}"><g-icon name="delete" size="22"></g-icon></sc-if>
+                <sc-if value="{{ k.digito }}">{{ k.rotulo }}</sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><p style="margin:0; font-size:17px; font-weight:600;">Seleção</p><span style="font-size:12px; color:var(--link); font-weight:600;">interativo</span></div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span style="font-size:12px; font-weight:600; color:var(--text-3);">Segmentado</span>
+            <div style="display:flex; padding:4px; gap:4px; border-radius:14px; background:var(--divider);">
+              <sc-for list="{{ segmentos }}" as="sg">
+                <button type="button" onClick="{{ sg.ir }}" style="flex:1; height:40px; border:none; border-radius:11px; font-family:inherit; font-size:14px; cursor:pointer; background:{{ sg.bg }}; color:{{ sg.cor }}; font-weight:{{ sg.peso }}; box-shadow:{{ sg.sombra }}; transition:background 200ms;">{{ sg.rotulo }}</button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span style="font-size:12px; font-weight:600; color:var(--text-3);">Chips de filtro</span>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <sc-for list="{{ chips }}" as="c">
+                <button type="button" onClick="{{ c.ir }}" style="display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 14px; border-radius:999px; font-family:inherit; font-size:14px; font-weight:500; cursor:pointer; border:1px solid {{ c.borda }}; background:{{ c.bg }}; color:{{ c.cor }};">{{ c.rotulo }}<sc-if value="{{ c.temContagem }}"><span style="min-width:20px; height:20px; padding:0 6px; box-sizing:border-box; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; background:{{ c.contBg }}; color:{{ c.contCor }};">{{ c.contagem }}</span></sc-if></button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:24px;">
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-3);">Switch</span>
+              <button type="button" role="switch" onClick="{{ alternarSwitch }}" style="display:flex; align-items:center; gap:12px; min-height:48px; border:none; background:none; padding:0; font-family:inherit; font-size:15px; color:var(--text-1); cursor:pointer;">
+                <span style="position:relative; width:52px; height:32px; border-radius:16px; background:{{ switchTrilho }}; transition:background 120ms;"><span style="position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#FFFFFF; box-shadow:0 1px 2px rgba(0,0,0,0.2); transform:{{ switchBola }}; transition:transform 120ms cubic-bezier(.2,0,0,1);"></span></span>
+                Essencial na reserva
+              </button>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <span style="font-size:12px; font-weight:600; color:var(--text-3);">Check de pagamento</span>
+              <div style="display:flex; align-items:center; gap:2px;">
+                <span title="A pagar" style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; border:2px solid var(--border-strong);"></span></span>
+                <span title="Vence hoje" style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; border:2px solid var(--caution-fill);"></span></span>
+                <span title="Atrasada" style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; border:2px solid var(--negative-fill); background:var(--negative-bg);"></span></span>
+                <span title="Receber" style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; border:2px dashed var(--accent);"></span></span>
+                <span title="Pago" style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><span style="width:26px; height:26px; border-radius:50%; background:var(--positive-fill); color:#FFFFFF; display:flex; align-items:center; justify-content:center;"><g-icon name="check" size="16" stroke="3"></g-icon></span></span>
+              </div>
+              <span style="font-size:12px; color:var(--text-3);">a pagar · hoje · atrasada · receber · pago</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Status</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span style="display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 9px; border-radius:999px; background:var(--positive-bg); color:var(--positive); font-size:12px; font-weight:600;"><g-icon name="check" size="13" stroke="2.5"></g-icon>Pago</span>
+            <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; background:var(--caution-bg); color:var(--caution); font-size:12px; font-weight:600;">A pagar</span>
+            <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; background:var(--caution-bg); color:var(--caution); font-size:12px; font-weight:600;">Vence hoje</span>
+            <span style="display:inline-flex; align-items:center; gap:4px; height:24px; padding:0 9px; border-radius:999px; background:var(--negative-bg); color:var(--negative); font-size:12px; font-weight:600;"><g-icon name="clock-alert" size="13"></g-icon>Atrasada 3 dias</span>
+            <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; background:var(--info-bg); color:var(--info); font-size:12px; font-weight:600;">Projetado</span>
+            <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; background:var(--surface-brand-soft); color:var(--action-tonal-text); font-size:12px; font-weight:600;">Essencial</span>
+            <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; background:var(--divider); color:var(--text-2); font-size:12px; font-weight:600;">Variável</span>
+            <span style="display:inline-flex; align-items:center; height:24px; padding:0 9px; border-radius:999px; border:1px dashed var(--border-strong); color:var(--text-3); font-size:12px; font-weight:600;">Sem projeção</span>
+          </div>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3); text-wrap:pretty;">Cor nunca é o único sinal: atraso tem ícone e texto, pago tem check.</p>
+          <div style="display:flex; flex-direction:column; gap:10px; padding-top:12px; border-top:1px solid var(--divider);">
+            <span style="font-size:12px; font-weight:600; color:var(--text-3);">Progresso</span>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Parcelas pagas</span><span style="font-variant-numeric:tabular-nums; color:var(--text-2);">8 de 36</span></div>
+              <div style="height:6px; border-radius:3px; background:var(--divider); overflow:hidden;"><div style="width:22%; height:100%; border-radius:3px; background:var(--accent);"></div></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; font-size:13px;"><span>Mês: pago · a pagar · sobra</span></div>
+              <div style="display:flex; height:10px; border-radius:5px; overflow:hidden; gap:2px;"><div style="width:61%; background:var(--accent);"></div><div style="width:19%; background:var(--caution-fill);"></div><div style="flex:1; background:var(--surface-brand-soft); box-shadow:inset 0 0 0 1px var(--border-strong);"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="grid-column:1 / -1; border:1px solid var(--border); border-radius:14px; background:var(--surface-field); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;"><p style="margin:0; font-size:17px; font-weight:600;">Linhas de lista</p><p style="margin:0; font-size:13px; color:var(--text-3);">Ação à esquerda (48), conteúdo flexível, valor à direita. Toque na linha abre o detalhe.</p></div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <div style="display:flex; align-items:center; min-height:68px; padding:6px 16px 6px 4px; gap:4px;">
+                <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; border:2px solid var(--negative-fill); background:var(--negative-bg);"></span></span>
+                <div style="flex:1; min-width:0;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:500; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;">Água</p><p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--negative); font-weight:500;">Atrasada 3 dias · <span style="color:var(--text-3); font-weight:400;">estimado</span></p></div>
+                <span style="font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">R$ 94,70</span>
+              </div>
+              <div style="height:1px; background:var(--divider); margin-left:56px;"></div>
+              <div style="display:flex; align-items:center; min-height:68px; padding:6px 16px 6px 4px; gap:4px;">
+                <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span style="width:26px; height:26px; box-sizing:border-box; border-radius:50%; border:2px solid var(--caution-fill);"></span></span>
+                <div style="flex:1; min-width:0;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:500;">Internet</p><p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--caution); font-weight:500;">Vence hoje</p></div>
+                <span style="font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">R$ 119,90</span>
+              </div>
+              <div style="height:1px; background:var(--divider); margin-left:56px;"></div>
+              <div style="display:flex; align-items:center; min-height:68px; padding:6px 16px 6px 4px; gap:4px;">
+                <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><span style="width:26px; height:26px; border-radius:50%; background:var(--positive-fill); color:#FFFFFF; display:flex; align-items:center; justify-content:center;"><g-icon name="check" size="16" stroke="3"></g-icon></span></span>
+                <div style="flex:1; min-width:0;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:500; color:var(--text-2);">Aluguel</p><p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--text-3);">Pago em 05/10</p></div>
+                <span style="font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--text-2);">R$ 2.400,00</span>
+              </div>
+            </div>
+            <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); overflow:hidden;">
+              <div style="display:flex; flex-direction:column; gap:10px; padding:14px 16px;">
+                <div style="display:flex; justify-content:space-between; gap:12px;"><div style="min-width:0;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:500;">Financiamento do carro</p><p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--text-3);">Quita em jan/2029 · restam R$ 31.360</p></div><div style="text-align:right;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">R$ 1.120</p><p style="margin:2px 0 0; font-size:12px; color:var(--text-3);">por mês</p></div></div>
+                <div style="display:flex; align-items:center; gap:10px;"><div style="flex:1; height:6px; border-radius:3px; background:var(--divider); overflow:hidden;"><div style="width:22%; height:100%; background:var(--accent); border-radius:3px;"></div></div><span style="font-size:12px; color:var(--text-3); font-variant-numeric:tabular-nums;">8/36</span></div>
+              </div>
+              <div style="height:1px; background:var(--divider);"></div>
+              <div style="display:flex; align-items:center; min-height:68px; padding:6px 16px; gap:12px;">
+                <span style="width:44px; height:44px; border-radius:12px; background:var(--surface-field); display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0;"><span style="font-size:10px; line-height:12px; font-weight:600; color:var(--text-3); letter-spacing:0.04em;">DIA</span><span style="font-size:17px; line-height:20px; font-weight:600;">17</span></span>
+                <div style="flex:1; min-width:0;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:500;">Luz</p><p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--text-3);">Variável · média de 3 meses</p></div>
+                <div style="text-align:right;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums;">≈ R$ 286,40</p></div>
+              </div>
+              <div style="height:1px; background:var(--divider); margin-left:72px;"></div>
+              <div style="display:flex; align-items:center; min-height:68px; padding:6px 16px; gap:12px;">
+                <span style="width:44px; height:44px; border-radius:12px; background:var(--info-bg); color:var(--info); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:600; flex-shrink:0;">PJ</span>
+                <div style="flex:1; min-width:0;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:500;">Nota fiscal — Acme</p><p style="margin:2px 0 0; font-size:13px; line-height:18px; color:var(--text-3);">Nota de R$ 15.000 · dia 5</p></div>
+                <div style="text-align:right;"><p style="margin:0; font-size:16px; line-height:22px; font-weight:600; font-variant-numeric:tabular-nums; color:var(--positive);">R$ 12.380</p><p style="margin:2px 0 0; font-size:12px; color:var(--text-3);">líquido</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Navegação</p>
+          <div style="border:1px solid var(--border); border-radius:14px; overflow:hidden; background:var(--surface-app);">
+            <div style="display:flex; align-items:center; height:56px; padding:0 4px 0 20px; gap:4px; background:var(--surface-app);">
+              <span style="flex:1; font-family:'Source Serif 4', Georgia, serif; font-size:20px; font-weight:600;">Transações</span>
+              <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><g-icon name="search" size="22"></g-icon></span>
+              <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center;"><g-icon name="ellipsis-vertical" size="22"></g-icon></span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; height:48px; padding:0 4px; border-top:1px solid var(--border);">
+              <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center; color:var(--text-2);"><g-icon name="chevron-left" size="22"></g-icon></span>
+              <span style="text-align:center;"><span style="display:block; font-size:16px; font-weight:600; line-height:20px;">Outubro 2026</span><span style="display:block; font-size:12px; line-height:14px; color:var(--text-3);">mês atual</span></span>
+              <span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center; color:var(--text-2);"><g-icon name="chevron-right" size="22"></g-icon></span>
+            </div>
+            <div style="height:56px;"></div>
+            <div style="display:flex; height:64px; background:var(--surface-card); border-top:1px solid var(--border);">
+              <span style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;"><span style="width:56px; height:30px; border-radius:15px; background:var(--action-tonal); color:var(--action-tonal-text); display:flex; align-items:center; justify-content:center;"><g-icon name="house" size="22" stroke="2.2"></g-icon></span><span style="font-size:12px; line-height:14px; font-weight:600;">Início</span></span>
+              <span style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--text-3);"><span style="width:56px; height:30px; display:flex; align-items:center; justify-content:center;"><g-icon name="arrow-left-right" size="22" stroke="1.8"></g-icon></span><span style="font-size:12px; line-height:14px; font-weight:500;">Transações</span></span>
+              <span style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--text-3);"><span style="width:56px; height:30px; display:flex; align-items:center; justify-content:center;"><g-icon name="landmark" size="22" stroke="1.8"></g-icon></span><span style="font-size:12px; line-height:14px; font-weight:500;">Dívidas</span></span>
+              <span style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--text-3);"><span style="width:56px; height:30px; display:flex; align-items:center; justify-content:center;"><g-icon name="repeat" size="22" stroke="1.8"></g-icon></span><span style="font-size:12px; line-height:14px; font-weight:500;">Recorrentes</span></span>
+              <span style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; color:var(--text-3);"><span style="width:56px; height:30px; display:flex; align-items:center; justify-content:center;"><g-icon name="layout-grid" size="22" stroke="1.8"></g-icon></span><span style="font-size:12px; line-height:14px; font-weight:500;">Mais</span></span>
+            </div>
+          </div>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3); text-wrap:pretty;">Rótulos de 12 px que cabem inteiros (“Recorrentes” no lugar de “Contas Recorrentes”). Indicador em pílula marca a aba ativa.</p>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Sheet, ações e feedback</p>
+          <div style="position:relative; border-radius:14px; overflow:hidden; background:var(--scrim); padding-top:28px;">
+            <div style="border-radius:28px 28px 0 0; background:var(--surface-raised); padding:8px 0 0;">
+              <div style="width:32px; height:4px; border-radius:2px; background:var(--border-strong); margin:0 auto 6px;"></div>
+              <div style="display:flex; align-items:center; padding:0 8px 0 20px; height:52px;"><span style="flex:1; font-family:'Source Serif 4', Georgia, serif; font-size:20px; font-weight:600;">Água</span><span style="width:48px; height:48px; display:flex; align-items:center; justify-content:center; color:var(--text-2);"><g-icon name="x" size="22"></g-icon></span></div>
+              <div style="display:flex; align-items:center; gap:14px; min-height:56px; padding:0 20px; font-size:16px;"><g-icon name="circle-check" size="22" style="color:var(--accent);"></g-icon>Confirmar pagamento</div>
+              <div style="display:flex; align-items:center; gap:14px; min-height:56px; padding:0 20px; font-size:16px;"><g-icon name="pencil" size="22" style="color:var(--text-2);"></g-icon>Editar valor previsto</div>
+              <div style="height:1px; background:var(--divider); margin:4px 20px;"></div>
+              <div style="display:flex; align-items:center; gap:14px; min-height:56px; padding:0 20px; font-size:16px; color:var(--negative);"><g-icon name="trash-2" size="22"></g-icon>Excluir lançamento</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px; min-height:52px; padding:0 8px 0 16px; border-radius:14px; background:var(--surface-inverse); color:var(--text-inverse); box-shadow:var(--shadow-2);">
+            <g-icon name="circle-check" size="20"></g-icon><span style="flex:1; font-size:14px;">Pagamento de Água confirmado</span><span style="height:40px; padding:0 12px; display:flex; align-items:center; font-size:14px; font-weight:600; color:var(--action-inverse);">Desfazer</span>
+          </div>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3); text-wrap:pretty;">Ação reversível confirma na hora e oferece Desfazer. Só exclusão pede confirmação, e sempre num sheet — nunca no alerta do navegador.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="padroes" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">07 · Padrões mobile</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Como as peças se comportam juntas</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+        <div style="grid-column:1 / -1; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <div><p style="margin:0; font-size:17px; font-weight:600;">Formulários e teclado</p><p style="margin:4px 0 0; font-size:14px; line-height:20px; color:var(--text-2); text-wrap:pretty;">O app passa a declarar <code style="font-family:'IBM Plex Mono', monospace; font-size:13px; background:var(--divider); padding:1px 5px; border-radius:4px;">interactive-widget=resizes-content</code> no viewport: o teclado encolhe a área útil em vez de cobrir o sheet.</p></div>
+          <div style="display:flex; flex-wrap:wrap; gap:24px; justify-content:center;">
+            <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div style="width:200px; height:380px; box-sizing:border-box; border-radius:24px; border:6px solid var(--border-strong); overflow:hidden; display:flex; flex-direction:column; background:var(--scrim);">
+                <div style="flex:1;"></div>
+                <div style="background:var(--surface-raised); border-radius:18px 18px 0 0; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+                  <div style="width:24px; height:3px; border-radius:2px; background:var(--border-strong); margin:0 auto;"></div>
+                  <span style="font-family:'Source Serif 4', Georgia, serif; font-size:13px; font-weight:600;">Confirmar pagamento</span>
+                  <span style="text-align:center; font-family:'Source Serif 4', Georgia, serif; font-size:22px; font-weight:600;">R$ 286,40</span>
+                  <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px;">
+                    <span style="height:22px; border-radius:6px; background:var(--surface-field);"></span><span style="height:22px; border-radius:6px; background:var(--surface-field);"></span><span style="height:22px; border-radius:6px; background:var(--surface-field);"></span>
+                    <span style="height:22px; border-radius:6px; background:var(--surface-field);"></span><span style="height:22px; border-radius:6px; background:var(--surface-field);"></span><span style="height:22px; border-radius:6px; background:var(--surface-field);"></span>
+                    <span style="height:22px; border-radius:6px; background:var(--surface-field);"></span><span style="height:22px; border-radius:6px; background:var(--surface-field);"></span><span style="height:22px; border-radius:6px; background:var(--surface-field);"></span>
+                  </div>
+                  <span style="height:28px; border-radius:8px; background:var(--action);"></span>
+                </div>
+              </div>
+              <p style="margin:0; max-width:220px; text-align:center; font-size:13px; line-height:18px; color:var(--text-2);"><strong style="color:var(--text-1);">Valor:</strong> teclado numérico dentro do sheet. Sem teclado do sistema, nada some.</p>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+              <div style="width:200px; height:380px; box-sizing:border-box; border-radius:24px; border:6px solid var(--border-strong); overflow:hidden; display:flex; flex-direction:column; background:var(--surface-raised);">
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:10px 12px; border-bottom:1px solid var(--divider);"><g-icon name="x" size="14"></g-icon><span style="font-family:'Source Serif 4', Georgia, serif; font-size:12px; font-weight:600;">Nova despesa</span><span style="font-size:11px; font-weight:600; color:var(--link);">Salvar</span></div>
+                <div style="flex:1; padding:10px 12px; display:flex; flex-direction:column; gap:8px;">
+                  <span style="height:16px; width:60%; border-radius:4px; background:var(--divider);"></span>
+                  <span style="height:28px; border-radius:8px; border:2px solid var(--focus);"></span>
+                  <span style="height:28px; border-radius:8px; background:var(--surface-field);"></span>
+                </div>
+                <div style="padding:8px 12px; border-top:1px solid var(--divider);"><span style="display:block; height:28px; border-radius:8px; background:var(--action);"></span></div>
+                <div style="height:120px; background:var(--divider); display:grid; grid-template-columns:repeat(10, 1fr); gap:3px; padding:8px 6px; box-sizing:border-box; align-content:start;">
+                  <span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span><span style="height:18px; border-radius:3px; background:var(--surface-card);"></span>
+                </div>
+              </div>
+              <p style="margin:0; max-width:220px; text-align:center; font-size:13px; line-height:18px; color:var(--text-2);"><strong style="color:var(--text-1);">Texto:</strong> sheet em tela cheia, Salvar no topo e botão preso logo acima do teclado.</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Vazio</p>
+          <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:10px; padding:16px 8px;">
+            <span style="width:56px; height:56px; border-radius:50%; background:var(--surface-brand-soft); color:var(--accent); display:flex; align-items:center; justify-content:center;"><g-icon name="calendar-check" size="26"></g-icon></span>
+            <p style="margin:0; font-size:17px; font-weight:600;">Nada para pagar esta semana</p>
+            <p style="margin:0; font-size:14px; line-height:20px; color:var(--text-2); max-width:260px;">A próxima conta é o Aluguel, no dia 5 de novembro.</p>
+            <button type="button" style="height:44px; padding:0 18px; border:none; border-radius:14px; background:var(--action-tonal); color:var(--action-tonal-text); font-family:inherit; font-size:15px; font-weight:600;">Ver o mês todo</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Carregando</p>
+          <div style="border-radius:20px; background:var(--divider); height:108px;"></div>
+          <div style="display:flex; align-items:center; gap:12px;"><span style="width:26px; height:26px; border-radius:50%; background:var(--divider); margin:0 11px;"></span><div style="flex:1; display:flex; flex-direction:column; gap:6px;"><span style="height:12px; width:55%; border-radius:4px; background:var(--divider);"></span><span style="height:10px; width:35%; border-radius:4px; background:var(--divider);"></span></div><span style="height:12px; width:64px; border-radius:4px; background:var(--divider);"></span></div>
+          <div style="display:flex; align-items:center; gap:12px;"><span style="width:26px; height:26px; border-radius:50%; background:var(--divider); margin:0 11px;"></span><div style="flex:1; display:flex; flex-direction:column; gap:6px;"><span style="height:12px; width:45%; border-radius:4px; background:var(--divider);"></span><span style="height:10px; width:30%; border-radius:4px; background:var(--divider);"></span></div><span style="height:12px; width:56px; border-radius:4px; background:var(--divider);"></span></div>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Esqueleto no formato final, no lugar de “Carregando…”.</p>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Erro e offline</p>
+          <div style="display:flex; gap:12px; padding:14px; border-radius:14px; background:var(--negative-bg);">
+            <g-icon name="circle-alert" size="20" style="color:var(--negative);"></g-icon>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;"><p style="margin:0; font-size:14px; line-height:20px; color:var(--negative); font-weight:500;">Não deu para carregar o resumo.</p><button type="button" style="align-self:flex-start; height:40px; padding:0 14px; border-radius:12px; border:1px solid var(--negative-fill); background:transparent; color:var(--negative); font-family:inherit; font-size:14px; font-weight:600;">Tentar de novo</button></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; padding:12px 14px; border-radius:14px; background:var(--caution-bg); color:var(--caution); font-size:14px; line-height:20px; font-weight:500;"><g-icon name="wifi-off" size="18"></g-icon>Sem conexão. Mostrando dados de 9:12.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="graficos" style="padding:56px 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">08 · Gráficos</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Toque para ler, sem tooltip</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">No celular não existe hover. A leitura fica fixa acima do gráfico e muda quando você toca numa barra. Seis meses por vez; troque a janela pelo segmentado.</p>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><p style="margin:0; font-size:17px; font-weight:600;">Sobra por mês</p><span style="font-size:12px; color:var(--link); font-weight:600;">interativo</span></div>
+          <div style="min-height:64px; padding:12px 14px; border-radius:12px; background:var(--surface-field);">
+            <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">{{ barra.titulo }}</p>
+            <p style="margin:2px 0 0; font-family:'Source Serif 4', Georgia, serif; font-size:24px; line-height:30px; font-weight:600; font-variant-numeric:tabular-nums; color:{{ barra.cor }};">{{ barra.valor }}</p>
+          </div>
+          <div style="display:flex; align-items:flex-end; gap:8px; height:150px; border-bottom:1px solid var(--border);">
+            <sc-for list="{{ barras }}" as="b" hint-placeholder-count="7">
+              <button type="button" onClick="{{ b.tocar }}" aria-label="{{ b.rotulo }}" style="flex:1; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; border:none; background:none; padding:0; cursor:pointer;">
+                <span style="width:100%; max-width:36px; box-sizing:border-box; border-radius:8px 8px 2px 2px; height:{{ b.altura }}; background:{{ b.fundo }}; border:{{ b.borda }}; outline:{{ b.contorno }}; outline-offset:2px; transition:outline-color 120ms;"></span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:-8px;">
+            <sc-for list="{{ barras }}" as="b"><span style="flex:1; text-align:center; font-size:12px; line-height:16px; color:{{ b.corRotulo }}; font-weight:{{ b.pesoRotulo }};">{{ b.rotulo }}</span></sc-for>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px; display:flex; flex-direction:column; gap:14px;">
+          <p style="margin:0; font-size:17px; font-weight:600;">Despesas por categoria</p>
+          <p style="margin:0; font-size:13px; line-height:18px; color:var(--text-3);">Barras horizontais no lugar da pizza: nome, valor e proporção legíveis sem toque.</p>
+          <sc-for list="{{ categorias }}" as="c" hint-placeholder-count="6">
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <div style="display:flex; justify-content:space-between; gap:12px; font-size:14px; line-height:20px;"><span style="display:flex; align-items:center; gap:8px;"><span style="width:10px; height:10px; border-radius:3px; background:{{ c.cor }};"></span>{{ c.nome }}</span><span style="font-variant-numeric:tabular-nums;"><strong style="font-weight:600;">{{ c.valor }}</strong> <span style="color:var(--text-3);">{{ c.pct }}</span></span></div>
+              <div style="height:8px; border-radius:4px; background:var(--divider); overflow:hidden;"><div style="height:100%; border-radius:4px; width:{{ c.largura }}; background:{{ c.cor }};"></div></div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="grid-column:1 / -1; border:1px solid var(--border); border-radius:14px; background:var(--surface-card); padding:20px;">
+          <p style="margin:0 0 12px; font-size:17px; font-weight:600;">Regras</p>
+          <ul style="margin:0; padding-left:18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:8px 32px; font-size:14px; line-height:20px; color:var(--text-2);">
+            <li>Rótulos e eixos com no mínimo 12 px; valores sempre com R$ e centavos na leitura.</li>
+            <li>Alvo de toque de cada barra ocupa a coluna inteira, não só a barra.</li>
+            <li>No máximo 6 categorias + “Outras”, cores na ordem fixa.</li>
+            <li>Mês sem projeção aparece tracejado e oferece “Gerar projeção”, nunca como zero.</li>
+            <li>Previsto é hachurado; realizado é sólido; o mês atual tem contorno dourado.</li>
+            <li>Gráfico nunca é a única forma de ler o dado: a leitura em texto vem junto.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokens" style="padding:56px 0 0; border-top:1px solid var(--border);">
+      <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:28px; max-width:680px;">
+        <p style="margin:0; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--link);">09 · Tokens</p>
+        <h2 style="margin:0; font-family:'Source Serif 4', Georgia, serif; font-size:32px; line-height:38px; font-weight:600;">Pronto para o código</h2>
+        <p style="margin:0; font-size:16px; line-height:24px; color:var(--text-2); text-wrap:pretty;">O arquivo <a href="./tokens/globals.css">tokens/globals.css</a> substitui <code style="font-family:'IBM Plex Mono', monospace; font-size:14px;">src/app/globals.css</code>: escalas, papéis semânticos claro e escuro, <code style="font-family:'IBM Plex Mono', monospace; font-size:14px;">@theme inline</code> e a variante <code style="font-family:'IBM Plex Mono', monospace; font-size:14px;">dark:</code> por <code style="font-family:'IBM Plex Mono', monospace; font-size:14px;">data-theme</code>.</p>
+      </div>
+      <div style="border-radius:14px; overflow:hidden; border:1px solid var(--border); background:#0E1A14;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 10px 10px 16px; border-bottom:1px solid #22362B;">
+          <span style="font-family:'IBM Plex Mono', monospace; font-size:13px; color:#A9C2B2;">tokens/globals.css · trecho</span>
+          <button type="button" onClick="{{ copiar }}" style="display:flex; align-items:center; gap:6px; height:36px; padding:0 12px; border-radius:10px; border:1px solid #2F4A3C; background:transparent; color:#E8EEE9; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;"><g-icon name="{{ copiarIcone }}" size="15"></g-icon>{{ copiarRotulo }}</button>
+        </div>
+        <pre style="margin:0; padding:16px; overflow-x:auto; font-family:'IBM Plex Mono', ui-monospace, monospace; font-size:13px; line-height:20px; color:#D7E3DA;">{{ trecho }}</pre>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;tema&quot;: {&quot;editor&quot;: &quot;enum&quot;, &quot;options&quot;: [&quot;claro&quot;, &quot;escuro&quot;], &quot;default&quot;: &quot;claro&quot;, &quot;tsType&quot;: &quot;'claro' | 'escuro'&quot;}}">
+const TEMA_ESCURO = {
+  '--surface-app': '#0C1712', '--surface-card': '#13221A', '--surface-field': '#0F1C15', '--surface-raised': '#1A2B21',
+  '--surface-brand': '#163A27', '--surface-brand-soft': '#173325', '--surface-inverse': '#E8EEE9',
+  '--border': '#26392E', '--border-strong': '#3A5144', '--divider': '#1C2E24',
+  '--text-1': '#E8EEE9', '--text-2': '#B4C2B8', '--text-3': '#8FA197', '--text-on-brand': '#F1F5F2', '--text-on-brand-2': '#A9C2B2', '--text-inverse': '#13231B',
+  '--action': '#8FD1A6', '--action-pressed': '#7BC496', '--action-text': '#0C1F15', '--action-tonal': '#1E3A2B', '--action-tonal-text': '#B7E2C5', '--action-inverse': '#2F7049',
+  '--accent': '#5DB27F', '--link': '#7CC79A', '--focus': '#7CC79A', '--gold': '#D9AE5E',
+  '--positive': '#7CC79A', '--positive-bg': '#173325', '--positive-fill': '#4FA570',
+  '--negative': '#F0A285', '--negative-bg': '#3A1F17', '--negative-fill': '#D2734F',
+  '--caution': '#E7C27A', '--caution-bg': '#352A14', '--caution-fill': '#D9AE5E',
+  '--info': '#9CC6E8', '--info-bg': '#172B3A', '--info-fill': '#6AA3D1',
+  '--scrim': 'rgba(0,0,0,0.6)',
+  '--shadow-1': '0 1px 2px rgba(0,0,0,0.4)', '--shadow-2': '0 6px 16px rgba(0,0,0,0.5)', '--shadow-3': '0 -8px 32px rgba(0,0,0,0.6)',
+  '--d1': '#4FB27F', '--d2': '#D9AE5E', '--d3': '#6AA3D1', '--d4': '#D2734F', '--d5': '#B78FCB', '--d6': '#9BBB45',
+  '--hero-pago': '#7CC79A', '--hero-apagar': '#D9AE5E', '--hero-sobra': 'rgba(255,255,255,0.22)',
+};
+
+const ESCALAS = [
+  ['Floresta', 'Marca e ações. 900 é a cor principal; 500 para barras, ícones e switches.', [['50', '#EEF5F0'], ['100', '#E4F0E8'], ['200', '#C8DFD0'], ['300', '#9CC5AA'], ['400', '#6BA882'], ['500', '#3E8B5C'], ['600', '#2F7049'], ['700', '#245C3C'], ['800', '#1B4530'], ['900', '#14301F'], ['950', '#0E241A']]],
+  ['Ouro', 'Destaque da marca e estado “a pagar”. Como texto, só do 700 para cima.', [['50', '#FBF6EC'], ['100', '#F6EFE0'], ['200', '#EBD9B4'], ['300', '#DDBF82'], ['400', '#C9973F'], ['500', '#B98C37'], ['600', '#9A7428'], ['700', '#87671E'], ['800', '#5E4815']]],
+  ['Terracota', 'Atraso, déficit e ações destrutivas.', [['50', '#FCF1EC'], ['100', '#F7E0D6'], ['300', '#DE977C'], ['500', '#B5502E'], ['600', '#9C4426'], ['700', '#7E361E']]],
+  ['Musgo', 'Neutros esverdeados: fundos, bordas e texto.', [['0', '#FFFFFF'], ['25', '#FAFBF8'], ['50', '#F6F7F3'], ['100', '#EFF2EC'], ['200', '#E2E7DE'], ['300', '#C9D6CB'], ['400', '#A3B0A7'], ['500', '#8A9690'], ['600', '#67746B'], ['700', '#56635A'], ['800', '#2A3830'], ['900', '#13231B'], ['950', '#0C1712']]],
+];
+
+const SEMANTICOS = [
+  ['Superfícies', [
+    ['--surface-app', '#F6F7F3', '#0C1712', 'Fundo das telas'],
+    ['--surface-card', '#FFFFFF', '#13221A', 'Cards e listas'],
+    ['--surface-field', '#F6F7F3', '#0F1C15', 'Campos de formulário'],
+    ['--surface-raised', '#FFFFFF', '#1A2B21', 'Sheets e menus, com sombra'],
+    ['--surface-brand', '#14301F', '#163A27', 'Card de destaque (sobra)'],
+    ['--surface-brand-soft', '#E4F0E8', '#173325', 'Realce suave, item ativo'],
+  ]],
+  ['Texto', [
+    ['--text-1', '#13231B', '#E8EEE9', 'Títulos e valores · 16,4:1 / 14,0:1'],
+    ['--text-2', '#56635A', '#B4C2B8', 'Texto de apoio · 6,3:1 / 8,9:1'],
+    ['--text-3', '#67746B', '#8FA197', 'Legendas, metadados · 4,9:1 / 6,1:1'],
+    ['--text-on-brand', '#FFFFFF', '#F1F5F2', 'Sobre surface-brand · 14,2:1 / 11,4:1'],
+    ['--link', '#2F7049', '#7CC79A', 'Links e ações de texto · 5,9:1 / 8,3:1'],
+  ]],
+  ['Ação e estrutura', [
+    ['--action', '#14301F', '#8FD1A6', 'Botão primário, FAB'],
+    ['--action-text', '#FFFFFF', '#0C1F15', 'Texto sobre ação · 14,2:1 / 9,7:1'],
+    ['--action-tonal', '#E4F0E8', '#1E3A2B', 'Botão tonal, indicador da navegação'],
+    ['--accent', '#3E8B5C', '#5DB27F', 'Barras, ícones, switch (não-textual)'],
+    ['--border', '#E2E7DE', '#26392E', 'Bordas de cards e campos'],
+  ]],
+  ['Status (com -bg e -fill)', [
+    ['--positive', '#2F7049', '#7CC79A', 'Pago, receita, meta atingida'],
+    ['--caution', '#87671E', '#E7C27A', 'A pagar, vence hoje · 4,6:1 no -bg'],
+    ['--negative', '#9C4426', '#F0A285', 'Atrasada, déficit, excluir · 5,8:1 no -bg'],
+    ['--info', '#2C5F86', '#9CC6E8', 'Projetado, avisos neutros'],
+  ]],
+];
+
+const BARRAS = [
+  ['Set', 2470, 'real'], ['Out', 2644.3, 'atual'], ['Nov', 4994.4, 'prev'], ['Dez', 4994.4, 'prev'], ['Jan', 4994.4, 'prev'], ['Fev', null, 'sem'], ['Mar', null, 'sem'],
+];
+const CATEGORIAS = [['Aluguel', 2400], ['Investimentos', 2000], ['Saúde', 890], ['Condomínio', 690], ['Empréstimos', 612], ['Outras', 1663.9]];
+
+const TRECHO = `:root {
+  --surface-app: var(--musgo-50);      /* #f6f7f3 */
+  --surface-card: var(--musgo-0);      /* #ffffff */
+  --surface-brand: var(--floresta-900);/* #14301f */
+  --text-1: var(--musgo-900);          /* 16.4:1 */
+  --text-3: var(--musgo-600);          /* 4.9:1  */
+  --action: var(--floresta-900);
+  --action-tonal: var(--floresta-100);
+  --accent: var(--floresta-500);       /* não-textual */
+  --caution: var(--ouro-700);          /* a pagar */
+  --negative: var(--terracota-600);    /* atraso */
+  --radius-md: 14px;
+  --target-min: 48px;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+[data-theme="dark"] {
+  --surface-app: #0c1712;
+  --surface-card: #13221a;
+  --text-1: #e8eee9;                   /* 14.0:1 */
+  --action: #8fd1a6;
+  --action-text: #0c1f15;              /* 9.7:1 */
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-surface-card: var(--surface-card);
+  --color-action: var(--action);
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+}`;
+
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+
+class Component extends DCLogic {
+  state = { tema: null, sheet: false, seg: 'mes', chip: 'apagar', sw: true, digitos: '28640', barra: 1, copiado: false };
+
+  renderVals() {
+    const s = this.state;
+    const tema = s.tema ?? (this.props.tema === 'escuro' ? 'escuro' : 'claro');
+    const escuro = tema === 'escuro';
+    const on = (ativo) => ({ bg: ativo ? 'var(--surface-card)' : 'transparent', cor: ativo ? 'var(--text-1)' : 'var(--text-3)', sombra: ativo ? 'var(--shadow-1)' : 'none' });
+    const cl = on(!escuro), es = on(escuro);
+    const cents = parseInt(s.digitos || '0', 10);
+    const valorTeclado = BRL.format(cents / 100).replace('R$', '').trim();
+    const sel = BARRAS[s.barra];
+    const totalCat = CATEGORIAS.reduce((a, c) => a + c[1], 0);
+
+    return {
+      temaVars: escuro ? TEMA_ESCURO : {},
+      temaClaro: () => this.setState({ tema: 'claro' }),
+      temaEscuro: () => this.setState({ tema: 'escuro' }),
+      claroBg: cl.bg, claroCor: cl.cor, claroSombra: cl.sombra,
+      escuroBg: es.bg, escuroCor: es.cor, escuroSombra: es.sombra,
+      escalas: ESCALAS.map(([nome, uso, passos]) => ({ nome, uso, passos: passos.map(([passo, hex]) => ({ passo, hex, txt: lum(hex) > 0.36 ? '#13231B' : '#FFFFFF' })) })),
+      semanticos: SEMANTICOS.map(([grupo, itens]) => ({ grupo, itens: itens.map(([token, claro, escuro, uso]) => ({ token, claro, escuro, uso })) })),
+      dados: ['#2F8F5E', '#C9973F', '#3F7FB0', '#B5502E', '#9A6FB0', '#7A9A2A'].map((claro, i) => ({ claro, escuro: ['#4FB27F', '#D9AE5E', '#6AA3D1', '#D2734F', '#B78FCB', '#9BBB45'][i], n: `data-${i + 1}` })),
+      espacos: [4, 8, 12, 16, 20, 24, 32, 40, 48, 64].map((px, i) => ({ token: `--space-${[1, 2, 3, 4, 5, 6, 8, 10, 12, 16][i]}`, px: `${px}`, largura: `${px * 3}px` })),
+      alternarSheetDemo: () => this.setState((p) => ({ sheet: !p.sheet })),
+      sheetDemoRotulo: s.sheet ? 'Fechar sheet' : 'Abrir sheet',
+      sheetDemoY: s.sheet ? 'translateY(0)' : 'translateY(110%)',
+      sheetDemoTransicao: s.sheet ? 'transform 320ms cubic-bezier(0.2, 0, 0, 1)' : 'transform 240ms cubic-bezier(0.3, 0, 1, 1)',
+      sheetDemoScrim: s.sheet ? 1 : 0,
+      tecladoValor: valorTeclado,
+      teclas: ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'apagar'].map((k) => ({
+        rotulo: k === 'apagar' ? 'Apagar' : k, apagar: k === 'apagar', digito: k !== 'apagar',
+        tocar: () => this.setState((p) => {
+          if (k === 'apagar') return { digitos: p.digitos.slice(0, -1) };
+          if (k === ',') return null;
+          return p.digitos.length >= 9 ? null : { digitos: (p.digitos + k).replace(/^0+/, '') };
+        }),
+      })),
+      segmentos: [['semana', 'Semana'], ['mes', 'Mês'], ['ano', '12 meses']].map(([k, rotulo]) => {
+        const a = s.seg === k;
+        return { rotulo, ir: () => this.setState({ seg: k }), bg: a ? 'var(--surface-card)' : 'transparent', cor: a ? 'var(--text-1)' : 'var(--text-2)', peso: a ? 600 : 500, sombra: a ? 'var(--shadow-1)' : 'none' };
+      }),
+      chips: [['todas', 'Todas', null], ['apagar', 'A pagar', 8], ['pagas', 'Pagas', 12], ['receitas', 'Receitas', 2]].map(([k, rotulo, n]) => {
+        const a = s.chip === k;
+        return {
+          rotulo, ir: () => this.setState({ chip: k }), temContagem: n !== null, contagem: n,
+          bg: a ? 'var(--action)' : 'var(--surface-card)', cor: a ? 'var(--action-text)' : 'var(--text-1)', borda: a ? 'var(--action)' : 'var(--border-strong)',
+          contBg: a ? 'rgba(255,255,255,0.18)' : 'var(--divider)', contCor: a ? 'var(--action-text)' : 'var(--text-2)',
+        };
+      }),
+      alternarSwitch: () => this.setState((p) => ({ sw: !p.sw })),
+      switchTrilho: s.sw ? 'var(--accent)' : 'var(--border-strong)',
+      switchBola: s.sw ? 'translateX(20px)' : 'translateX(0)',
+      barra: {
+        titulo: sel[2] === 'sem' ? `${sel[0]} · sem projeção` : `${sel[0]} · ${sel[2] === 'real' ? 'sobrou' : 'sobra prevista'}`,
+        valor: sel[1] === null ? 'Gerar projeção →' : BRL.format(sel[1]),
+        cor: sel[1] === null ? 'var(--link)' : 'var(--text-1)',
+      },
+      barras: BARRAS.map(([rotulo, v, t], i) => {
+        const a = s.barra === i;
+        return {
+          rotulo, tocar: () => this.setState({ barra: i }),
+          altura: v === null ? '24px' : `${Math.round((v / 6000) * 140)}px`,
+          fundo: t === 'real' ? 'var(--accent)' : t === 'atual' ? 'var(--surface-brand)' : t === 'prev' ? 'repeating-linear-gradient(135deg, var(--surface-brand-soft) 0 4px, var(--border-strong) 4px 6px)' : 'transparent',
+          borda: t === 'prev' ? '1.5px solid var(--accent)' : t === 'sem' ? '1.5px dashed var(--border-strong)' : 'none',
+          contorno: a ? '2px solid var(--gold)' : '2px solid transparent',
+          corRotulo: a ? 'var(--text-1)' : 'var(--text-3)', pesoRotulo: a ? 600 : 400,
+        };
+      }),
+      categorias: CATEGORIAS.map(([nome, v], i) => ({ nome, valor: BRL.format(v), pct: `${Math.round((v / totalCat) * 100)}%`, largura: `${((v / 2400) * 100).toFixed(1)}%`, cor: `var(--d${i + 1})` })),
+      trecho: TRECHO,
+      copiar: () => {
+        try { navigator.clipboard.writeText(TRECHO); } catch (e) { /* sem permissão */ }
+        this.setState({ copiado: true });
+        clearTimeout(this._c);
+        this._c = setTimeout(() => this.setState({ copiado: false }), 1800);
+      },
+      copiarRotulo: s.copiado ? 'Copiado' : 'Copiar',
+      copiarIcone: s.copiado ? 'check' : 'copy',
+    };
+  }
+}
+</script>
+</body>
+</html>

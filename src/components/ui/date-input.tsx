@@ -7,6 +7,7 @@ import { DayPicker } from "react-day-picker";
 import { ptBR } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 
+import { classesCampo } from "@/components/ui/input";
 import { cn, formatarDataIso } from "@/lib/utils";
 
 /** "YYYY-MM-DD" → Date local, sem passar por UTC (data pura, RNF03). */
@@ -72,16 +73,14 @@ export function DateInput({
             aria-invalid={ariaInvalid}
             aria-readonly={readOnly || undefined}
             className={cn(
-              "flex h-11 w-full items-center gap-2 rounded-[10px] border border-input bg-bg px-3.5 py-2 text-left text-base text-ink min-[980px]:text-sm",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-              "aria-invalid:border-destructive aria-invalid:ring-destructive",
-              "disabled:cursor-not-allowed disabled:opacity-50",
+              classesCampo,
+              "items-center gap-2.5 text-left",
               readOnly && "cursor-default opacity-60",
               opcional && value && "pr-11"
             )}
           >
-            <CalendarDays className="size-4 shrink-0 text-ink-muted" />
-            <span className={cn("truncate", !value && "text-ink-muted")}>
+            <CalendarDays className="size-5 shrink-0 text-text-3" />
+            <span className={cn("truncate", !value && "text-text-3")}>
               {value ? formatarDataIso(value) : placeholder}
             </span>
           </button>
@@ -92,7 +91,7 @@ export function DateInput({
             type="button"
             onClick={() => onChange("")}
             aria-label="Limpar data"
-            className="alvo-toque absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-ink-muted hover:bg-muted hover:text-ink"
+            className="alvo-toque absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-text-3 hover:bg-surface-app hover:text-text-1"
           >
             <X className="size-4" />
           </button>
@@ -103,7 +102,7 @@ export function DateInput({
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        className="z-50 rounded-[14px] border border-border bg-card-bg p-3 shadow-md"
+        className="z-50 rounded-[14px] border border-border bg-surface-card p-3 shadow-2"
       >
         <DayPicker
           mode="single"

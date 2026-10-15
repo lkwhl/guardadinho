@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Campo, ErroCampo, Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useResetPassword } from "@/hooks/use-reset-password";
 import {
@@ -47,16 +47,16 @@ export function ResetPasswordForm() {
       className="w-full max-w-[380px] space-y-7"
     >
       <div className="space-y-1.5">
-        <h1 className="font-serif text-2xl font-semibold text-ink">
+        <h1 className="font-serif text-title-l font-semibold text-text-1">
           Defina uma nova senha
         </h1>
-        <p className="text-sm text-ink-secondary">
+        <p className="text-body-l text-text-2">
           Escolha uma nova senha para acessar sua conta.
         </p>
       </div>
 
       <div className="space-y-4">
-        <div className="space-y-1.5">
+        <Campo>
           <Label htmlFor="password">Nova senha</Label>
           <PasswordInput
             id="password"
@@ -64,14 +64,10 @@ export function ResetPasswordForm() {
             aria-invalid={!!errors.password}
             {...register("password")}
           />
-          {errors.password && (
-            <p className="text-sm text-destructive">
-              {errors.password.message}
-            </p>
-          )}
-        </div>
+          <ErroCampo>{errors.password?.message}</ErroCampo>
+        </Campo>
 
-        <div className="space-y-1.5">
+        <Campo>
           <Label htmlFor="confirmPassword">Confirmar nova senha</Label>
           <PasswordInput
             id="confirmPassword"
@@ -79,21 +75,17 @@ export function ResetPasswordForm() {
             aria-invalid={!!errors.confirmPassword}
             {...register("confirmPassword")}
           />
-          {errors.confirmPassword && (
-            <p className="text-sm text-destructive">
-              {errors.confirmPassword.message}
-            </p>
-          )}
-        </div>
+          <ErroCampo>{errors.confirmPassword?.message}</ErroCampo>
+        </Campo>
       </div>
 
       <Button
         type="submit"
         size="lg"
         className="w-full"
-        disabled={resetPassword.isPending}
+        carregando={resetPassword.isPending}
       >
-        {resetPassword.isPending ? "Salvando..." : "Salvar nova senha"}
+        Salvar nova senha
       </Button>
     </form>
   );

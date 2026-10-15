@@ -1,23 +1,42 @@
 "use client";
 
 import * as React from "react";
+import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
 /**
- * Sheet construído sobre o elemento nativo `<dialog>` — sem Radix (o
- * projeto não usa a lib), aproveitando o foco/Esc/backdrop que o
- * navegador já resolve de graça (RNF02 da spec 002).
+ * Bottom sheet do DS (spec 038, ADR-006) sobre `<dialog>` nativo — foco,
+ * Esc e backdrop resolvidos pelo navegador.
+ * - `auto`: sobe da borda inferior, raio 28 no topo, até 92% da altura.
+ * - `cheia`: formulário em tela cheia (padrão "O teclado não esconde nada").
+ * ≥980px os dois viram diálogo centrado (ADR-008).
  */
 interface SheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  side?: "left" | "right" | "bottom";
+  tamanho?: "auto" | "cheia";
+  /** Nome acessível quando não há `SheetCabecalho` com título. */
+  rotulo?: string;
+  className?: string;
   children: React.ReactNode;
 }
 
-function Sheet({ open, onOpenChange, side = "right", children }: SheetProps) {
+const SheetContext = React.createContext<{ fechar: () => void; tituloId: string }>({
+  fechar: () => {},
+  tituloId: "",
+});
+
+export function useSheet() {
+  return React.useContext(SheetContext);
+}
+
+function Sheet({ open, onOpenChange, tamanho = "auto", rotulo, className, children }: SheetProps) {
   const dialogRef = React.useRef<HTMLDialogElement>(null);
+  const tituloId = React.useId();
+  // Mantém o conteúdo montado durante a animação de saída (240ms).
+  const [montado, setMontado] = React.useState(open);
+  if (open && !montado) setMontado(true);
 
   React.useEffect(() => {
     const dialog = dialogRef.current;
@@ -25,53 +44,133 @@ function Sheet({ open, onOpenChange, side = "right", children }: SheetProps) {
 
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    if (open) return;
+    const timer = setTimeout(() => setMontado(false), 240);
+    return () => clearTimeout(timer);
   }, [open]);
+
+  const contexto = React.useMemo(
+    () => ({ fechar: () => onOpenChange(false), tituloId }),
+    [onOpenChange, tituloId]
+  );
 
   return (
     <dialog
       ref={dialogRef}
+      aria-label={rotulo}
+      aria-labelledby={rotulo ? undefined : tituloId}
       onClose={() => onOpenChange(false)}
       onClick={(event) => {
-        // Clique no backdrop nativo do <dialog> chega com o próprio
-        // elemento como alvo — clique em qualquer filho não fecha.
+        // Clique no backdrop nativo chega com o próprio <dialog> como alvo.
         if (event.target === dialogRef.current) onOpenChange(false);
       }}
       className={cn(
-        "m-0 w-full bg-card-bg p-0",
-        "backdrop:bg-zinc-900/40",
-        side === "right" && "ml-auto h-dvh max-h-dvh max-w-sm border-l border-border",
-        side === "left" && "mr-auto h-dvh max-h-dvh max-w-sm border-r border-border",
-        // Folha inferior (spec 035): sobe da borda de baixo, altura do conteúdo.
-        side === "bottom" &&
-          "mt-auto max-h-[85dvh] max-w-full rounded-t-[20px] border-t border-border pb-[env(safe-area-inset-bottom)]"
+        "sheet m-0 w-full max-w-full overflow-hidden bg-surface-raised p-0 text-text-1 shadow-3",
+        tamanho === "auto" &&
+          "mt-auto max-h-[92dvh] rounded-t-[28px] pb-[env(safe-area-inset-bottom)]",
+        tamanho === "cheia" &&
+          "mt-2 h-[calc(100dvh-0.5rem)] max-h-none rounded-t-[28px] pb-[env(safe-area-inset-bottom)]",
+        "min-[980px]:m-auto min-[980px]:h-auto min-[980px]:max-h-[calc(100dvh-4rem)] min-[980px]:max-w-[520px] min-[980px]:rounded-[20px] min-[980px]:pb-0",
+        className
       )}
     >
-      {children}
+      <SheetContext.Provider value={contexto}>
+        {montado && (
+          <div
+            className={cn(
+              "flex max-h-[inherit] flex-col",
+              tamanho === "cheia" && "h-full min-[980px]:max-h-[calc(100dvh-4rem)]"
+            )}
+          >
+            {tamanho === "auto" && (
+              <div aria-hidden className="flex shrink-0 justify-center pt-3 min-[980px]:hidden">
+                <span className="h-1 w-8 rounded-full bg-border-strong" />
+              </div>
+            )}
+            {children}
+          </div>
+        )}
+      </SheetContext.Provider>
     </dialog>
   );
 }
 
-function SheetContent({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("flex h-full flex-col p-6", className)} {...props} />;
-}
+/**
+ * Cabeçalho padrão: título (Serif 20/26) + fechar à direita. Em tela cheia,
+ * fechar à esquerda e a ação de texto ("Salvar") à direita.
+ */
+function SheetCabecalho({
+  titulo,
+  subtitulo,
+  acao,
+  variante = "auto",
+  className,
+}: {
+  titulo: React.ReactNode;
+  subtitulo?: React.ReactNode;
+  acao?: React.ReactNode;
+  variante?: "auto" | "cheia";
+  className?: string;
+}) {
+  const { fechar, tituloId } = useSheet();
+  const botaoFechar = (
+    <button
+      type="button"
+      onClick={fechar}
+      aria-label="Fechar"
+      className="flex size-12 shrink-0 items-center justify-center rounded-full text-text-2 hover:bg-divider"
+    >
+      <X className="size-[22px]" />
+    </button>
+  );
 
-function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div className={cn("space-y-1", className)} {...props} />;
-}
+  if (variante === "cheia") {
+    return (
+      <div className={cn("flex h-14 shrink-0 items-center gap-1 px-1", className)}>
+        {botaoFechar}
+        <h2 id={tituloId} className="min-w-0 flex-1 truncate font-serif text-title-m font-semibold">
+          {titulo}
+        </h2>
+        {acao}
+      </div>
+    );
+  }
 
-function SheetTitle({ className, ...props }: React.ComponentProps<"h2">) {
   return (
-    <h2
-      className={cn("font-serif text-lg font-semibold text-ink", className)}
+    <div className={cn("flex shrink-0 items-start gap-2 pb-2 pl-5 pr-1 pt-2", className)}>
+      <div className="min-w-0 flex-1 pt-2.5">
+        <h2 id={tituloId} className="font-serif text-title-m font-semibold">
+          {titulo}
+        </h2>
+        {subtitulo && <p className="mt-0.5 text-body-m text-text-3">{subtitulo}</p>}
+      </div>
+      {acao}
+      {botaoFechar}
+    </div>
+  );
+}
+
+/** Área rolável do sheet. */
+function SheetCorpo({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-5", className)}
       {...props}
     />
   );
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+/** Rodapé fixo com a ação principal (acima do teclado — RF39). */
+function SheetRodape({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={cn("mt-auto flex justify-end gap-2 pt-4", className)} {...props} />
+    <div
+      className={cn(
+        "flex shrink-0 gap-2 border-t border-divider bg-surface-raised px-5 pb-4 pt-3 [&>*]:flex-1",
+        className
+      )}
+      {...props}
+    />
   );
 }
 
-export { Sheet, SheetContent, SheetHeader, SheetTitle, SheetFooter };
+export { Sheet, SheetCabecalho, SheetCorpo, SheetRodape };

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Campo, ErroCampo, Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { useSignup } from "@/hooks/use-signup";
 import { SignupInputSchema, type SignupInput } from "@/lib/schemas/auth.schema";
@@ -43,16 +43,16 @@ export function SignupForm() {
       className="w-full max-w-[380px] space-y-7"
     >
       <div className="space-y-1.5">
-        <h1 className="font-serif text-2xl font-semibold text-ink">
+        <h1 className="font-serif text-title-l font-semibold text-text-1">
           Crie sua conta
         </h1>
-        <p className="text-sm text-ink-secondary">
+        <p className="text-body-l text-text-2">
           Comece a planejar seus próximos meses.
         </p>
       </div>
 
       <div className="space-y-4">
-        <div className="space-y-1.5">
+        <Campo>
           <Label htmlFor="email">Email</Label>
           <Input
             id="email"
@@ -62,12 +62,10 @@ export function SignupForm() {
             aria-invalid={!!errors.email}
             {...register("email")}
           />
-          {errors.email && (
-            <p className="text-sm text-destructive">{errors.email.message}</p>
-          )}
-        </div>
+          <ErroCampo>{errors.email?.message}</ErroCampo>
+        </Campo>
 
-        <div className="space-y-1.5">
+        <Campo>
           <Label htmlFor="password">Senha</Label>
           <PasswordInput
             id="password"
@@ -75,14 +73,10 @@ export function SignupForm() {
             aria-invalid={!!errors.password}
             {...register("password")}
           />
-          {errors.password && (
-            <p className="text-sm text-destructive">
-              {errors.password.message}
-            </p>
-          )}
-        </div>
+          <ErroCampo>{errors.password?.message}</ErroCampo>
+        </Campo>
 
-        <div className="space-y-1.5">
+        <Campo>
           <Label htmlFor="confirmPassword">Confirmar senha</Label>
           <PasswordInput
             id="confirmPassword"
@@ -90,21 +84,17 @@ export function SignupForm() {
             aria-invalid={!!errors.confirmPassword}
             {...register("confirmPassword")}
           />
-          {errors.confirmPassword && (
-            <p className="text-sm text-destructive">
-              {errors.confirmPassword.message}
-            </p>
-          )}
-        </div>
+          <ErroCampo>{errors.confirmPassword?.message}</ErroCampo>
+        </Campo>
       </div>
 
-      <Button type="submit" size="lg" className="w-full" disabled={signup.isPending}>
-        {signup.isPending ? "Criando conta..." : "Criar conta"}
+      <Button type="submit" size="lg" className="w-full" carregando={signup.isPending}>
+        Criar conta
       </Button>
 
-      <p className="text-center text-sm text-ink-secondary">
+      <p className="text-center text-body-m text-text-2">
         Já tem conta?{" "}
-        <Link href="/login" className="font-medium text-accent-link hover:underline">
+        <Link href="/login" className="inline-flex min-h-12 items-center font-semibold text-link hover:underline">
           Entrar
         </Link>
       </p>

@@ -1,127 +1,61 @@
 "use client";
 
-import { useMemo } from "react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
+import type { QueryClient } from "@tanstack/react-query";
+import { Archive } from "lucide-react";
 
-import { CardLista, ListaCards } from "@/components/ui/lista-cards";
-import { Switch } from "@/components/ui/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { AppBar } from "@/components/ui/app-bar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { BannerOffline, EsqueletoLista, EstadoErro, EstadoVazio } from "@/components/ui/estados";
+import { CartaoLista, LinhaLista } from "@/components/ui/lista";
+import { Segmentado } from "@/components/ui/segmentado";
+import { useAcaoDesfazivel } from "@/hooks/use-acao-desfazivel";
 import { useCategorias } from "@/hooks/use-categorias";
-import { useAtualizarDivida, useDividas } from "@/hooks/use-dividas";
-import { useAtualizarFonteRenda, useFontesRenda } from "@/hooks/use-fontes-renda";
-import { useAtualizarRegra, useRegras } from "@/hooks/use-regras";
+import { dividasKeys, useAtualizarDivida, useDividas } from "@/hooks/use-dividas";
+import {
+  fontesRendaKeys,
+  useAtualizarFonteRenda,
+  useFontesRenda,
+} from "@/hooks/use-fontes-renda";
+import { regrasKeys, useAtualizarRegra, useRegras } from "@/hooks/use-regras";
+import { formatarMoeda } from "@/lib/formatacao";
 
-const formatterMoeda = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
+type Aba = "dividas" | "regras" | "fontes";
+
+const DESTINO: Record<Aba, string> = {
+  dividas: "Dívidas",
+  regras: "Recorrentes",
+  fontes: "Fontes de renda",
+};
+
+const VAZIO: Record<Aba, string> = {
+  dividas: "Nenhuma dívida pausada ou quitada.",
+  regras: "Nenhuma conta recorrente pausada.",
+  fontes: "Nenhuma fonte de renda pausada.",
+};
 
 interface LinhaArquivo {
   id: string;
   nome: string;
   categoria_id: string;
   detalhe: string;
-  /** `null` = sem controle de reativação (dívida quitada, RF06). */
+  quitada: boolean;
+  /** `null` = sem controle de reativação (dívida quitada, spec 028 RF06). */
   reativar: (() => void) | null;
 }
 
-function SecaoArquivo({
-  titulo,
-  linhas,
-  pendente,
-  nomeCategoriaPorId,
-}: {
-  titulo: string;
-  linhas: LinhaArquivo[];
-  pendente: boolean;
-  nomeCategoriaPorId: Map<string, string>;
-}) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-sm font-semibold text-ink">{titulo}</h2>
-      {linhas.length === 0 ? (
-        <p className="text-sm text-ink-muted-text">Nada arquivado aqui.</p>
-      ) : (
-        <>
-          <div className="hidden min-[980px]:block">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Categoria</TableHead>
-                  <TableHead>Detalhe</TableHead>
-                  <TableHead>Reativar</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {linhas.map((linha) => (
-                  <TableRow key={linha.id}>
-                    <TableCell>{linha.nome}</TableCell>
-                    <TableCell>{nomeCategoriaPorId.get(linha.categoria_id) ?? "—"}</TableCell>
-                    <TableCell>{linha.detalhe}</TableCell>
-                    <TableCell>
-                      {linha.reativar ? (
-                        <Switch
-                          checked={false}
-                          onCheckedChange={linha.reativar}
-                          aria-label={`Reativar ${linha.nome}`}
-                          disabled={pendente}
-                        />
-                      ) : (
-                        <span className="inline-block rounded-full bg-accent-soft-bg px-2.5 py-0.5 text-xs font-semibold text-accent-soft-text">
-                          Quitada
-                        </span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-          <ListaCards>
-            {linhas.map((linha) => (
-              <CardLista
-                key={linha.id}
-                titulo={linha.nome}
-                subtitulo={nomeCategoriaPorId.get(linha.categoria_id) ?? "—"}
-                campos={[{ rotulo: "Detalhe", valor: linha.detalhe }]}
-                acoes={
-                  linha.reativar ? (
-                    <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-                      <Switch
-                        checked={false}
-                        onCheckedChange={linha.reativar}
-                        aria-label={`Reativar ${linha.nome}`}
-                        disabled={pendente}
-                      />
-                      Reativar
-                    </label>
-                  ) : (
-                    <span className="inline-block rounded-full bg-accent-soft-bg px-2.5 py-0.5 text-xs font-semibold text-accent-soft-text">
-                      Quitada
-                    </span>
-                  )
-                }
-              />
-            ))}
-          </ListaCards>
-        </>
-      )}
-    </section>
+/** Marca o item como ativo no cache de uma lista (reativação otimista). */
+function ativarNoCache(queryClient: QueryClient, chave: readonly string[], id: string) {
+  queryClient.setQueryData<{ id: string; ativo: boolean }[]>(chave, (lista) =>
+    lista?.map((item) => (item.id === id ? { ...item, ativo: true } : item))
   );
 }
 
 /**
- * Tudo que foi inativado (regras, fontes, dívidas) ou quitado (dívidas), fora
- * das telas principais (spec 028). Reativar usa as mesmas mutations do switch
- * das tabelas originais — o cache invalidado atualiza as duas telas de uma vez.
+ * Arquivo (spec 038, RF53; spec 028): o que foi pausado (regras, fontes,
+ * dívidas) ou quitado (dívidas). Reativar é desfazível (RF24–RF26) e usa as
+ * mesmas mutations das telas de origem.
  */
 export default function ArquivoPage() {
   const regras = useRegras();
@@ -131,13 +65,29 @@ export default function ArquivoPage() {
   const atualizarRegra = useAtualizarRegra();
   const atualizarFonte = useAtualizarFonteRenda();
   const atualizarDivida = useAtualizarDivida();
+  const agendar = useAcaoDesfazivel();
+  const [aba, setAba] = useState<Aba>("dividas");
 
   const nomeCategoriaPorId = useMemo(
     () => new Map(categorias?.map((c) => [c.id, c.nome])),
     [categorias]
   );
 
-  const onError = (error: Error) => toast.error(error.message);
+  function agendarReativacao(
+    tipo: Aba,
+    chave: readonly string[],
+    id: string,
+    nome: string,
+    executar: () => Promise<unknown>
+  ) {
+    agendar({
+      mensagem: `“${nome}” voltou para ${DESTINO[tipo]}`,
+      chaves: [chave],
+      aplicar: (queryClient) => ativarNoCache(queryClient, chave, id),
+      executar,
+      mensagemErro: "Não deu para reativar. Tente de novo.",
+    });
+  }
 
   const linhasRegras: LinhaArquivo[] = (regras.data ?? [])
     .filter((r) => !r.ativo)
@@ -145,10 +95,14 @@ export default function ArquivoPage() {
       id: r.id,
       nome: r.nome,
       categoria_id: r.categoria_id,
-      detalhe: r.valor_fixo !== null ? formatterMoeda.format(r.valor_fixo) : "Estimado pela média",
+      detalhe:
+        r.valor_fixo !== null
+          ? `${formatarMoeda(r.valor_fixo)} · dia ${r.dia_vencimento}`
+          : `estimado pela média · dia ${r.dia_vencimento}`,
+      quitada: false,
       reativar: () =>
-        atualizarRegra.mutate(
-          {
+        agendarReativacao("regras", regrasKeys.all, r.id, r.nome, () =>
+          atualizarRegra.mutateAsync({
             id: r.id,
             input: {
               categoria_id: r.categoria_id,
@@ -162,8 +116,7 @@ export default function ArquivoPage() {
               data_fim: r.data_fim,
               ativo: true,
             },
-          },
-          { onError }
+          })
         ),
     }));
 
@@ -175,13 +128,14 @@ export default function ArquivoPage() {
       categoria_id: f.categoria_id,
       detalhe:
         f.valor_bruto !== null
-          ? formatterMoeda.format(f.valor_bruto)
+          ? formatarMoeda(f.valor_bruto)
           : f.valor_liquido !== null
-            ? formatterMoeda.format(f.valor_liquido)
-            : "Estimado pela média",
+            ? formatarMoeda(f.valor_liquido)
+            : "estimado pela média",
+      quitada: false,
       reativar: () =>
-        atualizarFonte.mutate(
-          {
+        agendarReativacao("fontes", fontesRendaKeys.all, f.id, f.nome, () =>
+          atualizarFonte.mutateAsync({
             id: f.id,
             input: {
               nome: f.nome,
@@ -193,8 +147,7 @@ export default function ArquivoPage() {
               dia_recebimento: f.dia_recebimento,
               ativo: true,
             },
-          },
-          { onError }
+          })
         ),
     }));
 
@@ -204,12 +157,13 @@ export default function ArquivoPage() {
       id: d.id,
       nome: d.nome,
       categoria_id: d.categoria_id,
-      detalhe: `${d.parcelas_pagas}/${d.quantidade_parcelas} parcelas · ${formatterMoeda.format(d.valor_parcela)}`,
+      detalhe: `${d.parcelas_pagas}/${d.quantidade_parcelas} parcelas · ${formatarMoeda(d.valor_parcela)}`,
+      quitada: d.quitada,
       reativar: d.quitada
         ? null
         : () =>
-            atualizarDivida.mutate(
-              {
+            agendarReativacao("dividas", dividasKeys.all, d.id, d.nome, () =>
+              atualizarDivida.mutateAsync({
                 id: d.id,
                 input: {
                   categoria_id: d.categoria_id,
@@ -222,47 +176,92 @@ export default function ArquivoPage() {
                   // Inalteradas: reativar não recalcula parcelas (spec 032).
                   parcelas_pagas: d.parcelas_pagas,
                 },
-              },
-              { onError }
+              })
             ),
     }));
 
+  const linhasPorAba: Record<Aba, LinhaArquivo[]> = {
+    dividas: linhasDividas,
+    regras: linhasRegras,
+    fontes: linhasFontes,
+  };
+  const linhas = linhasPorAba[aba];
+
   const isLoading = regras.isLoading || fontes.isLoading || dividas.isLoading;
   const isError = regras.isError || fontes.isError || dividas.isError;
+  const atualizadoEm = Math.min(
+    regras.dataUpdatedAt || Infinity,
+    fontes.dataUpdatedAt || Infinity,
+    dividas.dataUpdatedAt || Infinity
+  );
+
+  function tentarDeNovo() {
+    void regras.refetch();
+    void fontes.refetch();
+    void dividas.refetch();
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-8">
-      <h1 className="font-serif text-[26px] font-semibold text-ink">Arquivo</h1>
+    <div className="flex flex-1 flex-col">
+      <AppBar titulo="Arquivo" />
 
-      {isLoading && <p className="text-sm text-ink-muted-text">Carregando arquivo...</p>}
-      {isError && (
-        <p className="text-sm text-destructive">
-          Não foi possível carregar o arquivo. Tente novamente.
-        </p>
-      )}
+      <div className="flex flex-col gap-4 pt-2">
+        <BannerOffline atualizadoEm={Number.isFinite(atualizadoEm) ? atualizadoEm : undefined} />
 
-      {!isLoading && !isError && (
-        <>
-          <SecaoArquivo
-            titulo="Regras recorrentes inativas"
-            linhas={linhasRegras}
-            pendente={atualizarRegra.isPending}
-            nomeCategoriaPorId={nomeCategoriaPorId}
+        <Segmentado
+          rotulo="Tipo de item arquivado"
+          opcoes={(["dividas", "regras", "fontes"] as const).map((valor) => ({
+            valor,
+            rotulo: { dividas: "Dívidas", regras: "Recorrentes", fontes: "Fontes" }[valor],
+          }))}
+          valor={aba}
+          onChange={setAba}
+        />
+
+        {isLoading && <EsqueletoLista linhas={3} />}
+
+        {isError && <EstadoErro conteudo="o arquivo" onTentarDeNovo={tentarDeNovo} />}
+
+        {!isLoading && !isError && linhas.length === 0 && (
+          <EstadoVazio
+            icone={Archive}
+            titulo={VAZIO[aba]}
+            descricao="Itens pausados nas outras telas aparecem aqui e podem ser reativados."
           />
-          <SecaoArquivo
-            titulo="Fontes de renda inativas"
-            linhas={linhasFontes}
-            pendente={atualizarFonte.isPending}
-            nomeCategoriaPorId={nomeCategoriaPorId}
-          />
-          <SecaoArquivo
-            titulo="Dívidas inativas ou quitadas"
-            linhas={linhasDividas}
-            pendente={atualizarDivida.isPending}
-            nomeCategoriaPorId={nomeCategoriaPorId}
-          />
-        </>
-      )}
+        )}
+
+        {!isLoading && !isError && linhas.length > 0 && (
+          <CartaoLista>
+            {linhas.map((linha) => (
+              <LinhaLista
+                key={linha.id}
+                titulo={linha.nome}
+                apagado
+                badge={
+                  linha.quitada ? (
+                    <Badge tom="pago">Quitada</Badge>
+                  ) : (
+                    <Badge tom="neutro">Pausada</Badge>
+                  )
+                }
+                meta={`${nomeCategoriaPorId.get(linha.categoria_id) ?? "Sem categoria"} · ${linha.detalhe}`}
+                fim={
+                  linha.reativar && (
+                    <Button
+                      variant="tonal"
+                      size="sm"
+                      onClick={linha.reativar}
+                      aria-label={`Reativar ${linha.nome}`}
+                    >
+                      Reativar
+                    </Button>
+                  )
+                }
+              />
+            ))}
+          </CartaoLista>
+        )}
+      </div>
     </div>
   );
 }

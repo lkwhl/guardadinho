@@ -1,10 +1,10 @@
 import {
   Archive,
   ArrowLeftRight,
+  ChartColumn,
   History,
   House,
   Landmark,
-  LayoutDashboard,
   PiggyBank,
   Repeat,
   ShoppingCart,
@@ -16,20 +16,18 @@ import {
 
 import { FEATURES, type FeatureId } from "@/lib/features";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+export type NavItem = { href: string; label: string; icon: LucideIcon; descricao?: string };
 
-const DASHBOARD: NavItem = { href: "/", label: "Dashboard", icon: LayoutDashboard };
+// Rótulos do DS (spec 038, RF07): "Início" e "Recorrentes" cabem inteiros na barra.
+const INICIO: NavItem = { href: "/", label: "Início", icon: House };
 const TRANSACOES: NavItem = { href: "/transacoes", label: "Transações", icon: ArrowLeftRight };
-const CATEGORIAS: NavItem = { href: "/categorias", label: "Categorias", icon: Tags };
-const CONTAS_RECORRENTES: NavItem = { href: "/regras", label: "Contas Recorrentes", icon: Repeat };
-const FONTES_RENDA: NavItem = { href: "/fontes-renda", label: "Fontes de Renda", icon: Wallet };
 const DIVIDAS: NavItem = { href: "/dividas", label: "Dívidas", icon: Landmark };
+const RECORRENTES: NavItem = { href: "/regras", label: "Recorrentes", icon: Repeat };
 const CASA: NavItem = { href: "/casa", label: "Casa", icon: House };
-const INVESTIMENTOS: NavItem = {
-  href: "/investimentos",
-  label: "Investimentos",
-  icon: PiggyBank,
-};
+const INVESTIMENTOS: NavItem = { href: "/investimentos", label: "Investimentos", icon: PiggyBank };
+const FONTES_RENDA: NavItem = { href: "/fontes-renda", label: "Fontes de renda", icon: Wallet };
+const ANALISE: NavItem = { href: "/analise", label: "Análise", icon: ChartColumn };
+const CATEGORIAS: NavItem = { href: "/categorias", label: "Categorias", icon: Tags };
 const ARQUIVO: NavItem = { href: "/arquivo", label: "Arquivo", icon: Archive };
 
 const ITENS_FEATURE: Record<FeatureId, NavItem> = {
@@ -43,30 +41,29 @@ const ITENS_FEATURES_LIGADAS = FEATURES.filter((feature) => feature.ligada).map(
   (feature) => ITENS_FEATURE[feature.id]
 );
 
-// Desktop (spec 032, RF01): menu principal fixo + grupo secundário.
-// Casa após Dívidas (spec 036, RF01); Investimentos após Casa (spec 037, RF03).
-export const NAV_PRINCIPAL: NavItem[] = [
-  DASHBOARD,
-  TRANSACOES,
-  CATEGORIAS,
-  CONTAS_RECORRENTES,
-  FONTES_RENDA,
-  DIVIDAS,
-  CASA,
-  INVESTIMENTOS,
-];
-export const NAV_SECUNDARIO: NavItem[] = [ARQUIVO, ...ITENS_FEATURES_LIGADAS];
-
-// Mobile (spec 035, RF07/RF08): 4 atalhos na barra inferior; o resto em "Mais".
-export const NAV_BARRA_INFERIOR: NavItem[] = [DASHBOARD, TRANSACOES, DIVIDAS, CONTAS_RECORRENTES];
+// Mobile (spec 038, RF07/RF08): 4 destinos na barra inferior; o resto no "Mais".
+export const NAV_BARRA_INFERIOR: NavItem[] = [INICIO, TRANSACOES, DIVIDAS, RECORRENTES];
 export const NAV_MAIS: NavItem[] = [
   CASA,
   INVESTIMENTOS,
-  CATEGORIAS,
   FONTES_RENDA,
+  ANALISE,
+  CATEGORIAS,
   ARQUIVO,
   ...ITENS_FEATURES_LIGADAS,
 ];
+
+// Desktop (spec 038, RF12): os mesmos destinos, em dois grupos.
+export const NAV_PRINCIPAL: NavItem[] = [
+  ...NAV_BARRA_INFERIOR,
+  FONTES_RENDA,
+  CASA,
+  INVESTIMENTOS,
+  ANALISE,
+];
+export const NAV_SECUNDARIO: NavItem[] = [CATEGORIAS, ARQUIVO, ...ITENS_FEATURES_LIGADAS];
+
+export const HREF_CONTA = "/account";
 
 export function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";

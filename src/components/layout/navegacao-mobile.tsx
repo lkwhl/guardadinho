@@ -3,140 +3,156 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, MoreHorizontal, User } from "lucide-react";
+import { LayoutGrid, LogOut } from "lucide-react";
 
 import {
+  HREF_CONTA,
   isActive,
   NAV_BARRA_INFERIOR,
   NAV_MAIS,
   type NavItem,
 } from "@/components/layout/navegacao";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { SeletorTema } from "@/components/layout/seletor-tema";
+import { useUsuario } from "@/components/providers/usuario-provider";
+import { buttonVariants } from "@/components/ui/button";
+import { ItemAcao } from "@/components/ui/lista";
+import { Sheet, SheetCorpo } from "@/components/ui/sheet";
 import { useSair } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
 
-/** Barra superior mobile com a marca (spec 035, RF10/RF11). */
-export function BarraSuperiorMobile() {
-  return (
-    <header className="sticky top-0 z-30 flex items-center gap-2.5 bg-primary px-5 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] min-[980px]:hidden">
-      {/* eslint-disable-next-line @next/next/no-img-element -- asset estático 28x28, sem necessidade do pipeline de otimização do next/image */}
-      <img src="/guardadinho-favicon.svg" alt="" width={28} height={28} />
-      <span className="font-serif text-lg font-semibold text-primary-foreground">
-        Guardadinho
-      </span>
-    </header>
-  );
-}
-
 function ItemBarra({
-  item,
+  rotulo,
+  icone: Icone,
   ativo,
 }: {
-  item: NavItem;
+  rotulo: string;
+  icone: NavItem["icon"];
   ativo: boolean;
 }) {
-  const { href, label, icon: Icon } = item;
   return (
-    <Link
-      href={href}
-      aria-current={ativo ? "page" : undefined}
-      className={cn(
-        "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-        ativo ? "text-primary" : "text-ink-muted-text"
-      )}
-    >
-      <Icon className="size-[22px]" strokeWidth={ativo ? 2.2 : 1.8} />
-      <span className="max-w-full truncate px-1">{label}</span>
-    </Link>
+    <>
+      <span
+        className={cn(
+          "flex h-[30px] w-14 items-center justify-center rounded-full transition-colors duration-[200ms]",
+          ativo && "bg-action-tonal text-action-tonal-text"
+        )}
+      >
+        <Icone className="size-[22px]" strokeWidth={ativo ? 2.2 : 1.8} />
+      </span>
+      <span className={cn("text-caption leading-[14px]", ativo ? "font-semibold" : "font-medium")}>
+        {rotulo}
+      </span>
+    </>
   );
 }
 
-function ItemMais({
-  href,
-  label,
-  icon: Icon,
-  ativo,
-  onSelecionar,
-}: NavItem & { ativo: boolean; onSelecionar: () => void }) {
+const classesItem = (ativo: boolean) =>
+  cn(
+    "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus",
+    ativo ? "text-text-1" : "text-text-3"
+  );
+
+/** Cabeçalho da conta no "Mais": avatar, nome, e-mail e "Conta". */
+function CabecalhoConta({ onNavegar }: { onNavegar: () => void }) {
+  const usuario = useUsuario();
+  const inicial = (usuario?.nome || usuario?.email || "?").charAt(0).toUpperCase();
+
   return (
-    <Link
-      href={href}
-      onClick={onSelecionar}
-      aria-current={ativo ? "page" : undefined}
-      className={cn(
-        "flex min-h-12 items-center gap-3 rounded-[10px] px-3 text-[15px]",
-        ativo ? "bg-accent-soft-bg font-semibold text-ink" : "text-ink hover:bg-muted"
-      )}
-    >
-      <Icon className="size-5 shrink-0 text-ink-muted-text" strokeWidth={1.8} />
-      {label}
-    </Link>
+    <div className="flex items-center gap-3 px-3 pb-3">
+      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-brand text-title-s font-semibold text-on-brand">
+        {inicial}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-body-l font-semibold text-text-1">{usuario?.nome}</p>
+        <p className="truncate text-[13px] leading-[18px] text-text-3">{usuario?.email}</p>
+      </div>
+      <Link
+        href={HREF_CONTA}
+        onClick={onNavegar}
+        className={buttonVariants({ variant: "outline", size: "sm" })}
+      >
+        Conta
+      </Link>
+    </div>
   );
 }
 
 /**
- * Barra inferior fixa (spec 035, RF07-RF09, ADR-001): 4 atalhos + "Mais",
- * que abre uma folha com o restante do menu, Conta e Sair. "Mais" fica
- * destacado quando a rota atual é um dos seus itens.
+ * Barra inferior fixa do DS (spec 038, RF07–RF09): Início, Transações,
+ * Dívidas, Recorrentes e "Mais", que abre o sheet com as demais telas,
+ * tema e sair. "Mais" fica ativo quando a rota é um de seus itens.
  */
 export function BarraInferiorMobile() {
   const pathname = usePathname();
   const [maisAberto, setMaisAberto] = useState(false);
   const { sair, saindo } = useSair();
 
-  const itensMais = [...NAV_MAIS, { href: "/account", label: "Conta", icon: User }];
-  const maisAtivo = itensMais.some((item) => isActive(pathname, item.href));
+  const maisAtivo =
+    maisAberto ||
+    [...NAV_MAIS.map((item) => item.href), HREF_CONTA].some((href) => isActive(pathname, href));
   const fechar = () => setMaisAberto(false);
 
   return (
     <>
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-card-bg pb-[env(safe-area-inset-bottom)] min-[980px]:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 flex h-[calc(64px+env(safe-area-inset-bottom))] border-t border-border bg-surface-card pb-[env(safe-area-inset-bottom)] min-[980px]:hidden"
       >
-        {NAV_BARRA_INFERIOR.map((item) => (
-          <ItemBarra key={item.href} item={item} ativo={isActive(pathname, item.href)} />
-        ))}
+        {NAV_BARRA_INFERIOR.map((item) => {
+          const ativo = !maisAberto && isActive(pathname, item.href);
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={ativo ? "page" : undefined}
+              className={classesItem(ativo)}
+            >
+              <ItemBarra rotulo={item.label} icone={item.icon} ativo={ativo} />
+            </Link>
+          );
+        })}
         <button
           type="button"
           onClick={() => setMaisAberto(true)}
           aria-haspopup="dialog"
           aria-expanded={maisAberto}
-          className={cn(
-            "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium",
-            maisAtivo ? "text-primary" : "text-ink-muted-text"
-          )}
+          className={classesItem(maisAtivo)}
         >
-          <MoreHorizontal className="size-[22px]" strokeWidth={maisAtivo ? 2.2 : 1.8} />
-          Mais
+          <ItemBarra rotulo="Mais" icone={LayoutGrid} ativo={maisAtivo} />
         </button>
       </nav>
 
-      <Sheet open={maisAberto} onOpenChange={setMaisAberto} side="bottom">
-        <SheetContent className="gap-1 overflow-y-auto p-4">
-          <div aria-hidden className="mx-auto mb-2 h-1 w-10 rounded-full bg-border" />
-          <SheetTitle className="px-3 pb-2">Mais</SheetTitle>
-          {itensMais.map((item) => (
-            <ItemMais
-              key={item.href}
-              {...item}
-              ativo={isActive(pathname, item.href)}
-              onSelecionar={fechar}
+      <Sheet open={maisAberto} onOpenChange={setMaisAberto} rotulo="Mais">
+        <SheetCorpo className="px-2 pt-3">
+          <CabecalhoConta onNavegar={fechar} />
+          <div className="flex flex-col border-t border-divider pt-2">
+            {NAV_MAIS.map((item) => (
+              <ItemAcao
+                key={item.href}
+                href={item.href}
+                icone={item.icon}
+                titulo={item.label}
+                tom="neutro"
+                ativo={isActive(pathname, item.href)}
+                onClick={fechar}
+              />
+            ))}
+          </div>
+          <div className="mt-2 border-t border-divider pt-2">
+            <SeletorTema />
+            <ItemAcao
+              icone={LogOut}
+              titulo={saindo ? "Saindo…" : "Sair"}
+              destrutivo
+              semChevron
+              desabilitado={saindo}
+              onClick={() => {
+                fechar();
+                sair();
+              }}
             />
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              fechar();
-              sair();
-            }}
-            disabled={saindo}
-            className="flex min-h-12 items-center gap-3 rounded-[10px] px-3 text-[15px] text-destructive hover:bg-muted disabled:opacity-50"
-          >
-            <LogOut className="size-5 shrink-0" strokeWidth={1.8} />
-            {saindo ? "Saindo..." : "Sair"}
-          </button>
-        </SheetContent>
+          </div>
+        </SheetCorpo>
       </Sheet>
     </>
   );

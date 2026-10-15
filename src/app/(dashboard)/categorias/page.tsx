@@ -1,129 +1,127 @@
 "use client";
 
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
-import { toast } from "sonner";
+import { Tags } from "lucide-react";
 
 import { CategoriaFormDialog } from "@/components/categorias/categoria-form-dialog";
-import { Button } from "@/components/ui/button";
-import { useCategorias, useExcluirCategoria } from "@/hooks/use-categorias";
-import { SUBTIPO_LABEL, type Categoria } from "@/lib/schemas/categoria.schema";
+import { AppBar } from "@/components/ui/app-bar";
+import { BannerOffline, Esqueleto, EstadoErro, EstadoVazio } from "@/components/ui/estados";
+import { Fab } from "@/components/ui/fab";
+import { CabecalhoGrupo, CartaoLista, LinhaLista } from "@/components/ui/lista";
+import { Segmentado } from "@/components/ui/segmentado";
+import { useCategorias } from "@/hooks/use-categorias";
+import {
+  SUBTIPO_LABEL,
+  SUBTIPOS_POR_TIPO,
+  type Categoria,
+} from "@/lib/schemas/categoria.schema";
 
-const TIPO_LABEL: Record<Categoria["tipo"], string> = {
-  receita: "Receita",
-  despesa: "Despesa",
-};
+type Tipo = Categoria["tipo"];
 
-export default function CategoriasPage() {
-  const { data: categorias, isLoading, isError } = useCategorias();
-  const excluir = useExcluirCategoria();
-
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [categoriaEmEdicao, setCategoriaEmEdicao] = useState<Categoria | null>(
-    null
+function EsqueletoCategorias() {
+  return (
+    <div role="status" aria-label="Carregando" className="flex flex-col gap-4">
+      {[3, 2].map((linhas, grupo) => (
+        <div key={grupo} className="flex flex-col gap-2">
+          <Esqueleto className="h-4 w-24 rounded-md" />
+          <div className="overflow-hidden rounded-[14px] border border-border bg-surface-card">
+            {Array.from({ length: linhas }, (_, i) => (
+              <div key={i} className="flex h-[68px] items-center border-b border-divider px-4 last:border-b-0">
+                <Esqueleto className="h-3.5 w-2/5 rounded-md" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
+}
+
+/**
+ * Categorias (spec 038, RF53): segmentado Despesas/Receitas, grupos por
+ * subtipo e formulário em sheet com editar e excluir.
+ */
+export default function CategoriasPage() {
+  const { data: categorias, isLoading, isError, refetch, dataUpdatedAt } = useCategorias();
+
+  const [tipo, setTipo] = useState<Tipo>("despesa");
+  const [formAberto, setFormAberto] = useState(false);
+  const [categoriaEmEdicao, setCategoriaEmEdicao] = useState<Categoria | null>(null);
 
   function abrirNova() {
     setCategoriaEmEdicao(null);
-    setDialogOpen(true);
+    setFormAberto(true);
   }
 
   function abrirEdicao(categoria: Categoria) {
     setCategoriaEmEdicao(categoria);
-    setDialogOpen(true);
+    setFormAberto(true);
   }
 
-  function handleExcluir(categoria: Categoria) {
-    if (!window.confirm(`Excluir a categoria "${categoria.nome}"?`)) return;
-
-    excluir.mutate(categoria.id, {
-      onError: (error) => toast.error(error.message),
-    });
-  }
-
-  const grupos =
-    categorias?.reduce<Record<Categoria["tipo"], Categoria[]>>(
-      (acc, categoria) => {
-        acc[categoria.tipo].push(categoria);
-        return acc;
-      },
-      { receita: [], despesa: [] }
-    ) ?? null;
+  const doTipo = (categorias ?? []).filter((c) => c.tipo === tipo);
+  // Ordem dos grupos = ordem dos subtipos no schema.
+  const grupos = SUBTIPOS_POR_TIPO[tipo]
+    .map((subtipo) => ({
+      subtipo,
+      itens: doTipo
+        .filter((c) => c.subtipo === subtipo)
+        .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")),
+    }))
+    .filter((grupo) => grupo.itens.length > 0);
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-serif text-[26px] font-semibold text-ink">Categorias</h1>
-        <Button type="button" onClick={abrirNova}>
-          <Plus className="size-4" />
-          Nova categoria
-        </Button>
-      </div>
+    <div className="flex flex-1 flex-col">
+      <AppBar titulo="Categorias" />
 
-      {isLoading && (
-        <p className="text-sm text-ink-muted-text">Carregando categorias...</p>
-      )}
+      <div className="flex flex-col gap-4 pb-16 pt-2">
+        <BannerOffline atualizadoEm={dataUpdatedAt || undefined} />
 
-      {isError && (
-        <p className="text-sm text-destructive">
-          Não foi possível carregar as categorias. Tente novamente.
-        </p>
-      )}
+        <Segmentado
+          rotulo="Tipo de categoria"
+          opcoes={[
+            { valor: "despesa", rotulo: "Despesas" },
+            { valor: "receita", rotulo: "Receitas" },
+          ]}
+          valor={tipo}
+          onChange={setTipo}
+        />
 
-      {grupos && categorias?.length === 0 && (
-        <p className="text-sm text-ink-muted-text">
-          Nenhuma categoria cadastrada ainda.
-        </p>
-      )}
+        {isLoading && <EsqueletoCategorias />}
 
-      {grupos &&
-        (["receita", "despesa"] as const).map((tipo) =>
-          grupos[tipo].length ? (
-            <div key={tipo} className="space-y-2">
-              <h2 className="text-sm font-medium text-ink-muted-text">
-                {TIPO_LABEL[tipo]}
-              </h2>
-              <ul className="divide-y divide-divider rounded-[14px] border border-border bg-card-bg">
-                {grupos[tipo].map((categoria) => (
-                  <li
-                    key={categoria.id}
-                    className="flex items-center justify-between px-4 py-3"
-                  >
-                    <span className="flex min-w-0 items-center gap-2 text-sm text-ink">
-                      <span className="truncate">{categoria.nome}</span>
-                      <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-ink-muted-text">
-                        {SUBTIPO_LABEL[categoria.subtipo]}
-                      </span>
-                    </span>
-                    <div className="flex shrink-0 gap-1">
-                      <button
-                        type="button"
-                        onClick={() => abrirEdicao(categoria)}
-                        aria-label={`Editar ${categoria.nome}`}
-                        className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <Pencil className="size-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleExcluir(categoria)}
-                        aria-label={`Excluir ${categoria.nome}`}
-                        className="alvo-toque rounded-md p-2 text-ink-muted-text hover:bg-muted hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <Trash2 className="size-4" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null
+        {isError && <EstadoErro conteudo="as categorias" onTentarDeNovo={() => refetch()} />}
+
+        {categorias && grupos.length === 0 && (
+          <EstadoVazio
+            icone={Tags}
+            titulo={tipo === "despesa" ? "Nenhuma categoria de despesa" : "Nenhuma categoria de receita"}
+            descricao="Toque em “Nova categoria” para criar a primeira."
+          />
         )}
 
+        {grupos.map((grupo) => (
+          <section key={grupo.subtipo} className="flex flex-col gap-2">
+            <CabecalhoGrupo titulo={`${SUBTIPO_LABEL[grupo.subtipo]} · ${grupo.itens.length}`} />
+            <CartaoLista>
+              {grupo.itens.map((categoria) => (
+                <LinhaLista
+                  key={categoria.id}
+                  titulo={categoria.nome}
+                  onClick={() => abrirEdicao(categoria)}
+                />
+              ))}
+            </CartaoLista>
+          </section>
+        ))}
+      </div>
+
+      <Fab rotulo="Nova categoria" onClick={abrirNova} />
+
       <CategoriaFormDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
+        open={formAberto}
+        onOpenChange={setFormAberto}
         categoria={categoriaEmEdicao}
+        tipoInicial={tipo}
+        permitirExcluir
       />
     </div>
   );

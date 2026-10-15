@@ -2156,6 +2156,74 @@ obrigatória para todos os tipos, exceto `tipo`/`mes_inicio`).
 - **Consequências:** `meta_percentual` fica sem uso; revisa ADR-042 e a spec 031.
   _(origem: spec 037-modulo-investimentos)_
 
+### ADR-137 — Tokens do Design System v1.0 substituem os da spec 011, com modo escuro
+- **Contexto:** a spec 011 trouxe tokens só de modo claro; o DS v1.0 tem escalas,
+  papéis semânticos e modo escuro com contraste anotado.
+- **Decisão:** `design-system/tokens/globals.css` vira `src/app/globals.css`; componentes
+  usam só papéis semânticos (`--surface-*`, `--text-*`, `--action*`, status).
+- **Motivo:** fonte única alinhada ao DS. Descartados: aliases dos nomes da spec 011;
+  mapear só as cores.
+- **Consequências:** revisa ADR-048 (modo escuro entra no escopo) e ADR-049. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-138 — Tema por dispositivo, seguindo o sistema por padrão
+- **Decisão:** preferência Sistema/Claro/Escuro no `localStorage`; script inline no
+  `<head>` grava o tema efetivo em `<html data-theme>` antes da pintura.
+- **Motivo:** sem migration e sem flash. Descartados: preferência na conta; só sistema.
+- **Consequências:** a escolha não acompanha o usuário entre dispositivos. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-139 — Início em agenda do mês (variação B), substituindo o dashboard da spec 033
+- **Decisão:** o Início mostra faixa de meses, destaque da sobra e lançamentos agrupados
+  por dia; o conteúdo analítico do dashboard antigo vai para a tela Análise.
+- **Motivo:** escolha do usuário entre as três variações do protótipo. Descartadas: A
+  (hero + cards), C (alertas).
+- **Consequências:** revisa ADR-119. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-140 — Desfazer por commit adiado no client
+- **Decisão:** ações reversíveis (confirmar, quitar, salvar despesa/aporte, gerar
+  projeção, excluir, pausar) aplicam-se de forma otimista e só são enviadas após 5 s;
+  "Desfazer" cancela o envio; nova ação, troca de rota ou saída do app enviam na hora
+  (`keepalive`).
+- **Motivo:** cobre todas as ações sem endpoint, RPC ou migration. Descartados: operação
+  inversa no servidor (snapshot da quitação); híbrido.
+- **Consequências:** o app morto sem `pagehide` pode perder a ação; o resultado do
+  servidor (ex.: contagem da projeção) só aparece após o prazo. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-141 — Tela Análise acessível pelo "Mais"
+- **Decisão:** `/analise` reúne sobra mês a mês, despesas por categoria em barras,
+  histórico em lista e insights (sobra acumulada, mês mais apertado, alívio de dívidas,
+  variação de gastos), calculados em memória sobre `GET /api/dashboard/resumo` e
+  `GET /api/dividas`.
+- **Motivo:** preserva a análise sem poluir o Início e sem nova query. Descartados:
+  remover as análises; empilhá-las no Início.
+- **Consequências:** a pizza deixa de existir (barras horizontais, teto de 6 + "Outras"
+  mantido — revisa a forma do ADR-106); o ranking por conta (ADR-105) não tem endpoint e
+  foi substituído por "Maiores despesas" por categoria. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-142 — Sheets substituem diálogos e tabelas
+- **Decisão:** detalhe e confirmação em bottom sheet; formulários em sheet de tela cheia;
+  listas em linhas do DS; exclusão confirma dentro do sheet, nunca `window.confirm`.
+- **Motivo:** alcance do polegar e leitura sem rolagem lateral. Descartados: diálogos
+  centrados; tabelas responsivas.
+- **Consequências:** TanStack Table deixa de ser usado nas listas. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-143 — Teclado numérico próprio nos sheets de valor
+- **Decisão:** confirmar, quitar e despesa/aporte usam teclado 1–9/00/0/apagar com
+  entrada em centavos (aceita teclado físico no desktop); campos de texto usam o teclado
+  do sistema com `interactive-widget=resizes-content`.
+- **Motivo:** valor e ação sempre visíveis. Descartado: `inputmode=decimal`. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-144 — Desktop mantém sidebar e reutiliza as telas mobile
+- **Decisão:** ≥980px a sidebar lista os mesmos destinos (com tema), o conteúdo fica numa
+  coluna central de até 720px e os sheets viram diálogos centrados.
+- **Motivo:** um único código por tela; o DS não orienta desktop. Descartado: congelar as
+  telas antigas no desktop. _(origem: spec 038-design-system-experiencia-mobile)_
+
+### ADR-145 — Regra de negócio vigente prevalece sobre o protótipo
+- **Decisão:** o detalhe de fonte não decompõe impostos (ADR-121/122) e "Pode gastar por
+  dia" não acompanha gasto real (ADR-135), apesar do protótipo.
+- **Motivo:** a spec 038 é só de apresentação; mudar isso exige spec de regra de
+  negócio. _(origem: spec 038-design-system-experiencia-mobile)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela

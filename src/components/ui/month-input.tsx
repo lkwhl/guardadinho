@@ -4,6 +4,7 @@ import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 
+import { classesCampo } from "@/components/ui/input";
 import { cn, formatarMesLabel } from "@/lib/utils";
 
 const MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
@@ -58,15 +59,13 @@ export function MonthInput({
           disabled={disabled}
           aria-invalid={ariaInvalid}
           className={cn(
-            "flex h-11 w-full items-center gap-2 rounded-[10px] border border-input bg-bg px-3.5 py-2 text-left text-base text-ink min-[980px]:text-sm",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-            "aria-invalid:border-destructive aria-invalid:ring-destructive",
-            "disabled:cursor-not-allowed disabled:opacity-50",
+            classesCampo,
+            "items-center gap-2.5 text-left",
             className
           )}
         >
-          <CalendarDays className="size-4 shrink-0 text-ink-muted" />
-          <span className={cn("truncate", !value && "text-ink-muted")}>
+          <CalendarDays className="size-5 shrink-0 text-text-3" />
+          <span className={cn("truncate", !value && "text-text-3")}>
             {value ? formatarMesLabel(value) : placeholder}
           </span>
         </button>
@@ -76,23 +75,23 @@ export function MonthInput({
         align="start"
         sideOffset={4}
         collisionPadding={8}
-        className="z-50 w-[264px] rounded-[14px] border border-border bg-card-bg p-3 shadow-md"
+        className="z-50 w-[264px] rounded-[14px] border border-border bg-surface-card p-3 shadow-2"
       >
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
             onClick={() => setAnoVisivel((ano) => ano - 1)}
             aria-label="Ano anterior"
-            className="alvo-toque rounded-md p-1.5 text-ink-muted-text hover:bg-muted hover:text-ink"
+            className="alvo-toque rounded-md p-1.5 text-text-3 hover:bg-surface-app hover:text-text-1"
           >
             <ChevronLeft className="size-4" />
           </button>
-          <span className="text-sm font-semibold text-ink">{anoVisivel}</span>
+          <span className="text-sm font-semibold text-text-1">{anoVisivel}</span>
           <button
             type="button"
             onClick={() => setAnoVisivel((ano) => ano + 1)}
             aria-label="Próximo ano"
-            className="alvo-toque rounded-md p-1.5 text-ink-muted-text hover:bg-muted hover:text-ink"
+            className="alvo-toque rounded-md p-1.5 text-text-3 hover:bg-surface-app hover:text-text-1"
           >
             <ChevronRight className="size-4" />
           </button>
@@ -115,8 +114,8 @@ export function MonthInput({
                 className={cn(
                   "h-11 rounded-[10px] text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                   selecionado
-                    ? "bg-primary font-semibold text-primary-foreground"
-                    : "text-ink hover:bg-muted"
+                    ? "bg-action font-semibold text-action-text"
+                    : "text-text-1 hover:bg-surface-app"
                 )}
               >
                 {rotulo}
@@ -131,7 +130,7 @@ export function MonthInput({
               onChange("");
               setAberto(false);
             }}
-            className="mt-2 flex h-11 w-full items-center justify-center rounded-[10px] text-sm text-ink-muted-text hover:bg-muted hover:text-ink"
+            className="mt-2 flex h-11 w-full items-center justify-center rounded-[10px] text-sm text-text-3 hover:bg-surface-app hover:text-text-1"
           >
             Limpar
           </button>

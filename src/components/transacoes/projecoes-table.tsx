@@ -1,185 +1,128 @@
 "use client";
 
-import { useState } from "react";
-import {
-  createColumnHelper,
-  flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type SortingState,
-} from "@tanstack/react-table";
-import { ArrowUpDown } from "lucide-react";
+import { Check } from "lucide-react";
 
-import { CardLista, ListaCards } from "@/components/ui/lista-cards";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { CabecalhoGrupo, CartaoLista, LinhaLista } from "@/components/ui/lista";
+import { diaMes, formatarMoeda, tituloMes } from "@/lib/formatacao";
 import type { Transacao } from "@/lib/schemas/transacao.schema";
-import { formatarDataIso } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
-const formatterMoeda = new Intl.NumberFormat("pt-BR", {
-  style: "currency",
-  currency: "BRL",
-});
-
-const TIPO_LABEL: Record<Transacao["tipo"], string> = {
-  receita: "Receita",
-  despesa: "Despesa",
-};
-
-interface ProjecoesTableProps {
+interface ListaProjecoesProps {
   projecoes: Transacao[];
   selecionadas: Set<string>;
-  todasSelecionadas: boolean;
   onAlternarSelecao: (id: string) => void;
-  onAlternarSelecionarTodas: () => void;
+  onAlternarGrupo: (ids: string[], selecionar: boolean) => void;
   nomeCategoria: (categoriaId: string) => string;
   nomeOrigem: (transacao: Transacao) => string;
 }
 
-const columnHelper = createColumnHelper<Transacao>();
+/** Caixa de seleção com área de toque de 48px (RNF02). */
+function CaixaSelecao({
+  marcada,
+  rotulo,
+  onAlternar,
+}: {
+  marcada: boolean;
+  rotulo: string;
+  onAlternar: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={marcada}
+      aria-label={rotulo}
+      onClick={onAlternar}
+      className="flex size-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-focus"
+    >
+      <span
+        className={cn(
+          "flex size-[22px] items-center justify-center rounded-[6px] border-2 transition-colors duration-[120ms]",
+          marcada ? "border-action bg-action text-action-text" : "border-border-strong bg-surface-card"
+        )}
+      >
+        {marcada && <Check className="size-4" strokeWidth={3} />}
+      </span>
+    </button>
+  );
+}
 
-/** Tabela pura de projeções (RF02, spec 016), com ordenação por coluna (RF05,
- * spec 017) — mesmo padrão de `SortingState` já usado em `TransacoesTable`. */
-export function ProjecoesTable({
+/**
+ * Projeções futuras agrupadas por mês em linhas do DS (spec 038, RF53 —
+ * substitui a tabela da spec 016/017): seleção à esquerda, nome/categoria
+ * e valor à direita; cada grupo seleciona o mês inteiro.
+ */
+export function ListaProjecoes({
   projecoes,
   selecionadas,
-  todasSelecionadas,
   onAlternarSelecao,
-  onAlternarSelecionarTodas,
+  onAlternarGrupo,
   nomeCategoria,
   nomeOrigem,
-}: ProjecoesTableProps) {
-  const [sorting, setSorting] = useState<SortingState>([{ id: "data", desc: false }]);
-
-  const columns = [
-    columnHelper.display({
-      id: "selecao",
-      header: () => (
-        <input
-          type="checkbox"
-          aria-label="Selecionar todas"
-          checked={todasSelecionadas}
-          onChange={onAlternarSelecionarTodas}
-          className="size-4"
-        />
-      ),
-      cell: (info) => (
-        <input
-          type="checkbox"
-          aria-label="Selecionar transação"
-          checked={selecionadas.has(info.row.original.id)}
-          onChange={() => onAlternarSelecao(info.row.original.id)}
-          className="size-4"
-        />
-      ),
-    }),
-    columnHelper.accessor("data", {
-      header: "Data",
-      cell: (info) => formatarDataIso(info.getValue()),
-    }),
-    columnHelper.accessor((t) => nomeCategoria(t.categoria_id), {
-      id: "categoria",
-      header: "Categoria",
-    }),
-    columnHelper.accessor("tipo", {
-      header: "Tipo",
-      cell: (info) => TIPO_LABEL[info.getValue()],
-    }),
-    columnHelper.accessor((t) => nomeOrigem(t), {
-      id: "origem",
-      header: "Origem",
-    }),
-    columnHelper.accessor("valor", {
-      header: "Valor",
-      cell: (info) => formatterMoeda.format(info.getValue()),
-    }),
-  ];
-
-  const table = useReactTable({
-    data: projecoes,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  });
+}: ListaProjecoesProps) {
+  const porMes = new Map<string, Transacao[]>();
+  for (const transacao of [...projecoes].sort((a, b) => a.data.localeCompare(b.data))) {
+    const lista = porMes.get(transacao.mes_referencia) ?? [];
+    lista.push(transacao);
+    porMes.set(transacao.mes_referencia, lista);
+  }
 
   return (
     <>
-      <div className="hidden min-[980px]:block">
-        <Table>
-          <TableHeader>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id}>
-                    {header.isPlaceholder ? null : header.column.getCanSort() ? (
-                      <button
-                        type="button"
-                        className="flex items-center gap-1"
-                        onClick={header.column.getToggleSortingHandler()}
+      {[...porMes.entries()].map(([mes, transacoes]) => {
+        const ids = transacoes.map((t) => t.id);
+        const todasDoMes = ids.every((id) => selecionadas.has(id));
+        return (
+          <section key={mes} className="flex flex-col gap-2">
+            <CabecalhoGrupo
+              titulo={`${tituloMes(mes)} · ${transacoes.length}`}
+              acao={
+                <Button
+                  variant="texto"
+                  size="sm"
+                  onClick={() => onAlternarGrupo(ids, !todasDoMes)}
+                  aria-label={`${todasDoMes ? "Desmarcar" : "Selecionar"} as projeções de ${tituloMes(mes)}`}
+                >
+                  {todasDoMes ? "Desmarcar" : "Selecionar mês"}
+                </Button>
+              }
+            />
+            <CartaoLista>
+              {transacoes.map((transacao) => {
+                const receita = transacao.tipo === "receita";
+                const nome = nomeOrigem(transacao);
+                return (
+                  <LinhaLista
+                    key={transacao.id}
+                    inicio={
+                      <CaixaSelecao
+                        marcada={selecionadas.has(transacao.id)}
+                        rotulo={`Selecionar ${nome} de ${diaMes(transacao.data)}`}
+                        onAlternar={() => onAlternarSelecao(transacao.id)}
+                      />
+                    }
+                    titulo={nome}
+                    meta={`${diaMes(transacao.data)} · ${receita ? "Receita" : "Despesa"} · ${nomeCategoria(transacao.categoria_id)}`}
+                    fim={
+                      <span
+                        className={cn(
+                          "valor shrink-0 text-body-l font-semibold",
+                          receita ? "text-positive" : "text-text-1"
+                        )}
                       >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        <ArrowUpDown className="size-3" />
-                      </button>
-                    ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
-                    )}
-                  </TableHead>
-                ))}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {table.getRowModel().rows.map((row) => (
-              <TableRow key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-
-      <label className="flex min-h-11 items-center gap-3 px-1 text-sm text-ink min-[980px]:hidden">
-        <input
-          type="checkbox"
-          checked={todasSelecionadas}
-          onChange={onAlternarSelecionarTodas}
-          className="alvo-toque size-5"
-        />
-        Selecionar todas
-      </label>
-
-      <ListaCards>
-        {table.getRowModel().rows.map(({ original: transacao }) => (
-          <CardLista
-            key={transacao.id}
-            inicio={
-              <input
-                type="checkbox"
-                aria-label="Selecionar transação"
-                checked={selecionadas.has(transacao.id)}
-                onChange={() => onAlternarSelecao(transacao.id)}
-                className="alvo-toque mt-0.5 size-5 shrink-0"
-              />
-            }
-            titulo={nomeOrigem(transacao)}
-            subtitulo={`${formatarDataIso(transacao.data)} · ${TIPO_LABEL[transacao.tipo]} · ${nomeCategoria(transacao.categoria_id)}`}
-            destaque={formatterMoeda.format(transacao.valor)}
-          />
-        ))}
-      </ListaCards>
+                        {receita && "+ "}
+                        {formatarMoeda(transacao.valor)}
+                      </span>
+                    }
+                    onClick={() => onAlternarSelecao(transacao.id)}
+                  />
+                );
+              })}
+            </CartaoLista>
+          </section>
+        );
+      })}
     </>
   );
 }
