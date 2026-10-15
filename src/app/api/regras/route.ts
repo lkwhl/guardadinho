@@ -1,5 +1,6 @@
 import { RegraError, criarRegra } from "@/lib/actions/regras";
 import { listarRegras } from "@/lib/queries/regras";
+import { lerSubtipoDespesa } from "@/lib/schemas/categoria.schema";
 import { RecurringRuleInputSchema } from "@/lib/schemas/regra.schema";
 
 export async function GET() {
@@ -23,12 +24,13 @@ export async function POST(request: Request) {
   }
 
   const parsed = RecurringRuleInputSchema.safeParse(body);
-  if (!parsed.success) {
+  const subtipo = lerSubtipoDespesa(request.url);
+  if (!parsed.success || subtipo === null) {
     return Response.json({ error: "Dados inválidos" }, { status: 400 });
   }
 
   try {
-    const regra = await criarRegra(parsed.data);
+    const regra = await criarRegra(parsed.data, subtipo);
     return Response.json(regra, { status: 201 });
   } catch (error) {
     if (error instanceof RegraError) {

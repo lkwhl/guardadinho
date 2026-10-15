@@ -9,7 +9,7 @@
  * estático (acesso dinâmico `process.env[nome]` chega `undefined` no
  * browser). Por serem lidas no build, mudar uma flag exige novo deploy.
  */
-export type FeatureId = "dia_a_dia" | "compras" | "simulador" | "auditoria";
+export type FeatureId = "compras" | "simulador" | "auditoria";
 
 export interface Feature {
   id: FeatureId;
@@ -21,12 +21,6 @@ export interface Feature {
 }
 
 export const FEATURES: Feature[] = [
-  {
-    id: "dia_a_dia",
-    ligada: process.env.NEXT_PUBLIC_FEATURE_DIA_A_DIA === "true",
-    paginas: ["/dia-a-dia"],
-    apis: ["/api/dashboard/dia-a-dia"],
-  },
   {
     id: "compras",
     ligada: process.env.NEXT_PUBLIC_FEATURE_COMPRAS === "true",

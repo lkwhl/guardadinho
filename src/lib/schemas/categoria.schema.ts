@@ -2,7 +2,7 @@ import { z } from "zod";
 
 /**
  * Subtipos fixos por tipo de categoria (spec 032, ADR-002; "impostos" da
- * spec 034) — lista única
+ * spec 034; "investimento" da spec 037) — lista única
  * reaproveitada pelo zod e pela UI. Espelha o CHECK `categories_subtipo_check`
  * no Supabase: ao mudar esta lista, atualize também o CHECK.
  */
@@ -17,6 +17,7 @@ export const SUBTIPOS_POR_TIPO = {
     "assinaturas",
     "educacao",
     "impostos",
+    "investimento",
     "outros",
   ],
   receita: ["pagamento", "extra", "rendimentos", "outros"],
@@ -35,6 +36,7 @@ export const SUBTIPO_LABEL: Record<SubtipoCategoria, string> = {
   assinaturas: "Assinaturas",
   educacao: "Educação",
   impostos: "Impostos",
+  investimento: "Investimento",
   pagamento: "Pagamento",
   extra: "Extra",
   rendimentos: "Rendimentos",
@@ -47,6 +49,17 @@ const TODOS_SUBTIPOS = [
 
 export function subtipoPertenceAoTipo(tipo: TipoCategoria, subtipo: string): boolean {
   return (SUBTIPOS_POR_TIPO[tipo] as readonly string[]).includes(subtipo);
+}
+
+/**
+ * Lê o parâmetro `?subtipo=` que telas restritas (Casa, Investimentos)
+ * enviam para o servidor validar a categoria (spec 036, ADR-002).
+ * `undefined` = sem restrição; `null` = valor inválido.
+ */
+export function lerSubtipoDespesa(url: string): SubtipoCategoria | undefined | null {
+  const subtipo = new URL(url).searchParams.get("subtipo");
+  if (subtipo === null) return undefined;
+  return subtipoPertenceAoTipo("despesa", subtipo) ? (subtipo as SubtipoCategoria) : null;
 }
 
 export const CategoriaInputSchema = z

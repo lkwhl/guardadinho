@@ -2053,6 +2053,109 @@ obrigatória para todos os tipos, exceto `tipo`/`mes_inicio`).
 - **Consequências:** tabela órfã até uma limpeza futura. _(origem: spec
   034-impostos-como-despesa)_
 
+### ADR-126 — Casa é uma visão filtrada por subtipo, sem tabela própria
+- **Contexto:** a issue #3 pede agrupar e simplificar a visualização das contas da
+  casa.
+- **Decisão:** `/casa` lê regras, transações e dívidas existentes filtrando por
+  `categories.subtipo = 'casa'` (`GET /api/casa`).
+- **Motivo:** uma única fonte de verdade. Descartado: entidade "conta da casa"
+  própria (duplicaria dados e projeção).
+- **Consequências:** mudar o subtipo de uma categoria move seus itens para dentro ou
+  fora da Casa. _(origem: spec 036-modulo-casa)_
+
+### ADR-127 — Validação de subtipo da categoria no servidor via `?subtipo=`
+- **Contexto:** os endpoints de regra e de avulsa aceitam qualquer categoria de
+  despesa; telas como a Casa restringem a categoria.
+- **Decisão:** `POST/PATCH /api/regras` e `/api/transacoes/avulsas` aceitam
+  `?subtipo=` opcional e respondem 422 se a categoria não for de despesa do usuário
+  com esse subtipo.
+- **Motivo:** não confiar só no filtro do client. Descartado: validar só no
+  formulário.
+- **Consequências:** sem o parâmetro, o comportamento não muda. _(origem: spec
+  036-modulo-casa)_
+
+### ADR-128 — Despesa avulsa como recurso próprio `/api/transacoes/avulsas`
+- **Contexto:** não existia criação manual de transação; `PATCH
+  /api/transacoes/[id]` já significa "marcar como paga".
+- **Decisão:** rotas próprias para criar/editar/excluir avulsa (`origem = manual`,
+  sem regra, dívida nem fonte); edição/exclusão só enquanto `pago = false`. O
+  `POST` aceita `pago` para o aporte avulso.
+- **Motivo:** não sobrecarregar o contrato de "marcar como paga". Descartados:
+  estender o `PATCH` existente; bloquear sempre a exclusão.
+- **Consequências:** avulsas pagas ficam imutáveis, preservando o histórico do
+  dashboard. _(origem: spec 036-modulo-casa)_
+
+### ADR-129 — `transactions.descricao` opcional
+- **Contexto:** avulsas não têm regra nem dívida para dar nome.
+- **Decisão:** coluna `descricao text null` (≤ 120 caracteres), exibida em
+  Transações e na Casa.
+- **Motivo:** identificar a avulsa sem criar uma categoria por item. Descartado:
+  identificar só por categoria e data.
+- **Consequências:** transações antigas ficam com `descricao = null`. _(origem: spec
+  036-modulo-casa)_
+
+### ADR-130 — Aporte é despesa paga de subtipo `investimento`
+- **Contexto:** o guardado precisa de uma origem; o usuário quer que o aporte saia do
+  caixa como despesa.
+- **Decisão:** novo subtipo de despesa `investimento`; toda despesa paga com ele é
+  aporte (avulsa, regra recorrente ou lançada em Transações).
+- **Motivo:** uma única fonte de verdade e aportes recorrentes via Contas
+  Recorrentes. Descartados: tabela própria de aportes sem transação; marcação só
+  para aportes feitos pela tela.
+- **Consequências:** aportes reduzem a sobra do dashboard (spec 033). _(origem: spec
+  037-modulo-investimentos)_
+
+### ADR-131 — Resgate é ajuste sem transação, em `resgates_investimento`
+- **Contexto:** resgates precisam reduzir o guardado.
+- **Decisão:** tabela própria (data, valor, descrição), com RLS; não cria receita.
+- **Motivo:** não infla receitas nem a sobra. Descartado: receita de subtipo
+  "resgate".
+- **Consequências:** dinheiro resgatado não aparece como entrada no dashboard.
+  _(origem: spec 037-modulo-investimentos)_
+
+### ADR-132 — Saldo inicial como valor de configuração
+- **Contexto:** o usuário já tem dinheiro guardado antes de usar o app.
+- **Decisão:** `configuracao_reserva.saldo_inicial`, sem transação.
+- **Motivo:** não distorcer o histórico de despesas. Descartado: aporte com data
+  antiga. _(origem: spec 037-modulo-investimentos)_
+
+### ADR-133 — `essencial` em regra e dívida, gravado fora das RPCs
+- **Contexto:** a reserva mínima depende de quais gastos são essenciais.
+- **Decisão:** coluna `essencial` (padrão `false`) em `recurring_rules` e `dividas`,
+  opcional nos inputs (ausente = não altera), gravada por `update` logo após
+  `fn_upsert_recurring_rule`/`fn_upsert_divida`/`fn_editar_parcelas_divida`.
+- **Motivo:** granularidade por conta, sem alterar as RPCs (marcação sem efeito na
+  materialização). Descartados: na categoria; só em regras.
+- **Consequências:** despesas avulsas nunca entram na reserva. _(origem: spec
+  037-modulo-investimentos)_
+
+### ADR-134 — Reserva = soma real das despesas essenciais dos 6 meses seguintes
+- **Contexto:** "6 meses de despesas essenciais" admite média ou soma.
+- **Decisão:** Σ das despesas essenciais previstas (pagas ou não) com
+  `mes_referencia` nos 6 meses seguintes ao atual; avisa meses sem projeção.
+- **Motivo:** reflete dívidas que terminam no período. Descartados: média de 12
+  meses × 6; média histórica paga. _(origem: spec 037-modulo-investimentos)_
+
+### ADR-135 — Verba informativa; sobra do ciclo exclui avulsas e aportes
+- **Contexto:** a verba representa os gastos do dia a dia; aportes são o que se
+  guarda.
+- **Decisão:** sobra para guardar = receita do ciclo − (regras + dívidas, exceto
+  subtipo Investimento) − verba; sem acompanhar gasto real.
+- **Motivo:** evita contar avulsas duas vezes e descontar o próprio aporte.
+  Descartados: verba − gasto real; incluir todas as despesas.
+- **Consequências:** gastos avulsos acima da verba não aparecem nesta página.
+  _(origem: spec 037-modulo-investimentos)_
+
+### ADR-136 — Ciclo por dia configurável em `configuracao_reserva`, substituindo o Dia a Dia
+- **Contexto:** o Dia a Dia (spec 031) usava o dia do salário e não persistia nada.
+- **Decisão:** `verba_mensal`, `dia_inicio_ciclo`, `saldo_inicial` e `meta_valor` em
+  `configuracao_reserva`; página, API, hook, cálculo e flag do Dia a Dia removidos.
+- **Motivo:** uma página só para planejar quanto guardar, reaproveitando a tabela
+  preservada pela spec 033. Descartados: manter o Dia a Dia atrás da flag; tabela
+  nova.
+- **Consequências:** `meta_percentual` fica sem uso; revisa ADR-042 e a spec 031.
+  _(origem: spec 037-modulo-investimentos)_
+
 ## Questões em aberto e riscos
 
 - **Questão:** exigência de LGPD com o cadastro público trazendo a Pâmela

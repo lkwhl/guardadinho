@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { mesAtualSaoPaulo } from "@/lib/utils";
 
 const COLUNAS =
-  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, fonte_tipo, created_at";
+  "id, categoria_id, recurring_rule_id, income_source_id, divida_id, data, mes_referencia, valor, valor_liquido, valor_projetado, tipo, pago, origem, fonte_tipo, descricao, created_at";
 
 /** Lista as transações de um mês, ordenadas por data. */
 export async function listarTransacoesPorMes(mesReferencia: string): Promise<Transacao[]> {

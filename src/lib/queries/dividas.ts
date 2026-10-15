@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { gerarMesesReferencia } from "@/lib/utils";
 
 const COLUNAS =
-  "id, categoria_id, nome, valor_parcela, quantidade_parcelas, dia_vencimento, data_inicio, ativo, parcelas_pagas_ajuste, created_at";
+  "id, categoria_id, nome, valor_parcela, quantidade_parcelas, dia_vencimento, data_inicio, ativo, parcelas_pagas_ajuste, essencial, created_at";
 
 export interface DividaComStatus extends Divida {
   parcelas_pagas: number;

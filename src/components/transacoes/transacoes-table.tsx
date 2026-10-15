@@ -24,7 +24,7 @@ import {
 import { useCategorias } from "@/hooks/use-categorias";
 import { useDividas } from "@/hooks/use-dividas";
 import { useRegras } from "@/hooks/use-regras";
-import { useExcluirTransacao } from "@/hooks/use-transacoes";
+import { useExcluirAvulsa, useExcluirTransacao } from "@/hooks/use-transacoes";
 import type { Transacao } from "@/lib/schemas/transacao.schema";
 import { formatarDataIso } from "@/lib/utils";
 
@@ -68,7 +68,8 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
   const { data: categorias } = useCategorias();
   const { data: regras } = useRegras();
   const { data: dividas } = useDividas();
-  const excluir = useExcluirTransacao();
+  const excluirGerada = useExcluirTransacao();
+  const excluirAvulsa = useExcluirAvulsa();
   const [sorting, setSorting] = useState<SortingState>([{ id: "data", desc: false }]);
 
   const nomeCategoriaPorId = useMemo(() => {
@@ -87,13 +88,16 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
     return (
       (t.recurring_rule_id && nomeRegraPorId.get(t.recurring_rule_id)) ||
       (t.divida_id && nomeDividaPorId.get(t.divida_id)) ||
+      t.descricao ||
       null
     );
   }
 
   function handleExcluir(transacao: Transacao) {
-    if (!window.confirm("Excluir esta transação gerada?")) return;
+    if (!window.confirm("Excluir esta transação?")) return;
 
+    // Avulsas (origem manual, spec 036) têm endpoint próprio.
+    const excluir = transacao.origem === "manual" ? excluirAvulsa : excluirGerada;
     excluir.mutate(transacao.id, {
       onSuccess: () => toast.success("Transação excluída"),
       onError: (error) => toast.error(error.message),
@@ -111,7 +115,7 @@ export function TransacoesTable({ transacoes, onConfirmar }: TransacoesTableProp
     }),
     columnHelper.accessor((t) => nomeOrigem(t) ?? "—", {
       id: "recorrencia_divida",
-      header: "Recorrência/Dívida",
+      header: "Descrição",
     }),
     columnHelper.accessor("tipo", {
       header: "Tipo",

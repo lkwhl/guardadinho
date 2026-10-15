@@ -1,6 +1,7 @@
 import { buscarParcelasDivida } from "@/lib/queries/dividas";
 import {
   DividaSchema,
+  type Divida,
   type DividaEdicaoInput,
   type DividaInput,
 } from "@/lib/schemas/divida.schema";
@@ -40,6 +41,20 @@ function paramsRpc(input: DividaInput, id: string | null) {
   };
 }
 
+/**
+ * `essencial` fica fora das RPCs de dívida (spec 037): é uma marcação sem
+ * efeito nas parcelas, gravada logo após a dívida.
+ */
+async function gravarEssencial(divida: Divida, essencial?: boolean) {
+  if (essencial === undefined || essencial === divida.essencial) return divida;
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("dividas").update({ essencial }).eq("id", divida.id);
+
+  if (error) throw new DividaError(ERRO_GENERICO_MSG, 503);
+  return { ...divida, essencial };
+}
+
 export async function criarDivida(input: DividaInput) {
   const supabase = await createClient();
   const {
@@ -56,7 +71,7 @@ export async function criarDivida(input: DividaInput) {
     throw new DividaError(ERRO_GENERICO_MSG, 503);
   }
 
-  return DividaSchema.parse(data);
+  return gravarEssencial(DividaSchema.parse(data), input.essencial);
 }
 
 /**
@@ -101,7 +116,7 @@ export async function atualizarDivida(id: string, input: DividaEdicaoInput) {
     throw new DividaError(ERRO_GENERICO_MSG, 503);
   }
 
-  return DividaSchema.parse(data);
+  return gravarEssencial(DividaSchema.parse(data), input.essencial);
 }
 
 /**

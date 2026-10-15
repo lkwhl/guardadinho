@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { useAtualizarRegra, useCriarRegra } from "@/hooks/use-regras";
+import type { SubtipoCategoria } from "@/lib/schemas/categoria.schema";
 import {
   RecurringRuleInputSchema,
   type RecurringRule,
@@ -38,6 +39,8 @@ interface RegraFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   regra?: RecurringRule | null;
+  /** Restringe a categoria a um subtipo, validado também no servidor (spec 036). */
+  subtipoCategoria?: SubtipoCategoria;
 }
 
 const VALORES_PADRAO: RecurringRuleInput = {
@@ -51,11 +54,17 @@ const VALORES_PADRAO: RecurringRuleInput = {
   data_inicio: "",
   data_fim: null,
   ativo: true,
+  essencial: false,
 };
 
-export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogProps) {
-  const criar = useCriarRegra();
-  const atualizar = useAtualizarRegra();
+export function RegraFormDialog({
+  open,
+  onOpenChange,
+  regra,
+  subtipoCategoria,
+}: RegraFormDialogProps) {
+  const criar = useCriarRegra(subtipoCategoria);
+  const atualizar = useAtualizarRegra(subtipoCategoria);
   const isEditing = !!regra;
   const isPending = criar.isPending || atualizar.isPending;
 
@@ -94,6 +103,7 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
               data_inicio: regra.data_inicio,
               data_fim: regra.data_fim,
               ativo: regra.ativo,
+              essencial: regra.essencial,
             }
           : VALORES_PADRAO
       );
@@ -142,6 +152,7 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
                   <CategoriaSelect
                     id="categoria_id"
                     tipo="despesa"
+                    subtipo={subtipoCategoria}
                     aria-invalid={!!errors.categoria_id}
                     value={field.value}
                     onChange={field.onChange}
@@ -304,6 +315,26 @@ export function RegraFormDialog({ open, onOpenChange, regra }: RegraFormDialogPr
                   </p>
                 )}
               </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="essencial">Essencial</Label>
+                <p className="text-xs text-ink-muted-text">
+                  Entra no cálculo da reserva mínima em Investimentos.
+                </p>
+              </div>
+              <Controller
+                control={control}
+                name="essencial"
+                render={({ field }) => (
+                  <Switch
+                    id="essencial"
+                    checked={!!field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
             </div>
 
             <div className="flex items-center justify-between">

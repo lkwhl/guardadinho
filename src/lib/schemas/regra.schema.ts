@@ -27,6 +27,9 @@ export const RecurringRuleInputSchema = z
     data_inicio: z.string().date("Informe a data de início"),
     data_fim: z.string().date("Informe uma data válida").nullable(),
     ativo: z.boolean(),
+    // Entra na reserva mínima de Investimentos (spec 037, ADR-004). Opcional:
+    // ausente = não altera (ex.: toggle de ativo).
+    essencial: z.boolean().optional(),
   })
   .refine((data) => data.tipo_valor !== "fixo" || data.valor_fixo !== null, {
     message: "Informe o valor fixo para uma regra de valor fixo",
@@ -51,6 +54,7 @@ export const RecurringRuleSchema = z.object({
   data_inicio: z.string(),
   data_fim: z.string().nullable(),
   ativo: z.boolean(),
+  essencial: z.boolean().default(false),
   created_at: z.string(),
 });
 

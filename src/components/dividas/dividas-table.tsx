@@ -31,6 +31,15 @@ const formatterMoeda = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+/** Marca itens da reserva mínima (spec 037, RF02). */
+function EssencialBadge() {
+  return (
+    <span className="inline-block rounded-full bg-accent-soft-bg px-2 py-0.5 text-[11px] font-semibold text-accent-soft-text">
+      Essencial
+    </span>
+  );
+}
+
 interface DividasTableProps {
   dividas: DividaComStatus[];
   onEditar: (divida: DividaComStatus) => void;
@@ -73,7 +82,15 @@ export function DividasTable({
   }
 
   const columns = [
-    columnHelper.accessor("nome", { header: "Nome" }),
+    columnHelper.accessor("nome", {
+      header: "Nome",
+      cell: (info) => (
+        <span className="flex items-center gap-2">
+          {info.getValue()}
+          {info.row.original.essencial && <EssencialBadge />}
+        </span>
+      ),
+    }),
     columnHelper.accessor((divida) => nomeCategoriaPorId.get(divida.categoria_id) ?? "—", {
       id: "categoria",
       header: "Categoria",
@@ -208,6 +225,7 @@ export function DividasTable({
                 valor: `${divida.parcelas_pagas}/${divida.quantidade_parcelas}`,
               },
               { rotulo: "Restante", valor: formatterMoeda.format(divida.valor_restante) },
+              ...(divida.essencial ? [{ rotulo: "Reserva", valor: <EssencialBadge /> }] : []),
             ]}
             acoes={
               <>

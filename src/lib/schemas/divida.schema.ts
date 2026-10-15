@@ -17,6 +17,9 @@ export const DividaInputSchema = z.object({
     .max(31, "Informe um dia entre 1 e 31"),
   data_inicio: z.string().date("Informe a data de início"),
   ativo: z.boolean(),
+  // Entra na reserva mínima de Investimentos (spec 037, ADR-004). Opcional:
+  // ausente = não altera (ex.: toggle de ativo).
+  essencial: z.boolean().optional(),
 });
 
 export type DividaInput = z.infer<typeof DividaInputSchema>;
@@ -52,6 +55,7 @@ export const DividaSchema = z.object({
   // Default 0: RPCs antigas (fn_upsert_divida etc.) podem devolver a linha
   // sem a coluna, dependendo de como montam o retorno.
   parcelas_pagas_ajuste: z.number().default(0),
+  essencial: z.boolean().default(false),
   created_at: z.string(),
 });
 

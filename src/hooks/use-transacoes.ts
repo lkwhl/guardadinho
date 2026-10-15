@@ -2,8 +2,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { deleteJson, getJson, patchJson } from "@/lib/http-error";
-import type { Transacao } from "@/lib/schemas/transacao.schema";
+import { deleteJson, getJson, patchJson, postJson } from "@/lib/http-error";
+import type { SubtipoCategoria } from "@/lib/schemas/categoria.schema";
+import type {
+  AvulsaEdicaoInput,
+  AvulsaInput,
+  Transacao,
+} from "@/lib/schemas/transacao.schema";
 
 export const transacoesKeys = {
   all: ["transacoes"] as const,
@@ -49,6 +54,40 @@ export function useExcluirTransacao() {
 
   return useMutation({
     mutationFn: (id: string) => deleteJson<{ ok: true }>(`/api/transacoes/${id}`),
+    onSuccess: () => invalidarTudo(queryClient),
+  });
+}
+
+/** Sufixo `?subtipo=` para o servidor validar a categoria (spec 036, ADR-002). */
+function sufixoSubtipo(subtipo?: SubtipoCategoria) {
+  return subtipo ? `?subtipo=${subtipo}` : "";
+}
+
+export function useCriarAvulsa(subtipo?: SubtipoCategoria) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: AvulsaInput) =>
+      postJson<Transacao>(`/api/transacoes/avulsas${sufixoSubtipo(subtipo)}`, input),
+    onSuccess: () => invalidarTudo(queryClient),
+  });
+}
+
+export function useAtualizarAvulsa(subtipo?: SubtipoCategoria) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, input }: { id: string; input: AvulsaEdicaoInput }) =>
+      patchJson<Transacao>(`/api/transacoes/avulsas/${id}${sufixoSubtipo(subtipo)}`, input),
+    onSuccess: () => invalidarTudo(queryClient),
+  });
+}
+
+export function useExcluirAvulsa() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => deleteJson<{ ok: true }>(`/api/transacoes/avulsas/${id}`),
     onSuccess: () => invalidarTudo(queryClient),
   });
 }

@@ -43,6 +43,7 @@ const VALORES_PADRAO: DividaEdicaoInput = {
   dia_vencimento: 1,
   data_inicio: "",
   ativo: true,
+  essencial: false,
   parcelas_pagas: 0,
 };
 
@@ -88,6 +89,7 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
               dia_vencimento: divida.dia_vencimento,
               data_inicio: divida.data_inicio,
               ativo: divida.ativo,
+              essencial: divida.essencial,
               parcelas_pagas: divida.parcelas_pagas,
             }
           : VALORES_PADRAO
@@ -282,6 +284,26 @@ export function DividaFormDialog({ open, onOpenChange, divida }: DividaFormDialo
                   </p>
                 )}
               </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <Label htmlFor="essencial">Essencial</Label>
+                <p className="text-xs text-ink-muted-text">
+                  Entra no cálculo da reserva mínima em Investimentos.
+                </p>
+              </div>
+              <Controller
+                control={control}
+                name="essencial"
+                render={({ field }) => (
+                  <Switch
+                    id="essencial"
+                    checked={!!field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
             </div>
 
             <div className="flex items-center justify-between">

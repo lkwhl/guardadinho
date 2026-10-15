@@ -43,6 +43,15 @@ const formatterMoeda = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+/** Marca itens da reserva mínima (spec 037, RF02). */
+function EssencialBadge() {
+  return (
+    <span className="inline-block rounded-full bg-accent-soft-bg px-2 py-0.5 text-[11px] font-semibold text-accent-soft-text">
+      Essencial
+    </span>
+  );
+}
+
 interface RegrasTableProps {
   regras: RecurringRule[];
   onEditar: (regra: RecurringRule) => void;
@@ -81,7 +90,15 @@ export function RegrasTable({ regras, onEditar }: RegrasTableProps) {
   }
 
   const columns = [
-    columnHelper.accessor("nome", { header: "Nome" }),
+    columnHelper.accessor("nome", {
+      header: "Nome",
+      cell: (info) => (
+        <span className="flex items-center gap-2">
+          {info.getValue()}
+          {info.row.original.essencial && <EssencialBadge />}
+        </span>
+      ),
+    }),
     columnHelper.accessor((regra) => nomeCategoriaPorId.get(regra.categoria_id) ?? "—", {
       id: "categoria",
       header: "Categoria",
@@ -190,6 +207,7 @@ export function RegrasTable({ regras, onEditar }: RegrasTableProps) {
             }
             campos={[
               { rotulo: "Dia", valor: regra.dia_vencimento },
+              ...(regra.essencial ? [{ rotulo: "Reserva", valor: <EssencialBadge /> }] : []),
               { rotulo: "Frequência", valor: FREQUENCIA_LABEL[regra.frequencia] },
               ...(regra.valor_fixo === null
                 ? [{ rotulo: "Valor", valor: "Estimado pela média" }]

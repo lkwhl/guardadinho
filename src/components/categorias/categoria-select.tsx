@@ -14,6 +14,8 @@ interface CategoriaSelectProps {
   value: string;
   onChange: (value: string) => void;
   tipo: Categoria["tipo"];
+  /** Restringe a lista a um subtipo (Casa, spec 036; Investimentos, spec 037). */
+  subtipo?: Categoria["subtipo"];
   "aria-invalid"?: boolean;
 }
 
@@ -22,6 +24,7 @@ export function CategoriaSelect({
   value,
   onChange,
   tipo,
+  subtipo,
   "aria-invalid": ariaInvalid,
 }: CategoriaSelectProps) {
   const { data: categorias } = useCategorias();
@@ -29,7 +32,9 @@ export function CategoriaSelect({
   const [formOpen, setFormOpen] = useState(false);
   const [categoriaEditando, setCategoriaEditando] = useState<Categoria | null>(null);
 
-  const categoriasDoTipo = categorias?.filter((categoria) => categoria.tipo === tipo) ?? [];
+  const aceita = (categoria: Categoria) =>
+    categoria.tipo === tipo && (!subtipo || categoria.subtipo === subtipo);
+  const categoriasDoTipo = categorias?.filter(aceita) ?? [];
   const categoriaSelecionada = categoriasDoTipo.find((categoria) => categoria.id === value);
   const criandoNova = categoriaEditando === null;
 
@@ -51,10 +56,10 @@ export function CategoriaSelect({
 
   function aoSalvarCategoria(categoriaSalva: Categoria) {
     if (criandoNova) {
-      if (categoriaSalva.tipo === tipo) onChange(categoriaSalva.id);
+      if (aceita(categoriaSalva)) onChange(categoriaSalva.id);
       return;
     }
-    if (categoriaSalva.id === value && categoriaSalva.tipo !== tipo) {
+    if (categoriaSalva.id === value && !aceita(categoriaSalva)) {
       onChange("");
     }
   }
@@ -137,6 +142,7 @@ export function CategoriaSelect({
         onOpenChange={setFormOpen}
         categoria={categoriaEditando}
         tipoInicial={tipo}
+        subtipoInicial={subtipo}
         onSaved={aoSalvarCategoria}
       />
     </>

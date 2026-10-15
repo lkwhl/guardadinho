@@ -30,6 +30,8 @@ interface CategoriaFormDialogProps {
   onOpenChange: (open: boolean) => void;
   categoria?: Categoria | null;
   tipoInicial?: CategoriaInput["tipo"];
+  /** Pré-seleciona o subtipo em categoria nova (ex.: criada a partir da Casa). */
+  subtipoInicial?: CategoriaInput["subtipo"];
   onSaved?: (categoria: Categoria) => void;
 }
 
@@ -38,6 +40,7 @@ export function CategoriaFormDialog({
   onOpenChange,
   categoria,
   tipoInicial,
+  subtipoInicial,
   onSaved,
 }: CategoriaFormDialogProps) {
   const criar = useCriarCategoria();
@@ -65,11 +68,12 @@ export function CategoriaFormDialog({
       reset({
         nome: categoria?.nome ?? "",
         tipo: categoria?.tipo ?? tipoInicial ?? "despesa",
-        // Sem subtipo pré-selecionado em categoria nova: força a escolha (RF07).
-        subtipo: categoria?.subtipo ?? ("" as CategoriaInput["subtipo"]),
+        // Sem subtipo pré-selecionado em categoria nova: força a escolha (RF07),
+        // salvo quando a tela que abriu já define o subtipo (spec 036).
+        subtipo: categoria?.subtipo ?? subtipoInicial ?? ("" as CategoriaInput["subtipo"]),
       });
     }
-  }, [open, categoria, tipoInicial, reset]);
+  }, [open, categoria, tipoInicial, subtipoInicial, reset]);
 
   function onSubmit(data: CategoriaInput) {
     const onSuccess = (categoriaSalva: Categoria) => {
